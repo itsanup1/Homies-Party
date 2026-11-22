@@ -1,4 +1,5 @@
 import 'dart:io' show Platform;
+
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 /// Configuration for backend API and Socket.IO connections.
@@ -44,7 +45,10 @@ class ApiConfig {
           // 10.0.2.2 routes directly to host 127.0.0.1 in standard Android emulator
           return 'http://10.0.2.2:3000';
         }
-        if (Platform.isIOS || Platform.isMacOS || Platform.isWindows || Platform.isLinux) {
+        if (Platform.isIOS ||
+            Platform.isMacOS ||
+            Platform.isWindows ||
+            Platform.isLinux) {
           return 'http://127.0.0.1:3000';
         }
       }

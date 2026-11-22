@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../logic/ludo_computer_player.dart';
 import '../logic/ludo_controller.dart';
 import '../models/game_state.dart';
@@ -192,10 +193,7 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
   }
 
   void _showRulesDialog() {
-    showDialog(
-      context: context,
-      builder: (context) => const RulesDialog(),
-    );
+    showDialog(context: context, builder: (context) => const RulesDialog());
   }
 
   // ---------------------------------------------------------------------------
@@ -216,10 +214,7 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              LudoColors.backgroundTop,
-              LudoColors.backgroundBottom,
-            ],
+            colors: [LudoColors.backgroundTop, LudoColors.backgroundBottom],
           ),
         ),
         child: SafeArea(
@@ -348,8 +343,10 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
                 style: TextButton.styleFrom(
                   foregroundColor: LudoColors.textSecondary,
                   backgroundColor: Colors.white.withValues(alpha: 0.06),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   visualDensity: VisualDensity.compact,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),
@@ -389,14 +386,14 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
 
   Widget _buildTopPlayerRow(GameState state) {
     final redPlayer = state.players.cast<Player?>().firstWhere(
-          (p) => p?.color == PlayerColor.red,
-          orElse: () => null,
-        );
+      (p) => p?.color == PlayerColor.red,
+      orElse: () => null,
+    );
 
     final greenPlayer = state.players.cast<Player?>().firstWhere(
-          (p) => p?.color == PlayerColor.green,
-          orElse: () => null,
-        );
+      (p) => p?.color == PlayerColor.green,
+      orElse: () => null,
+    );
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -423,14 +420,14 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
 
   Widget _buildBottomPlayerRow(GameState state) {
     final bluePlayer = state.players.cast<Player?>().firstWhere(
-          (p) => p?.color == PlayerColor.blue,
-          orElse: () => null,
-        );
+      (p) => p?.color == PlayerColor.blue,
+      orElse: () => null,
+    );
 
     final yellowPlayer = state.players.cast<Player?>().firstWhere(
-          (p) => p?.color == PlayerColor.yellow,
-          orElse: () => null,
-        );
+      (p) => p?.color == PlayerColor.yellow,
+      orElse: () => null,
+    );
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -561,15 +558,17 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
                         Text(
                           _isComputerTurn
                               ? "Computer's Turn"
-                              : state.phase == TurnPhase.waitingForTokenSelection
-                                  ? 'Select token'
-                                  : canRoll
-                                      ? 'Tap to roll'
-                                      : isRolling
-                                          ? 'Rolling...'
-                                          : 'Moving...',
+                              : state.phase ==
+                                    TurnPhase.waitingForTokenSelection
+                              ? 'Select token'
+                              : canRoll
+                              ? 'Tap to roll'
+                              : isRolling
+                              ? 'Rolling...'
+                              : 'Moving...',
                           style: TextStyle(
-                            color: state.phase ==
+                            color:
+                                state.phase ==
                                         TurnPhase.waitingForTokenSelection &&
                                     !_isComputerTurn
                                 ? LudoColors.starGold
@@ -597,7 +596,9 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
                   canRoll: canRoll,
                   playerColor: currentPlayer.color,
                   size: 46,
-                  onRoll: _isComputerTurn ? () {} : () => _controller.rollDice(),
+                  onRoll: _isComputerTurn
+                      ? () {}
+                      : () => _controller.rollDice(),
                 ),
               ),
             ),
@@ -614,8 +615,10 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
                     foregroundColor: Colors.white,
                     disabledBackgroundColor: Colors.white12,
                     disabledForegroundColor: Colors.white38,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),
@@ -625,8 +628,8 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
                     isRolling
                         ? '...'
                         : state.phase == TurnPhase.waitingForTokenSelection
-                            ? 'MOVE'
-                            : 'ROLL',
+                        ? 'MOVE'
+                        : 'ROLL',
                     style: const TextStyle(
                       fontWeight: FontWeight.w800,
                       fontSize: 13,
@@ -710,14 +713,15 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
                         _isComputerTurn
                             ? "Computer's Turn"
                             : state.phase == TurnPhase.waitingForTokenSelection
-                                ? 'Select token'
-                                : canRoll
-                                    ? 'Tap to roll'
-                                    : isRolling
-                                        ? 'Rolling...'
-                                        : 'Moving...',
+                            ? 'Select token'
+                            : canRoll
+                            ? 'Tap to roll'
+                            : isRolling
+                            ? 'Rolling...'
+                            : 'Moving...',
                         style: TextStyle(
-                          color: state.phase ==
+                          color:
+                              state.phase ==
                                       TurnPhase.waitingForTokenSelection &&
                                   !_isComputerTurn
                               ? LudoColors.starGold
@@ -750,15 +754,16 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
               const SizedBox(width: 10),
               ElevatedButton(
                 key: const Key('roll_button'),
-                onPressed:
-                    canRoll ? () => _controller.rollDice() : null,
+                onPressed: canRoll ? () => _controller.rollDice() : null,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: activeColor,
                   foregroundColor: Colors.white,
                   disabledBackgroundColor: Colors.white12,
                   disabledForegroundColor: Colors.white38,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -768,8 +773,8 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
                   isRolling
                       ? '...'
                       : state.phase == TurnPhase.waitingForTokenSelection
-                          ? 'MOVE'
-                          : 'ROLL',
+                      ? 'MOVE'
+                      : 'ROLL',
                   style: const TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 13,

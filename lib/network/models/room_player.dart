@@ -20,14 +20,25 @@ class RoomPlayer {
 
   factory RoomPlayer.fromJson(Map<String, dynamic> json) {
     return RoomPlayer(
-      id: json['id'] as String? ?? json['userId'] as String? ?? json['user_id'] as String? ?? '',
-      userId: json['userId'] as String? ?? json['user_id'] as String? ?? json['id'] as String? ?? '',
+      id:
+          json['id'] as String? ??
+          json['userId'] as String? ??
+          json['user_id'] as String? ??
+          '',
+      userId:
+          json['userId'] as String? ??
+          json['user_id'] as String? ??
+          json['id'] as String? ??
+          '',
       nickname: json['nickname'] as String? ?? 'Player',
       avatar: json['avatar'] as String?,
       isReady: json['isReady'] == true || json['is_ready'] == true,
       isHost: json['isHost'] == true || json['is_host'] == true,
       joinedAt: json['joinedAt'] != null || json['joined_at'] != null
-          ? DateTime.tryParse((json['joinedAt'] ?? json['joined_at']).toString()) ?? DateTime.now()
+          ? DateTime.tryParse(
+                  (json['joinedAt'] ?? json['joined_at']).toString(),
+                ) ??
+                DateTime.now()
           : DateTime.now(),
     );
   }

@@ -554,3 +554,100 @@ Added **Pen Fight** as the 5th game in the suite, completely isolated in `lib/pe
 - **Total Suite Tests**: **250 tests passed out of 250 (100% pass rate)**.
 
 
+
+---
+
+## Change Entry: Playful redesign, Connect Four, Would You Rather
+
+### Look and feel ("game night sticker book")
+- Built from the existing art: violet night palette, ink outlines, hard offset shadows, tilted sticker cards. Your Lilita One font is now the display face and Knewave is the wordmark; both were in `assets/fonts` but never registered.
+- Tokens changed in place (`lib/ui/app_palette.dart`, `app_text_styles.dart`, `app_card.dart`, `app_button.dart`, `lib/theme/ludo_theme.dart`), so every screen that uses the shared UI layer picks the new look up. Game boards and game rules are untouched.
+- New `lib/catalog/game_tile.dart` (`GameTile`, `GameGrid`) is used by Home and the Games tab. Home gets the banner hero, a "Play with friends" button and the grid.
+- Card art: small WebP copies in `assets/images/small/` (about 160 KB total instead of about 24 MB). The full-size originals are untouched. Games without art get an emoji on a sunburst.
+- Accessibility: back button now has a "Back" label, tiles and buttons have labels, button labels wrap instead of overflowing at large text, label colour follows the fill's brightness.
+
+### New games (registered in `lib/catalog/game_catalog.dart`)
+- Connect Four (board): `lib/connect4/`. Local 2-player or vs computer (wins, blocks, avoids handing over a win, likes the centre). Pure-Dart rules and AI.
+- Would You Rather (party): `lib/would_you_rather/`. 2-8 players on one phone, secret votes behind a "pass the phone" step, majority scores a point, 40 wholesome prompts.
+- Neither is online yet. Online Snakes & Ladders remains the only server-synced game.
+
+### Tests
+- 304 tests pass (up from 270): rules, AI, widget flows, 360x640 and 412x923 at 1.4x text.
+- Eight existing tests now scroll a game card into view before tapping it, because the tiles sit below the new hero. No assertions were weakened.
+
+---
+
+## Change Entry: functionality pass (online games, Quick Match, reactions, events)
+- Server game framework with Snakes & Ladders and Connect Four online; Quick Match queue; fixed-set reactions; pseudonymous product events with admin counts. Details in `server/BUILD_LOG.md` steps 11-14.
+- App: `OnlineGameSession` (shared sync/turn-timer/rematch/reactions), online Connect Four screen, Quick Match screen and picker, game choice when creating a room, `online_game_router.dart`.
+- Housekeeping: `dart format` was run over `lib/screens` and `lib/network`, which re-styled some files that had no functional change (new formatter style).
+- Tests: 334 Flutter tests; server suites `test:snl`, `test:ratelimit`, `test:games`, `test:matchmaking`, and `test:integration` (real server + Postgres).
+
+---
+
+## Change Entry: online Ludo
+- Server-authoritative Ludo (`server/src/games/ludo.ts`), checked against the offline Dart controller by replaying 36 recorded games turn by turn. Online screen `lib/screens/online_ludo_screen.dart` reuses the existing board/dice/token widgets. Offline Ludo code is untouched.
+- Fixed: the room title in the online Snakes & Ladders header overflowed on a 360px phone at large text.
+- Tests: 350 Flutter tests (1 skipped generator), server suites `test:ludo` (parity + rules + random play) and `test:integration` (94 checks).
+
+---
+
+## Change Entry: launch safety (Batch A)
+- Server: remote config and feature flags (`/v1/config`, admin kill switch `/admin/flags/:key`); consent and age range (`/v1/me/consent`, `/v1/me/eligibility`, under-13 limited to private rooms); data export (`/v1/me/export`); duplicate-action protection (`expectedRevision`); a background sweeper that skips expired turns, forfeits players disconnected for 90 s and closes stale lobbies; host kick; fixed quick phrases. Migration `006_launch_controls.sql` (reversible). Details in `server/BUILD_LOG.md` step 16.
+- App: consent sheet, Quick Match tile follows the server flag, kick button, "removed / room expired" handling, quick-phrase chips, 48dp reaction targets, reduced-motion respected for the Connect Four drop and page transitions, community rules and "Copy my data" under Account.
+- Quick Match ships OFF by default (`FEATURE_PUBLIC_DISCOVERY`). No free-text chat anywhere.
+- Tests: 359 Flutter tests; `test:integration` now 125 checks including sweeper, consent, kill switch, stale actions and kick.
+
+---
+
+## Change Entry: Match XP and Party Mode
+- Match XP (win 30 / draw 15 / played 10, 300 per day cap) with level on the Account screen.
+- Party Mode: create a room with the "Party (random games)" option and 3, 5 or 7 rounds. The server picks a random game each round that fits the group, keeps score (win 3, played 1, draw 2) and announces the winner. App: `PartyScreen` (score bar above the normal game screens), "Next round" replaces "Rematch" in party rooms.
+- Tests: 362 Flutter tests; server `test:party`, `test:integration`.
+
+---
+
+## Change Entry: Word Rush and Bluff & Vote
+- Two new online games for private rooms (and Party Mode): Word Rush (race to unscramble) and Bluff & Vote (fake answers and votes). Server-held secrets are never sent to clients before the reveal.
+- App: `OnlineWordRushScreen`, `OnlineBluffScreen`, shared round header; Quick Match no longer lists games where players write text; the lobby only offers valid player counts.
+- Not added to the Games tab catalogue yet (they are online-only).
+- Tests: server `test:wordbluff`, `test:integration` (secret-leak checks over real sockets); Flutter widget and 360px/1.4x layout tests.
+
+---
+
+## Change Entry: navigation and Game Details (Batch D, slice 1)
+- Tabs are now Home, Games, Party, Friends, Profile (was Home, Games, Play, Social). Profile is the existing account screen (name, level, rules, data copy, delete).
+- Tapping a game opens a Game Details screen (players, typical length, how to play, ways to play) with Play, and Play online for games that have it; the lobby opens on that game.
+- Each game's rules and length are in `game_catalog.dart`; lengths are estimates.
+- Fixed: lobby connection row overflowed on narrow screens.
+- Not done yet: splash, onboarding pages and profile creation (need local storage to remember the first launch; no storage package is installed), Google sign-in, lobby player-card redesign, "More from Elyndor".
+- Tests: 379 Flutter tests; eight existing navigation tests now go through Game Details.
+
+---
+
+## Change Entry: UI polish pass (Party, Friends, Profile, lobby)
+- Party tab: tilted "Start a party" card, room code entered as six ticket tiles (`RoomCodeField`), quieter "more ways to play" rows. Typing a code now joins that room after sign-in and consent.
+- Lobby: titled "Play online"; game picker is a set of sticker tiles with an emoji (online games plus Party) instead of default chips; rounds and player counts use the same style; the join box is the same ticket-tile field. Waiting room: big shareable code with Copy code and what is being played, one seat per player with colour avatars and a Ready chip, empty seats shown, clearer Start/Ready labels.
+- Friends renamed from Social, themed tabs, friendlier empty and error states (`StateMessage`, `EmptyHint`). Profile has an avatar, level and a proper XP bar.
+- Tests: 388 Flutter tests.
+- Not touched: the in-game screens, the consent sheet's button, Home.
+
+---
+
+## Change Entry: UI polish, second pass (in-game screens, consent, Home)
+- Shared in-game header: score pills (coloured dot per player, yours edged yellow), timer pill that turns pink in the last 5 seconds, sticker phrase chips, a result card (trophy, applause or handshake).
+- Word Rush: tilted cream letter tiles, sticker input and yellow Go. Bluff & Vote: sticker answer box and options; reveal highlights the true answer, says "No votes" instead of an empty line, shows points as pills.
+- Snakes & Ladders online uses the same status pill as Connect Four.
+- Consent sheet: rules in a checked list, age as three sticker tiles, yellow button.
+- Home: tiles for online-capable games carry an "Online" badge; the caption listing them is gone.
+- Lobby errors show plain messages.
+- Tests: 389 Flutter tests.
+- Verified visually in the browser: consent sheet, Home, Snakes & Ladders, Word Rush (mid-round and draw), Bluff & Vote write and vote. The Bluff reveal after its last restyle was covered by widget tests only.
+
+---
+
+## Change Entry: onboarding and profile creation (Batch D, slice 2)
+- First launch: splash, three short pages (Skip available), then "Who are you?" with eight preset avatars and a nickname (2-20 characters, same limits as the server). "Skip for now" keeps the automatic guest name. Returning players go straight to the app.
+- The choice is saved on the device (`shared_preferences`, the only new dependency) and sent to the server the next time it is reachable (Profile screen or online lobby); a failed send is retried later. Profile now has an avatar picker and shows your avatar; waiting-room seats show each player's avatar. Deleting the account also clears the saved profile, so onboarding starts again.
+- Not built: Google sign-in (needs Firebase and Google credentials), "More from Elyndor" (waiting for Play Store links).
+- Tests: 398 Flutter tests, including the flow at 360x640 with 1.4x text, which caught and fixed an overflow.

@@ -1,5 +1,6 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { firebaseAuth } from './firebase';
+import { pool } from './db';
 
 export interface FirebaseUserData {
   uid: string;
@@ -43,5 +44,13 @@ export async function authenticate(request: FastifyRequest, reply: FastifyReply)
       message: 'Invalid or expired authentication token.',
     });
     return;
+  }
+
+  // Suspended accounts are refused on every authenticated route.
+  const banned = await pool.query('SELECT 1 FROM users WHERE firebase_uid = $1 AND banned_at IS NOT NULL', [
+    request.firebaseUser.uid,
+  ]);
+  if (banned.rows.length > 0) {
+    await reply.status(403).send({ error: 'Forbidden', message: 'This account has been suspended.' });
   }
 }

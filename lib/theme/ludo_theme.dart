@@ -67,6 +67,25 @@ class LudoTheme {
       ),
       fontFamily: 'Roboto',
       useMaterial3: true,
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: const Color(0xFF1B0F3D),
+        indicatorColor: const Color(0xFFFFD23F),
+        height: 68,
+        labelTextStyle: WidgetStatePropertyAll(
+          const TextStyle(
+            fontFamily: 'LilitaOne',
+            fontSize: 13,
+            color: Color(0xFFFFF8E7),
+          ),
+        ),
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            color: states.contains(WidgetState.selected)
+                ? const Color(0xFF140A2B)
+                : const Color(0xFFD3C7F5),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -1,174 +1,126 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
-import '../battleship/battleship_mode_select_screen.dart';
-import '../carrom/carrom_mode_select_screen.dart';
-import '../pen_fight/pen_fight_mode_select_screen.dart';
-import '../snl/snl_game_screen.dart';
-import '../ui/app_card.dart';
+
+import '../catalog/game_catalog.dart';
+import '../catalog/game_tile.dart';
+import '../profile/local_profile.dart';
+import '../theme/universe_tokens.dart';
+import '../ui/app_button.dart';
 import '../ui/app_palette.dart';
 import '../ui/app_text_styles.dart';
 import '../ui/app_transitions.dart';
-import 'ludo_mode_select_screen.dart';
+import '../ui/components/game_detail_sheet.dart';
+import '../ui/components/universe_components.dart';
 import 'online_lobby_screen.dart';
 
-/// Redesigned Home Screen presenting all five classic tabletop board games:
-/// Ludo, Snakes & Ladders, Carrom, Battleship, and Pen Fight.
-/// Features premium gradients, responsive scaling, tactile press animations,
-/// and smooth custom page transitions.
+/// Home: the banner art with the wordmark, one big way to play with friends,
+/// and every game in [GameCatalog] as a sticker.
+/// Enhanced with Gen-Z digital arcade tokens, personalized presence, and the Wildcard encounter card.
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+  final VoidCallback? onBrowseGames;
+  final VoidCallback? onDiscover;
+
+  const HomeScreen({super.key, this.onBrowseGames, this.onDiscover});
 
   @override
   Widget build(BuildContext context) {
+    final profile = LocalProfileStore.current?.profile;
+    final username = profile?.nickname ?? 'Player';
+    final avatarEmoji = avatarPresetOf(profile?.avatar)?.emoji ?? '👾';
+
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        key: const Key('home_online_lobby_fab'),
-        backgroundColor: AppPalette.ludo,
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.public, size: 20),
-        label: const Text(
-          'Online Lobby',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-        ),
-        onPressed: () => Navigator.of(context).push(
-          appPageRoute(const OnlineLobbyScreen()),
-        ),
-      ),
       body: Container(
         decoration: const BoxDecoration(
           gradient: AppPalette.backgroundGradient,
         ),
         child: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final isCompact = constraints.maxHeight < 680;
-              final verticalSpacing = isCompact ? 10.0 : 14.0;
-              final topSpacing = isCompact ? 12.0 : 20.0;
-
-              return Column(
-                children: [
-                  SizedBox(height: topSpacing),
-                  // App Header
-                  const _HomeScreenHeader(),
-                  SizedBox(height: verticalSpacing),
-
-                  // Scrollable game card list
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: SingleChildScrollView(
-                        physics: const BouncingScrollPhysics(),
-                        child: Column(
-                          children: [
-                            // 1. Ludo
-                            _GameOptionCard(
-                              key: const Key('home_ludo_card'),
-                              emoji: '♟️',
-                              title: 'Ludo',
-                              badgeText: 'STRATEGY',
-                              subtitle:
-                                  '2–4 players · 4 tokens each\nRace all tokens home',
-                              accentColor: AppPalette.ludo,
-                              gradientColors: AppPalette.ludoGradient,
-                              glowColor: AppPalette.ludoGlow,
-                              onTap: () => Navigator.of(context).push(
-                                appPageRoute(const LudoModeSelectScreen()),
-                              ),
+          child: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Personalized Greeting & Presence Row
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'HOMIES UNIVERSE',
+                            style: UniverseTokens.labelSmall.copyWith(
+                              color: UniverseTokens.accentPrimary,
+                              letterSpacing: 0.8,
                             ),
-                            SizedBox(height: verticalSpacing),
-
-                            // 2. Snakes & Ladders
-                            _GameOptionCard(
-                              key: const Key('home_snl_card'),
-                              emoji: '🐍',
-                              title: 'Snakes & Ladders',
-                              badgeText: 'CLASSIC',
-                              subtitle:
-                                  '2–4 players · 1 token each\nBe first to reach 100',
-                              accentColor: AppPalette.snl,
-                              gradientColors: AppPalette.snlGradient,
-                              glowColor: AppPalette.snlGlow,
-                              onTap: () => Navigator.of(context).push(
-                                appPageRoute(const SnlGameScreen()),
-                              ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Hey, $username',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.heading.copyWith(
+                              color: AppPalette.cream,
+                              fontSize: 20,
                             ),
-                            SizedBox(height: verticalSpacing),
-
-                            // 3. Carrom
-                            _GameOptionCard(
-                              key: const Key('home_carrom_card'),
-                              emoji: '🎯',
-                              title: 'Carrom',
-                              badgeText: 'PHYSICS',
-                              subtitle:
-                                  '2 players · 9 coins each + Queen\nPocket & cover Queen to win',
-                              accentColor: AppPalette.carrom,
-                              gradientColors: AppPalette.carromGradient,
-                              glowColor: AppPalette.carromGlow,
-                              onTap: () => Navigator.of(context).push(
-                                appPageRoute(const CarromModeSelectScreen()),
-                              ),
-                            ),
-                            SizedBox(height: verticalSpacing),
-
-                            // 4. Battleship
-                            _GameOptionCard(
-                              key: const Key('home_battleship_card'),
-                              emoji: '🚢',
-                              title: 'Battleship',
-                              badgeText: 'RADAR DUEL',
-                              subtitle:
-                                  '2 players · 4 ships each\nLocate and sink enemy fleet',
-                              accentColor: AppPalette.battleship,
-                              gradientColors: AppPalette.battleshipGradient,
-                              glowColor: AppPalette.battleshipGlow,
-                              onTap: () => Navigator.of(context).push(
-                                appPageRoute(
-                                  const BattleshipModeSelectScreen(),
-                                ),
-                              ),
-                            ),
-                            SizedBox(height: verticalSpacing),
-
-                            // 5. Pen Fight
-                            _GameOptionCard(
-                              key: const Key('home_pen_fight_card'),
-                              emoji: '🖊️',
-                              title: 'Pen Fight',
-                              badgeText: 'TABLETOP',
-                              subtitle:
-                                  '2 players · Best of 3 rounds\nAim, flick & knock opponent off',
-                              accentColor: const Color(0xFF8B5CF6),
-                              gradientColors: const [
-                                Color(0xFF581C87),
-                                Color(0xFF7C3AED),
-                              ],
-                              glowColor: const Color(0x408B5CF6),
-                              onTap: () => Navigator.of(context).push(
-                                appPageRoute(
-                                  const PenFightModeSelectScreen(),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-
-                  // Footer caption
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Text(
-                      'Classic 5-in-1 Board Games Suite',
-                      style: AppTextStyles.caption.copyWith(
-                        color: AppPalette.textMuted.withValues(alpha: 0.7),
+                    const SizedBox(width: 8),
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: UniverseTokens.surfaceNested,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: UniverseTokens.borderStrong),
                       ),
+                      alignment: Alignment.center,
+                      child: Text(avatarEmoji, style: const TextStyle(fontSize: 18)),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+
+                const _Hero(),
+                const SizedBox(height: 14),
+                Center(
+                  child: Text(
+                    'Find a game. Find your people.',
+                    style: AppTextStyles.heading.copyWith(
+                      color: AppPalette.cream,
+                      fontSize: 18,
                     ),
                   ),
-                ],
-              );
-            },
+                ),
+                const SizedBox(height: 14),
+
+                AppButton(
+                  key: const Key('home_online_lobby_fab'),
+                  text: 'Play with friends',
+                  width: double.infinity,
+                  height: 58,
+                  icon: const Icon(
+                    Icons.celebration_rounded,
+                    color: AppPalette.ink,
+                  ),
+                  onPressed: () =>
+                      Navigator.of(context)
+                          .push(appPageRoute(const OnlineLobbyScreen())),
+                ),
+                const SizedBox(height: 14),
+
+                // Tactical Wildcard Encounter Card
+                _WildcardBanner(),
+                const SizedBox(height: 20),
+
+                const Text('Pick a game', style: AppTextStyles.title),
+                const SizedBox(height: 14),
+                GameGrid(games: GameCatalog.all, keyPrefix: 'home'),
+              ],
+            ),
           ),
         ),
       ),
@@ -176,67 +128,63 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-/// Polished header widget displaying collection badge and typography.
-class _HomeScreenHeader extends StatelessWidget {
-  const _HomeScreenHeader();
+/// Wildcard button widget with Serendipity generator.
+class _WildcardBanner extends StatefulWidget {
+  @override
+  State<_WildcardBanner> createState() => _WildcardBannerState();
+}
+
+class _WildcardBannerState extends State<_WildcardBanner> {
+  bool _isGenerating = false;
+
+  void _triggerWildcard() async {
+    setState(() => _isGenerating = true);
+    await Future.delayed(const Duration(milliseconds: 400));
+    if (!mounted) return;
+    setState(() => _isGenerating = false);
+
+    final randomGame = GameCatalog.all[Random().nextInt(GameCatalog.all.length)];
+    GameDetailSheet.show(context, randomGame);
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+    return UniverseCard(
+      backgroundColor: const Color(0xFF141E18),
+      customBorder: Border.all(color: UniverseTokens.accentWildcard.withAlpha(120), width: 1.5),
+      padding: const EdgeInsets.all(14),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          // Subtitle pill badge
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            decoration: BoxDecoration(
-              color: AppPalette.glassSurface,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: AppPalette.glassBorder,
-                width: 1,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              BadgePill(
+                text: 'SIGNATURE ENCOUNTER',
+                color: UniverseTokens.accentWildcard.withAlpha(40),
+                textColor: UniverseTokens.accentWildcard,
               ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 6,
-                  height: 6,
-                  decoration: const BoxDecoration(
-                    color: AppPalette.snlLight,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  '5 GAMES IN 1 SUITE',
-                  style: AppTextStyles.badge.copyWith(
-                    color: AppPalette.textSecondary,
-                    fontSize: 10,
-                    letterSpacing: 1.0,
-                  ),
-                ),
-              ],
-            ),
+              const Icon(Icons.flash_on_rounded, color: UniverseTokens.accentWildcard, size: 18),
+            ],
           ),
           const SizedBox(height: 8),
-
-          // Main App Title
-          const Text(
-            'Classic Board Games',
-            style: AppTextStyles.title,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 4),
-
-          // Subtitle
+          Text('The Wildcard', style: UniverseTokens.titleMedium),
+          const SizedBox(height: 2),
           Text(
-            'Choose your tabletop challenge',
-            style: AppTextStyles.subheading.copyWith(
-              color: AppPalette.textSecondary,
-              fontSize: 13,
-            ),
+            'Tap for a random duel or arcade challenge.',
+            style: UniverseTokens.bodyRegular.copyWith(fontSize: 12),
+          ),
+          const SizedBox(height: 12),
+          UniverseButton(
+            label: _isGenerating ? 'DISCOVERING...' : 'TAP FOR WILDCARD',
+            variant: UniverseButtonVariant.wildcard,
+            isFullWidth: true,
+            height: 44,
+            icon: _isGenerating
+                ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black))
+                : const Icon(Icons.casino_rounded, color: Colors.black, size: 18),
+            onPressed: _isGenerating ? null : _triggerWildcard,
           ),
         ],
       ),
@@ -244,141 +192,65 @@ class _HomeScreenHeader extends StatelessWidget {
   }
 }
 
-/// Individual stylized game card built with [AppCard].
-class _GameOptionCard extends StatelessWidget {
-  final String emoji;
-  final String title;
-  final String badgeText;
-  final String subtitle;
-  final Color accentColor;
-  final List<Color> gradientColors;
-  final Color glowColor;
-  final VoidCallback onTap;
+/// Banner art with the wordmark sitting on it.
+class _Hero extends StatelessWidget {
+  const _Hero();
 
-  const _GameOptionCard({
-    super.key,
-    required this.emoji,
-    required this.title,
-    required this.badgeText,
-    required this.subtitle,
-    required this.accentColor,
-    required this.gradientColors,
-    required this.glowColor,
-    required this.onTap,
-  });
+  static const _wordmark = TextStyle(
+    fontFamily: 'Knewave',
+    fontSize: 46,
+    height: 1.0,
+  );
+
+  Widget _outlined(String text, Color fill) => Stack(
+    children: [
+      Text(
+        text,
+        style: _wordmark.copyWith(
+          foreground: Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 8
+            ..strokeJoin = StrokeJoin.round
+            ..color = AppPalette.ink,
+        ),
+      ),
+      Text(text, style: _wordmark.copyWith(color: fill)),
+    ],
+  );
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      onTap: onTap,
-      gradientColors: gradientColors,
-      glowColor: glowColor,
-      padding: const EdgeInsets.all(18),
-      borderRadius: 20,
-      child: Row(
-        children: [
-          // Icon badge container
-          Container(
-            width: 58,
-            height: 58,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.22),
-                width: 1,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.2),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Center(
-              child: Text(
-                emoji,
-                style: const TextStyle(fontSize: 28),
-              ),
-            ),
+    return Semantics(
+      header: true,
+      label: 'Homies: Party. Find a game. Find your people.',
+      excludeSemantics: true,
+      child: Container(
+        height: 154,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: AppPalette.ink, width: 3),
+          boxShadow: const [
+            BoxShadow(color: AppPalette.ink, offset: Offset(0, 6)),
+          ],
+          image: const DecorationImage(
+            image: AssetImage('assets/images/small/banner.webp'),
+            fit: BoxFit.cover,
           ),
-          const SizedBox(width: 16),
-
-          // Title & Description
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.heading.copyWith(
-                          color: Colors.white,
-                          fontSize: 19,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        badgeText,
-                        style: AppTextStyles.badge.copyWith(
-                          fontSize: 9,
-                          letterSpacing: 0.5,
-                          color: Colors.white.withValues(alpha: 0.9),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  subtitle,
-                  style: AppTextStyles.body.copyWith(
-                    color: Colors.white.withValues(alpha: 0.82),
-                    fontSize: 12.5,
-                    height: 1.35,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-
-          // Forward chevron indicator in circular glass badge
-          Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white.withValues(alpha: 0.14),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.2),
-                width: 1,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _outlined('HOMIES', AppPalette.cream),
+              Align(
+                alignment: Alignment.bottomRight,
+                child: _outlined('PARTY', AppPalette.confetti),
               ),
-            ),
-            alignment: Alignment.center,
-            child: const Icon(
-              Icons.arrow_forward_ios_rounded,
-              color: Colors.white,
-              size: 13,
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

@@ -1,7 +1,10 @@
 import 'dart:convert';
+
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:http/http.dart' as http;
+
 import 'models/user_profile.dart';
 
 /// Exception thrown when authentication operations fail.
@@ -12,7 +15,8 @@ class AuthException implements Exception {
   const AuthException(this.message, [this.cause]);
 
   @override
-  String toString() => 'AuthException: $message${cause != null ? ' ($cause)' : ''}';
+  String toString() =>
+      'AuthException: $message${cause != null ? ' ($cause)' : ''}';
 }
 
 /// Service managing guest authentication with Firebase and the backend.
@@ -29,7 +33,9 @@ class AuthService {
 
   /// Optional Firebase Web API Key override for platforms without native Firebase setup
   /// (e.g. Windows desktop), provided via `--dart-define=FIREBASE_WEB_API_KEY=...`.
-  static const String _envWebApiKey = String.fromEnvironment('FIREBASE_WEB_API_KEY');
+  static const String _envWebApiKey = String.fromEnvironment(
+    'FIREBASE_WEB_API_KEY',
+  );
   static String? _customWebApiKey;
 
   static void setWebApiKey(String key) {
@@ -60,8 +66,30 @@ class AuthService {
     _currentProfile = profile;
   }
 
+  static const String _envDevUid = String.fromEnvironment('DEV_UID');
+
+  /// Local-testing identity for a server started with DEV_AUTH=true. Debug
+  /// builds only: `--dart-define=DEV_UID=alice`, or on web `/?dev=alice`
+  /// (one name per browser tab).
+  static String? get devUid {
+    if (!kDebugMode) return null;
+    final raw = _envDevUid.isNotEmpty
+        ? _envDevUid
+        : (kIsWeb ? Uri.base.queryParameters['dev'] : null);
+    return raw != null && RegExp(r'^[A-Za-z0-9_-]{1,20}$').hasMatch(raw)
+        ? raw
+        : null;
+  }
+
   /// Retrieves a valid Firebase ID token, refreshing if necessary.
   Future<String> getIdToken({bool forceRefresh = false}) async {
+    final dev = devUid;
+    if (dev != null) {
+      _cachedIdToken = 'dev-$dev';
+      _tokenExpiry = DateTime.now().add(const Duration(days: 1));
+      return _cachedIdToken!;
+    }
+
     // If we have an active non-expired token and no refresh requested, return it.
     if (!forceRefresh &&
         _cachedIdToken != null &&
@@ -109,9 +137,7 @@ class AuthService {
     }
 
     if (_initError != null && _initError!.isNotEmpty) {
-      throw AuthException(
-        'Firebase initialization error: $_initError',
-      );
+      throw AuthException('Firebase initialization error: $_initError');
     }
 
     throw const AuthException(
@@ -123,25 +149,34 @@ class AuthService {
   Future<String> _signUpAnonymousRest(String apiKey) async {
     try {
       final response = await http.post(
-        Uri.parse('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=$apiKey'),
+        Uri.parse(
+          'https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=$apiKey',
+        ),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({'returnSecureToken': true}),
       );
 
       if (response.statusCode != 200) {
-        throw AuthException('Firebase REST signup failed (${response.statusCode}): ${response.body}');
+        throw AuthException(
+          'Firebase REST signup failed (${response.statusCode}): ${response.body}',
+        );
       }
 
       final data = jsonDecode(response.body) as Map<String, dynamic>;
       final idToken = data['idToken'] as String?;
       if (idToken == null || idToken.isEmpty) {
-        throw const AuthException('Firebase REST signup did not return an idToken.');
+        throw const AuthException(
+          'Firebase REST signup did not return an idToken.',
+        );
       }
 
       return idToken;
     } catch (e) {
       if (e is AuthException) rethrow;
-      throw AuthException('Failed to communicate with Firebase Auth REST API', e);
+      throw AuthException(
+        'Failed to communicate with Firebase Auth REST API',
+        e,
+      );
     }
   }
 

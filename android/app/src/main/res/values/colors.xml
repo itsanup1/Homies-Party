@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand dark background matching Homies: Party AppPalette.backgroundBottom (#0F172A) -->
+    <color name="splash_background">#0F172A</color>
+</resources>
+

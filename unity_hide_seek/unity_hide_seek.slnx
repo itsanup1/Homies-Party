@@ -1,0 +1,4 @@
+﻿<Solution>
+  <Project Path="HomiesParty.HideSeek.Runtime.csproj" />
+  <Project Path="HomiesParty.HideSeek.Editor.csproj" />
+</Solution>

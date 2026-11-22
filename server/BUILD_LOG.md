@@ -309,3 +309,75 @@
   - Executed full flutter test suite: All 253 tests passed (0 failed).
   - Inspected lib/network/ and lib/screens/online_lobby_screen.dart to verify module responsibilities, server URL resolution, and confirmed no hardcoded keys, tokens, or credentials exist in the source code.
   - Audited Firebase setup and .gitignore coverage.
+
+## Step 8 - Online Snakes & Ladders, timeouts, rematch
+- Migration `002_room_game.sql` (additive): `rooms.game_type`, `rooms.game_state`.
+- `src/snl.ts`: server-authoritative rules (mirrors the Dart game). Socket events `game:roll`, `game:skip` (30s turn deadline, server-verified), `game:rematch`. Server broadcasts `game:state`.
+- Flutter: `OnlineSnlScreen`, opened by the lobby when the host starts.
+
+## Step 9 - Friends, blocks, reports
+- Migration `003_social.sql` (additive): `recent_players`, `friendships`, `friend_requests`, `blocks`, `reports`.
+- `src/social.ts`: recent players, friend requests (mutual consent; crossing requests auto-accept), block (removes friendship/requests, hides both ways, blocks room joins in `rooms.ts`), report (reasons enum, 500 char details). Friend requests and reports only between players who shared a started game. Rate limits in `src/ratelimit.ts` (in-memory, per process).
+- Flutter: Social tab (`SocialScreen`) with Friends / Requests / Recent / Blocked.
+- Tests: `npm run test:snl`, `npm run test:ratelimit`, and `npm run test:integration` (real server + Postgres, Firebase token check stubbed; needs a migrated `DATABASE_URL`).
+- Not built: text chat, push notifications (lists refresh on open / pull-to-refresh), moderation tooling to review `reports`, account deletion.
+
+## Step 10 - Account deletion and moderation
+- Migration `004_moderation.sql` (additive): `users.banned_at`; `reports.reporter_id` becomes nullable with ON DELETE SET NULL so reports survive reporter deletion.
+- `POST /v1/me/delete { confirm: true }` (`src/account.ts`): removes the user and all social rows, passes hosted rooms to the next player, deletes the Firebase user best-effort.
+- Suspension: `authenticate` refuses banned users on every route; sockets refuse them at connect and on every game action.
+- Admin API (`src/admin.ts`) exists only when `ADMIN_TOKEN` (16+ chars) is set; header `x-admin-token`. `GET /admin/reports?status=open|all`, `POST /admin/reports/:id/resolve {status: dismissed|actioned}`, `POST /admin/users/:id/ban|unban`.
+- Flutter: `AccountScreen` (rename, delete) opened from the Social tab.
+- Known gaps: single shared admin secret and no audit log; no automated Firebase-orphan cleanup; no appeals flow; chat not built.
+
+## Step 11 - Game framework + online Connect Four
+- `src/games/` (`types.ts`, `registry.ts`, `connect4.ts`): a game is a module with `init`, `move`, `skip`. The room's `game_type` picks it. Snakes & Ladders keeps `src/snl.ts` behind an adapter. To add a game: write the module, add it to `GAMES`, add its screen to `lib/screens/online_game_router.dart`.
+- Socket events: `game:move {code, move}` (generic), `game:roll` (older name, same path), `game:skip`, `game:rematch`. Status becomes `finished` on a win or a draw.
+- Room limits come from the game (Connect Four is exactly 2 players).
+
+## Step 12 - Quick Match
+- `src/matchmaking.ts`: in-memory queue per game, one join at a time per game, skips disconnected and blocked players, times out (`MATCH_TIMEOUT_MS`, default 60s), cancels on disconnect. `createMatchedRoom` (rooms.ts) makes an already-started room.
+- Socket events: `match:join {gameType}`, `match:cancel`; server sends `match:found {room}`, `match:timeout`, `match:error`. Rate limit 12 searches/minute/user.
+- Limit: the queue is per process (restart empties it; one server only).
+
+## Step 13 - Reactions
+- `game:react {code, emoji}` from a fixed set (`REACTIONS` in socket.ts, mirrored in `lib/screens/online_reactions.dart`). Members only, 20 per 30s, never delivered to anyone who blocked the sender.
+
+## Step 14 - Product events
+- Migration `005_events.sql`. `src/events.ts` `logEvent()` is fire-and-forget. Events: match_searching, match_found, match_timeout, match_cancelled, game_started (source room|quick_match), game_finished (win|draw), rematch_started, friend_request_sent, friend_request_accepted.
+- No names or text are stored; user_id becomes NULL when an account is deleted; rows older than 180 days are purged daily.
+- `GET /admin/stats?days=7` (admin token) returns plain counts overall and per game.
+- Not built: client-side events (app open, catalogue viewed) because there is no analytics provider or consent flow yet.
+
+## Step 15 - Online Ludo
+- `src/games/ludo.ts`: Ludo rules on the server (2-4 players, red/yellow, red/green/yellow, or all four). The server rolls; no input means "roll", `{token: id}` means "move this token"; mixing them up is rejected. A lone legal move is played automatically; an idle player's turn auto-plays their furthest token (or passes).
+- Parity: `test/ludo_parity_fixture_test.dart` records games from the offline Dart controller into `server/scripts/fixtures/ludo_parity.json` (36 games); `npm run test:ludo` replays them through the server rules and compares every token after every turn (7,635 turns identical), plus rule tests and 120 random games with invariants. Regenerate the fixture with `GEN_LUDO_FIXTURE=1 flutter test test/ludo_parity_fixture_test.dart` if the offline rules ever change on purpose.
+- App: `OnlineLudoScreen` reuses the offline board, dice and token widgets; it is available from private rooms (2-4 players) and Quick Match.
+
+## Step 16 - Launch safety (Batch A)
+- Migration `006_launch_controls.sql`: `users.age_band`, `user_consents`, `feature_flags`, `room_kicks`.
+- `flags.ts`: `publicDiscovery` (env default `FEATURE_PUBLIC_DISCOVERY`, default off) with DB overrides via `POST /admin/flags/:key`. `GET /v1/config` is public.
+- `eligibility.ts`: terms version `POLICY_VERSION`; creating/joining rooms needs consent (`CONSENT_REQUIRED`); friend requests and Quick Match need 13+ (`SOCIAL_NOT_ALLOWED`); under-13 answers cannot be changed. `GET /v1/me/export` (3/hour).
+- `gameRuntime.ts`: one locked-transaction path for player actions and server-driven skips; optional `expectedRevision` rejects stale or repeated taps (`REVISION_CONFLICT`). Old clients that send none still work.
+- `sweeper.ts` (every `SWEEP_MS`, default 5 s): skips expired turns, forfeits users disconnected longer than `DISCONNECT_GRACE_MS` (90 s), deletes lobbies older than `ROOM_EXPIRY_MINUTES` (45) and finished/stale games after 12 h. `DISABLE_SWEEPER=true` turns it off (tests).
+- Host kick: `POST /v1/rooms/:code/kick`; lobby only; removed players cannot rejoin that room.
+- Quick phrases join the reaction set (`PHRASES` in socket.ts, mirrored in `online_reactions.dart`); anything else is rejected.
+- Known limits: presence, rate limiting and the matchmaking queue are in memory, so this is single-server; a restart forgets who was disconnected (they get a fresh 90 s). Room names were not added because free text would need moderation.
+
+## Step 17 - Match XP
+- Migration `007_xp_ledger.sql`. `progress.ts`: when a game ends (any path: a move, a skipped turn, a forfeit) `gameRuntime` pays XP inside the same transaction: win 30, draw 15, played 10, nothing for players who left. Unique key (user, room, game version) makes it idempotent; 300 XP/day cap per user. `GET /v1/me/progress` -> xp, level (`floor(sqrt(xp/50))+1`), wins, played. Included in the data export; deleted with the account.
+- Limit: the cap is per user only; two friends trading wins in a private room can still reach it daily. Not built: Party Mode (needs a definition), a "+XP" banner at game end.
+
+## Step 18 - Party Mode
+- Migration `008_party_mode.sql` (`rooms.party` JSONB). `src/party.ts`: `pickGame` (random game that fits the group, never the same twice in a row when there is a choice; Connect Four only with exactly 2), `scoreRound` (win 3, played 1, draw 2, players who left 0).
+- Create with `{party: true, rounds: 2-7}` (default 3, up to 4 players, no `gameType`). Starting draws round 1; when a round ends the score is saved in the same transaction and everyone gets `room:updated`. `game:rematch` in a party means "next round": new random game, `room:started` sent to all, refused before the game ends or after the last round.
+- `test:party` (unit) and integration checks play a 2-round party end to end.
+- Limits: the next round needs a tap from any player; if players left so that no game fits (1 player), the party cannot continue. Scores are not tied to XP beyond each game's normal XP.
+
+## Step 19 - Word Rush and Bluff & Vote
+- Games that everyone plays at once: `simultaneous: true` in the state (no "your turn"), phases and rounds run on `turnDeadline`, so the existing timers, sweeper and forfeit logic move them along. Shared helpers in `games/simultaneous.ts`.
+- Hidden data: any state key starting with `_` (the word, the real answer, who wrote what, votes) is stripped by `publicState` before leaving the server: room details, `game:state` broadcasts and action replies. A game publishes it in a normal field when it should be revealed. Checked over real sockets in `test:integration`.
+- Word Rush (2-4 players, 5 rounds, 30 s each, 5 guesses per player per round): first correct guess takes the round (3 points). Built-in list of 70 everyday words. Wrong guesses are never shown, so there is no player text to moderate.
+- Bluff & Vote (3-4 players, 3 questions): write a fake answer (max 30 chars) -> vote -> reveal. Voting for the truth earns 2, each vote on your fake earns 1. Questions are built in (14). `privateOnly`: Quick Match refuses it (`PRIVATE_ONLY`); the reveal screen has a report button on each fake (sends the text with the report).
+- Both join Party Mode's random pool where the group size fits.
+- Limits: no profanity filter on fakes (reporting and private rooms are the safeguard); 14 questions and 70 words repeat quickly; Word Rush has no hint system; an answer equal to the truth is refused, which hints that the truth was guessed.

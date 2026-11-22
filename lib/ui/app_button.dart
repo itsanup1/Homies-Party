@@ -131,10 +131,13 @@ class _AppButtonState extends State<AppButton>
           widget.icon!,
           const SizedBox(width: 8),
         ],
-        Text(
-          widget.text,
-          style: textStyle,
-          textAlign: TextAlign.center,
+        Flexible(
+          child: Text(
+            widget.text,
+            style: textStyle,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+          ),
         ),
       ],
     );
@@ -166,104 +169,51 @@ class _AppButtonState extends State<AppButton>
     );
   }
 
+  static const _hardShadow = [BoxShadow(color: AppPalette.ink, offset: Offset(0, 4))];
+
+  BoxDecoration _sticker(List<Color> colors) => BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: colors,
+        ),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppPalette.ink, width: 3),
+        boxShadow: _hardShadow,
+      );
+
+  List<Color> get _fill {
+    switch (widget.variant) {
+      case AppButtonVariant.primary:
+        return widget.customGradient ??
+            const [AppPalette.confetti, Color(0xFFFFB400)];
+      case AppButtonVariant.danger:
+        return widget.customGradient ?? AppPalette.dangerGradient;
+      case AppButtonVariant.secondary:
+        return const [AppPalette.grape, AppPalette.panel];
+    }
+  }
+
   BoxDecoration _buildDecoration(bool isClickable) {
     if (!isClickable) {
       return BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.1),
-          width: 1.0,
-        ),
+        color: AppPalette.panel.withValues(alpha: 0.6),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppPalette.ink.withValues(alpha: 0.6), width: 3),
       );
     }
-
-    switch (widget.variant) {
-      case AppButtonVariant.primary:
-        final gradientColors = widget.customGradient ??
-            const [
-              Color(0xFF2563EB),
-              Color(0xFF1D4ED8),
-            ];
-        final glow = widget.customGlow ?? const Color(0x4D2563EB);
-        return BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: gradientColors,
-          ),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: Colors.white.withValues(alpha: 0.22),
-            width: 1.0,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: glow,
-              blurRadius: 14,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        );
-
-      case AppButtonVariant.secondary:
-        return BoxDecoration(
-          color: AppPalette.glassSurface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: AppPalette.glassBorder,
-            width: 1.2,
-          ),
-          boxShadow: const [
-            BoxShadow(
-              color: Colors.black26,
-              blurRadius: 8,
-              offset: Offset(0, 2),
-            ),
-          ],
-        );
-
-      case AppButtonVariant.danger:
-        final gradientColors = widget.customGradient ?? AppPalette.dangerGradient;
-        final glow = widget.customGlow ?? AppPalette.dangerGlow;
-        return BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: gradientColors,
-          ),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: Colors.white.withValues(alpha: 0.24),
-            width: 1.0,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: glow,
-              blurRadius: 14,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        );
-    }
+    return _sticker(_fill);
   }
 
   TextStyle _buildTextStyle(bool isClickable) {
     if (!isClickable) {
-      return AppTextStyles.button.copyWith(
-        color: AppPalette.textMuted,
-      );
+      return AppTextStyles.button.copyWith(color: AppPalette.textMuted);
     }
-    switch (widget.variant) {
-      case AppButtonVariant.primary:
-      case AppButtonVariant.danger:
-        return AppTextStyles.button.copyWith(
-          color: AppPalette.textOnAccent,
-        );
-      case AppButtonVariant.secondary:
-        return AppTextStyles.button.copyWith(
-          color: AppPalette.textPrimary,
-        );
-    }
+    // Dark ink on light fills, cream on dark fills, so labels stay readable
+    // whatever gradient a caller passes in.
+    final light = _fill.first.computeLuminance() > 0.3;
+    return AppTextStyles.button.copyWith(
+      color: light ? AppPalette.ink : AppPalette.cream,
+    );
   }
 }

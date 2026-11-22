@@ -47,8 +47,18 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-# Firebase / secrets
+# Firebase / secrets / signing credentials
 android/app/google-services.json
 ios/Runner/GoogleService-Info.plist
 .env
 *.env
+android/key.properties
+*.jks
+*.keystore
+
+unity_hide_seek/[Ll]ibrary/
+unity_hide_seek/[Tt]emp/
+unity_hide_seek/[Bb]uilds/
+unity_hide_seek/[Uu]ser[Ss]ettings/
+unity_hide_seek/*.sln*
+

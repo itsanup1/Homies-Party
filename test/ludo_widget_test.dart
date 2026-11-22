@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:classic_ludo/ui/app_back_button.dart';
 import 'package:classic_ludo/logic/ludo_controller.dart';
 import 'package:classic_ludo/models/game_state.dart';
 import 'package:classic_ludo/models/player_color.dart';
@@ -87,7 +88,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('home_ludo_card')), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const Key('home_ludo_card')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('home_ludo_card')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('details_play')));
       await tester.pumpAndSettle();
 
       expect(find.byType(LudoModeSelectScreen), findsOneWidget);
@@ -105,12 +110,25 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      await tester.ensureVisible(find.byKey(const Key('home_ludo_card')));
+
+      await tester.pumpAndSettle();
+
       await tester.tap(find.byKey(const Key('home_ludo_card')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('details_play')));
+
       await tester.pumpAndSettle();
 
       expect(find.byType(LudoModeSelectScreen), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('ludo_mode_back_button')));
+      await tester.pumpAndSettle();
+
+      // Back from the mode screen lands on Game Details; back again for home.
+      expect(find.byKey(const Key('details_title')), findsOneWidget);
+      await tester.tap(find.byType(AppBackButton));
       await tester.pumpAndSettle();
 
       expect(find.byType(HomeScreen), findsOneWidget);

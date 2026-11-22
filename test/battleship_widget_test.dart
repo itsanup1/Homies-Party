@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:classic_ludo/ui/app_back_button.dart';
 import 'package:classic_ludo/battleship/battleship_controller.dart';
 import 'package:classic_ludo/battleship/battleship_game_screen.dart';
 import 'package:classic_ludo/battleship/battleship_mode_select_screen.dart';
@@ -18,7 +19,13 @@ void main() {
       final battleshipCard = find.byKey(const Key('home_battleship_card'));
       expect(battleshipCard, findsOneWidget);
 
+      await tester.ensureVisible(battleshipCard);
+
+      await tester.pumpAndSettle();
+
       await tester.tap(battleshipCard);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('details_play')));
       await tester.pumpAndSettle();
 
       expect(find.byType(BattleshipModeSelectScreen), findsOneWidget);
@@ -32,12 +39,28 @@ void main() {
       await tester.pumpWidget(const ClassicBoardGamesApp());
       await tester.pumpAndSettle();
 
+      await tester.ensureVisible(find.byKey(const Key('home_battleship_card')));
+
+      await tester.pumpAndSettle();
+
       await tester.tap(find.byKey(const Key('home_battleship_card')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('details_play')));
+
       await tester.pumpAndSettle();
 
       expect(find.byType(BattleshipModeSelectScreen), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('battleship_mode_back_button')));
+      await tester.pumpAndSettle();
+
+      // Back from the mode screen lands on Game Details; back again for the list.
+
+      expect(find.byKey(const Key('details_title')), findsOneWidget);
+
+      await tester.tap(find.byType(AppBackButton));
+
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('home_battleship_card')), findsOneWidget);
@@ -48,7 +71,15 @@ void main() {
       await tester.pumpWidget(const ClassicBoardGamesApp());
       await tester.pumpAndSettle();
 
+      await tester.ensureVisible(find.byKey(const Key('home_battleship_card')));
+
+      await tester.pumpAndSettle();
+
       await tester.tap(find.byKey(const Key('home_battleship_card')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('details_play')));
+
       await tester.pumpAndSettle();
 
       // Tap vs Computer

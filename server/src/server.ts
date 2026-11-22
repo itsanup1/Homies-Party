@@ -5,6 +5,13 @@ import Fastify from 'fastify';
 import { pool } from './db';
 import { authenticate } from './auth';
 import { roomRoutes } from './rooms';
+import { socialRoutes } from './social';
+import { accountRoutes } from './account';
+import { adminRoutes } from './admin';
+import { startEventRetention } from './events';
+import { eligibilityRoutes } from './eligibility';
+import { progressRoutes } from './progress';
+import { startSweeper } from './sweeper';
 import { setupSocketIO } from './socket';
 
 const server = Fastify({
@@ -13,6 +20,16 @@ const server = Fastify({
     redact: ['req.headers.authorization'],
   },
 });
+
+// Browser testing (Flutter web on another port) needs CORS. Dev only.
+if (process.env.DEV_AUTH === 'true') {
+  server.addHook('onRequest', async (request, reply) => {
+    reply.header('Access-Control-Allow-Origin', '*');
+    reply.header('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+    reply.header('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
+    if (request.method === 'OPTIONS') return reply.status(204).send();
+  });
+}
 
 server.addContentTypeParser('application/json', { parseAs: 'string' }, (_req, body, done) => {
   if (!body || (typeof body === 'string' && body.trim() === '')) {
@@ -199,6 +216,13 @@ server.patch('/v1/me', { preHandler: authenticate }, async (request, reply) => {
 });
 
 server.register(roomRoutes);
+server.register(socialRoutes);
+server.register(accountRoutes);
+server.register(eligibilityRoutes);
+server.register(progressRoutes);
+if ((process.env.ADMIN_TOKEN ?? '').length >= 16) {
+  server.register(adminRoutes, { token: process.env.ADMIN_TOKEN as string });
+}
 
 export const io = setupSocketIO(server.server);
 
@@ -208,6 +232,8 @@ const host = process.env.HOST || '0.0.0.0';
 export const start = async () => {
   try {
     await server.listen({ port, host });
+    startEventRetention();
+    if (process.env.DISABLE_SWEEPER !== 'true') startSweeper();
     console.log(`Server listening on http://${host}:${port}`);
   } catch (err) {
     server.log.error(err);

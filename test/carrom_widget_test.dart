@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:classic_ludo/ui/app_back_button.dart';
 import 'package:classic_ludo/carrom/carrom_board_widget.dart';
 import 'package:classic_ludo/carrom/carrom_controller.dart';
 import 'package:classic_ludo/carrom/carrom_game_screen.dart';
@@ -212,7 +213,11 @@ void main() {
       expect(find.byKey(const Key('home_carrom_card')), findsOneWidget);
 
       // Tap Carrom card → opens CarromModeSelectScreen.
+      await tester.ensureVisible(find.byKey(const Key('home_carrom_card')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('home_carrom_card')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('details_play')));
       await tester.pumpAndSettle();
 
       // Mode-select screen is visible with both options.
@@ -241,7 +246,15 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      await tester.ensureVisible(find.byKey(const Key('home_carrom_card')));
+
+      await tester.pumpAndSettle();
+
       await tester.tap(find.byKey(const Key('home_carrom_card')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('details_play')));
+
       await tester.pumpAndSettle();
 
       expect(find.byType(CarromModeSelectScreen), findsOneWidget);
@@ -251,6 +264,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(CarromModeSelectScreen), findsNothing);
+      // Back from the mode screen lands on Game Details; back again for the list.
+      expect(find.byKey(const Key('details_title')), findsOneWidget);
+      await tester.tap(find.byType(AppBackButton));
+      await tester.pumpAndSettle();
       expect(find.byKey(const Key('home_carrom_card')), findsOneWidget);
     });
 

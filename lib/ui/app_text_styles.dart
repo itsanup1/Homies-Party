@@ -1,34 +1,36 @@
 import 'package:flutter/material.dart';
 import 'app_palette.dart';
 
-/// Centralized typographic scale for the Classic Board Games app.
-/// Uses readable sizes, strong weights, and refined letter spacing.
+/// Type scale: Lilita One (chunky, friendly) for titles and buttons,
+/// the system sans at a heavier weight for everything else.
 class AppTextStyles {
   AppTextStyles._();
 
   /// Primary large page title.
   static const TextStyle title = TextStyle(
     color: AppPalette.textPrimary,
-    fontSize: 26,
-    fontWeight: FontWeight.w800,
-    letterSpacing: -0.5,
-    height: 1.2,
+    fontFamily: 'LilitaOne',
+    fontSize: 30,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0.2,
+    height: 1.15,
   );
 
   /// Medium title / screen section header.
   static const TextStyle heading = TextStyle(
     color: AppPalette.textPrimary,
-    fontSize: 18,
-    fontWeight: FontWeight.w700,
-    letterSpacing: -0.2,
-    height: 1.25,
+    fontFamily: 'LilitaOne',
+    fontSize: 20,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0.2,
+    height: 1.2,
   );
 
   /// Subheading or card header.
   static const TextStyle subheading = TextStyle(
     color: AppPalette.textSecondary,
     fontSize: 14,
-    fontWeight: FontWeight.w500,
+    fontWeight: FontWeight.w600,
     letterSpacing: 0.1,
     height: 1.35,
   );
@@ -37,7 +39,7 @@ class AppTextStyles {
   static const TextStyle body = TextStyle(
     color: AppPalette.textSecondary,
     fontSize: 13,
-    fontWeight: FontWeight.w400,
+    fontWeight: FontWeight.w500,
     letterSpacing: 0.1,
     height: 1.45,
   );
@@ -54,8 +56,9 @@ class AppTextStyles {
   /// Button label typography with distinct tracking.
   static const TextStyle button = TextStyle(
     color: AppPalette.textOnAccent,
-    fontSize: 15,
-    fontWeight: FontWeight.w700,
+    fontFamily: 'LilitaOne',
+    fontSize: 17,
+    fontWeight: FontWeight.w400,
     letterSpacing: 0.4,
     height: 1.1,
   );
@@ -72,8 +75,8 @@ class AppTextStyles {
   /// Micro badges and tag pills.
   static const TextStyle badge = TextStyle(
     color: AppPalette.textPrimary,
-    fontSize: 11,
-    fontWeight: FontWeight.w700,
-    letterSpacing: 0.5,
+    fontSize: 12,
+    fontWeight: FontWeight.w800,
+    letterSpacing: 0.1,
   );
 }

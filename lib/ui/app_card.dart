@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'app_palette.dart';
 
-/// Reusable card component with rounded corners, gradient surface,
-/// layered ambient glow/shadow, and responsive press animation (<120ms).
+/// Sticker-style card: ink outline, hard offset shadow, gradient fill and a
+/// quick squish on press. [glowColor] is kept for callers but no longer drawn.
 class AppCard extends StatefulWidget {
   final Widget child;
   final VoidCallback? onTap;
@@ -47,7 +48,7 @@ class _AppCardState extends State<AppCard>
       duration: const Duration(milliseconds: 95),
       reverseDuration: const Duration(milliseconds: 95),
     );
-    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.975).animate(
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.96).animate(
       CurvedAnimation(parent: _animController, curve: Curves.easeInOut),
     );
   }
@@ -72,16 +73,7 @@ class _AppCardState extends State<AppCard>
   @override
   Widget build(BuildContext context) {
     final colors = widget.gradientColors ??
-        const [
-          Color(0x1FFFFFFF),
-          Color(0x0FFFFFFF),
-        ];
-
-    final glow = widget.glowColor?.withValues(alpha: 0.32) ??
-        Colors.black.withValues(alpha: 0.28);
-
-    final border = widget.borderColor ??
-        Colors.white.withValues(alpha: 0.18);
+        const [AppPalette.panel, AppPalette.panel];
 
     final cardContent = Container(
       width: widget.width,
@@ -95,21 +87,9 @@ class _AppCardState extends State<AppCard>
           colors: colors,
         ),
         borderRadius: BorderRadius.circular(widget.borderRadius),
-        border: Border.all(
-          color: border,
-          width: 1.2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: glow,
-            blurRadius: 18,
-            offset: const Offset(0, 6),
-          ),
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.3),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
+        border: Border.all(color: widget.borderColor ?? AppPalette.ink, width: 3),
+        boxShadow: const [
+          BoxShadow(color: AppPalette.ink, offset: Offset(0, 5)),
         ],
       ),
       child: widget.child,

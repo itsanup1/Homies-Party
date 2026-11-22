@@ -1,0 +1,9 @@
+# Example key.properties for Android release signing
+# Copy this file to `android/key.properties` and replace placeholders with your actual keystore credentials.
+# NEVER commit `key.properties` or keystore (`*.jks`, `*.keystore`) files to version control.
+
+keyAlias=upload
+keyPassword=YOUR_KEY_PASSWORD_HERE
+storeFile=../upload-keystore.jks
+storePassword=YOUR_STORE_PASSWORD_HERE
+

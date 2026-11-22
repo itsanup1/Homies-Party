@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:classic_ludo/ui/app_back_button.dart';
 import 'package:classic_ludo/pen_fight/pen_fight_board_widget.dart';
 import 'package:classic_ludo/pen_fight/pen_fight_controller.dart';
 import 'package:classic_ludo/pen_fight/pen_fight_game_over_dialog.dart';
@@ -41,7 +42,11 @@ void main() {
       // Scroll into view & tap Pen Fight card
       await tester.ensureVisible(find.byKey(const Key('home_pen_fight_card')));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('home_pen_fight_card')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('home_pen_fight_card')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('details_play')));
       await tester.pumpAndSettle();
 
       // Should be on PenFightModeSelectScreen
@@ -61,7 +66,11 @@ void main() {
 
       await tester.ensureVisible(find.byKey(const Key('home_pen_fight_card')));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('home_pen_fight_card')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('home_pen_fight_card')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('details_play')));
       await tester.pumpAndSettle();
 
       expect(find.byType(PenFightModeSelectScreen), findsOneWidget);
@@ -71,6 +80,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(PenFightModeSelectScreen), findsNothing);
+      // Back from the mode screen lands on Game Details; back again for the list.
+      expect(find.byKey(const Key('details_title')), findsOneWidget);
+      await tester.tap(find.byType(AppBackButton));
+      await tester.pumpAndSettle();
       expect(find.byKey(const Key('home_pen_fight_card')), findsOneWidget);
     });
   });

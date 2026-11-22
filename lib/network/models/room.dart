@@ -9,6 +9,13 @@ class Room {
   final int maxPlayers;
   final DateTime createdAt;
   final List<RoomPlayer> players;
+  final String gameType;
+
+  /// Server-authoritative game state (null until the game starts).
+  final Map<String, dynamic>? gameState;
+
+  /// Party Mode schedule and scores; null for ordinary rooms.
+  final Map<String, dynamic>? party;
 
   const Room({
     required this.id,
@@ -18,10 +25,14 @@ class Room {
     required this.maxPlayers,
     required this.createdAt,
     required this.players,
+    this.gameType = 'snl',
+    this.gameState,
+    this.party,
   });
 
   bool get isLobby => status == 'lobby';
   bool get isPlaying => status == 'playing';
+  bool get isFinished => status == 'finished';
   bool get isFull => players.length >= maxPlayers;
 
   bool isUserHost(String userId) => hostUserId == userId;
@@ -49,13 +60,26 @@ class Room {
     return Room(
       id: json['id'] as String? ?? '',
       code: json['code'] as String? ?? '',
-      hostUserId: json['hostUserId'] as String? ?? json['host_user_id'] as String? ?? '',
+      hostUserId:
+          json['hostUserId'] as String? ??
+          json['host_user_id'] as String? ??
+          '',
       status: json['status'] as String? ?? 'lobby',
       maxPlayers: (json['maxPlayers'] ?? json['max_players']) as int? ?? 4,
       createdAt: json['createdAt'] != null || json['created_at'] != null
-          ? DateTime.tryParse((json['createdAt'] ?? json['created_at']).toString()) ?? DateTime.now()
+          ? DateTime.tryParse(
+                  (json['createdAt'] ?? json['created_at']).toString(),
+                ) ??
+                DateTime.now()
           : DateTime.now(),
       players: playersList,
+      gameType: json['gameType'] as String? ?? 'snl',
+      gameState: json['gameState'] is Map
+          ? Map<String, dynamic>.from(json['gameState'] as Map)
+          : null,
+      party: json['party'] is Map
+          ? Map<String, dynamic>.from(json['party'] as Map)
+          : null,
     );
   }
 

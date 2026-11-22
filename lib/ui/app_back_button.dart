@@ -63,42 +63,41 @@ class _AppBackButtonState extends State<AppBackButton>
     return AnimatedBuilder(
       animation: _scaleAnimation,
       builder: (context, child) {
-        return Transform.scale(
-          scale: _scaleAnimation.value,
-          child: child,
-        );
+        return Transform.scale(scale: _scaleAnimation.value, child: child);
       },
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: (_) => _animController.forward(),
-        onTapUp: (_) => _animController.reverse(),
-        onTapCancel: () => _animController.reverse(),
-        onTap: _handleTap,
-        child: Container(
-          width: widget.size,
-          height: widget.size,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: AppPalette.glassSurface,
-            border: Border.all(
-              color: AppPalette.glassBorder,
-              width: 1.2,
+      child: Semantics(
+        button: true,
+        label: 'Back',
+        excludeSemantics: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (_) => _animController.forward(),
+          onTapUp: (_) => _animController.reverse(),
+          onTapCancel: () => _animController.reverse(),
+          onTap: _handleTap,
+          child: Container(
+            width: widget.size,
+            height: widget.size,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: AppPalette.glassSurface,
+              border: Border.all(color: AppPalette.glassBorder, width: 1.2),
+              boxShadow: const [
+                BoxShadow(
+                  color: Colors.black26,
+                  blurRadius: 10,
+                  offset: Offset(0, 3),
+                ),
+              ],
             ),
-            boxShadow: const [
-              BoxShadow(
-                color: Colors.black26,
-                blurRadius: 10,
-                offset: Offset(0, 3),
+            alignment: Alignment.center,
+            child: Padding(
+              padding: const EdgeInsets.only(right: 2.0),
+              child: Icon(
+                Icons.arrow_back_ios_new_rounded,
+                color: widget.iconColor ?? AppPalette.textPrimary,
+                size: widget.size * 0.44,
               ),
-            ],
-          ),
-          alignment: Alignment.center,
-          child: Padding(
-            padding: const EdgeInsets.only(right: 2.0),
-            child: Icon(
-              Icons.arrow_back_ios_new_rounded,
-              color: widget.iconColor ?? AppPalette.textPrimary,
-              size: widget.size * 0.44,
             ),
           ),
         ),

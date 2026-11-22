@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../ui/app_back_button.dart';
 import '../ui/app_card.dart';
 import '../ui/app_palette.dart';
@@ -25,12 +26,13 @@ class LudoModeSelectScreen extends StatelessWidget {
             children: [
               // Top bar with glass back button and title
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
                 child: Row(
                   children: [
-                    const AppBackButton(
-                      key: Key('ludo_mode_back_button'),
-                    ),
+                    const AppBackButton(key: Key('ludo_mode_back_button')),
                     const Expanded(
                       child: Text(
                         'Ludo Classic',
@@ -82,8 +84,7 @@ class LudoModeSelectScreen extends StatelessWidget {
                             key: const Key('ludo_mode_multiplayer'),
                             emoji: '👥',
                             title: 'Multiplayer (Friends)',
-                            subtitle:
-                                '2–4 Players · Pass & play\nSame device',
+                            subtitle: '2–4 Players · Pass & play\nSame device',
                             gradientColors: AppPalette.ludoGradient,
                             glowColor: AppPalette.ludoGlow,
                             onTap: () => Navigator.of(context).push(
@@ -172,10 +173,7 @@ class _ModeOptionCard extends StatelessWidget {
               ),
             ),
             child: Center(
-              child: Text(
-                emoji,
-                style: const TextStyle(fontSize: 28),
-              ),
+              child: Text(emoji, style: const TextStyle(fontSize: 28)),
             ),
           ),
           const SizedBox(width: 16),

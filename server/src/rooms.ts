@@ -1,8 +1,17 @@
+import { publicState } from './games/types';
+import { PartyState, newParty, pickGame, PARTY_DEFAULT_ROUNDS, PARTY_MAX_PLAYERS, PARTY_MAX_ROUNDS, PARTY_MIN_ROUNDS } from './party';
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { Pool, PoolClient } from 'pg';
 import { pool } from './db';
 import { authenticate } from './auth';
-import { broadcastRoomUpdated, broadcastRoomStarted } from './socket';
+import { broadcastRoomUpdated, broadcastRoomStarted, emitToUser, leaveRoomChannel } from './socket';
+import { GAME_IDS, getGame } from './games/registry';
+import { logEvent } from './events';
+import { requireOnline } from './eligibility';
+import { isUuid } from './ratelimit';
+
+// Games the server can run authoritatively.
+const SUPPORTED_GAMES = GAME_IDS;
 
 // 32-character set: A-Z and 2-9, excluding O, I, 0, 1
 const ROOM_CODE_CHARSET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -22,6 +31,7 @@ export interface DbUser {
   nickname: string;
   avatar: string | null;
   created_at: string;
+  banned_at?: string | null;
 }
 
 export interface RoomPlayerResponse {
@@ -48,6 +58,10 @@ export interface RoomResponse {
   max_players: number;
   createdAt: string;
   created_at: string;
+  gameType: string;
+  gameState: unknown | null;
+  /** Present for Party Mode rooms: rounds, scores, history. */
+  party: unknown | null;
   players: RoomPlayerResponse[];
 }
 
@@ -62,7 +76,7 @@ export async function getDbUser(request: FastifyRequest, reply: FastifyReply): P
   }
 
   const userRes = await pool.query(
-    'SELECT id, firebase_uid, nickname, avatar, created_at FROM users WHERE firebase_uid = $1',
+    'SELECT id, firebase_uid, nickname, avatar, created_at, banned_at FROM users WHERE firebase_uid = $1',
     [uid]
   );
 
@@ -70,6 +84,14 @@ export async function getDbUser(request: FastifyRequest, reply: FastifyReply): P
     await reply.status(404).send({
       error: 'Not Found',
       message: 'User profile not found. Please register as guest first.',
+    });
+    return null;
+  }
+
+  if (userRes.rows[0].banned_at) {
+    await reply.status(403).send({
+      error: 'Forbidden',
+      message: 'This account has been suspended.',
     });
     return null;
   }
@@ -88,6 +110,9 @@ export async function getRoomDetailsById(
       r.host_user_id,
       r.status,
       r.max_players,
+      r.game_type,
+      r.game_state,
+      r.party,
       r.created_at AS room_created_at,
       rp.user_id,
       rp.is_ready,
@@ -131,8 +156,58 @@ export async function getRoomDetailsById(
     max_players: first.max_players,
     createdAt: first.room_created_at,
     created_at: first.room_created_at,
+    gameType: first.game_type,
+    gameState: publicState(first.game_state),
+    party: first.party ?? null,
     players,
   };
+}
+
+/**
+ * Creates a room that is already playing, for players Quick Match paired up.
+ * Everyone is ready; the first user is the host. Players who share a started
+ * game become each other's recent players, as with a normal start.
+ */
+export async function createMatchedRoom(gameType: string, userIds: string[]): Promise<RoomResponse> {
+  const game = getGame(gameType);
+  if (!game || userIds.length < game.minPlayers || userIds.length > game.maxPlayers) {
+    throw new Error(`Cannot create a ${gameType} room for ${userIds.length} players.`);
+  }
+  const client = await pool.connect();
+  try {
+    for (let attempt = 0; attempt < 10; attempt++) {
+      try {
+        await client.query('BEGIN');
+        const room = await client.query(
+          `INSERT INTO rooms (code, host_user_id, status, max_players, game_type, game_state)
+           VALUES ($1, $2, 'playing', $3, $4, $5) RETURNING id`,
+          [generateRoomCode(), userIds[0], userIds.length, gameType, JSON.stringify(game.init(userIds, Date.now()))]
+        );
+        const roomId = room.rows[0].id;
+        for (const id of userIds) {
+          await client.query('INSERT INTO room_players (room_id, user_id, is_ready) VALUES ($1, $2, true)', [roomId, id]);
+        }
+        await client.query(
+          `INSERT INTO recent_players (user_id, other_id, last_played_at)
+           SELECT a.user_id, b.user_id, NOW()
+           FROM room_players a JOIN room_players b ON a.room_id = b.room_id AND a.user_id <> b.user_id
+           WHERE a.room_id = $1
+           ON CONFLICT (user_id, other_id) DO UPDATE SET last_played_at = NOW()`,
+          [roomId]
+        );
+        await client.query('COMMIT');
+        logEvent('game_started', userIds[0], { gameType, players: userIds.length, source: 'quick_match' });
+        return (await getRoomDetailsById(roomId))!;
+      } catch (err: any) {
+        await client.query('ROLLBACK').catch(() => {});
+        if (err.code === '23505' && err.constraint === 'rooms_code_key') continue; // code collision
+        throw err;
+      }
+    }
+    throw new Error('Could not generate a unique room code.');
+  } finally {
+    client.release();
+  }
 }
 
 export async function roomRoutes(server: FastifyInstance): Promise<void> {
@@ -142,8 +217,12 @@ export async function roomRoutes(server: FastifyInstance): Promise<void> {
       const user = await getDbUser(request, reply);
       if (!user) return;
 
+      if (!(await requireOnline(user.id, reply))) return;
+
       const body = request.body as any;
       let maxPlayers = 4;
+      let gameType = 'snl';
+      let party: PartyState | null = null;
 
       if (body !== undefined && body !== null) {
         if (typeof body !== 'object' || Array.isArray(body)) {
@@ -167,6 +246,40 @@ export async function roomRoutes(server: FastifyInstance): Promise<void> {
           }
           maxPlayers = body.maxPlayers;
         }
+
+        if (body.gameType !== undefined) {
+          if (typeof body.gameType !== 'string' || !SUPPORTED_GAMES.includes(body.gameType)) {
+            return reply.status(400).send({
+              error: 'Bad Request',
+              message: `gameType must be one of: ${SUPPORTED_GAMES.join(', ')}.`,
+            });
+          }
+          gameType = body.gameType;
+        }
+      }
+
+      if (body?.party === true) {
+        const rounds = body.rounds ?? PARTY_DEFAULT_ROUNDS;
+        if (!Number.isInteger(rounds) || rounds < PARTY_MIN_ROUNDS || rounds > PARTY_MAX_ROUNDS) {
+          return reply.status(400).send({
+            error: 'Bad Request',
+            message: `rounds must be a whole number from ${PARTY_MIN_ROUNDS} to ${PARTY_MAX_ROUNDS}.`,
+          });
+        }
+        if (body.gameType !== undefined) {
+          return reply.status(400).send({ error: 'Bad Request', message: 'A party picks its own games.' });
+        }
+        party = newParty(rounds);
+      }
+
+      // Each game sets its own player limits (e.g. Connect Four is exactly 2).
+      const gameModule = getGame(gameType)!;
+      if (body?.maxPlayers === undefined) maxPlayers = party ? PARTY_MAX_PLAYERS : gameModule.maxPlayers;
+      if (!party && (maxPlayers < gameModule.minPlayers || maxPlayers > gameModule.maxPlayers)) {
+        return reply.status(400).send({
+          error: 'Bad Request',
+          message: `${gameType} supports ${gameModule.minPlayers}-${gameModule.maxPlayers} players.`,
+        });
       }
 
       const client = await pool.connect();
@@ -178,10 +291,10 @@ export async function roomRoutes(server: FastifyInstance): Promise<void> {
           try {
             await client.query('BEGIN');
             const insertRoomRes = await client.query(
-              `INSERT INTO rooms (code, host_user_id, status, max_players)
-               VALUES ($1, $2, 'lobby', $3)
+              `INSERT INTO rooms (code, host_user_id, status, max_players, game_type, party)
+               VALUES ($1, $2, 'lobby', $3, $4, $5)
                RETURNING id`,
-              [code, user.id, maxPlayers]
+              [code, user.id, maxPlayers, gameType, party ? JSON.stringify(party) : null]
             );
 
             createdRoomId = insertRoomRes.rows[0].id;
@@ -230,6 +343,8 @@ export async function roomRoutes(server: FastifyInstance): Promise<void> {
     try {
       const user = await getDbUser(request, reply);
       if (!user) return;
+
+      if (!(await requireOnline(user.id, reply))) return;
 
       const body = request.body as any;
       if (!body || typeof body !== 'object' || Array.isArray(body)) {
@@ -282,6 +397,36 @@ export async function roomRoutes(server: FastifyInstance): Promise<void> {
           await client.query('COMMIT');
           const roomDetails = await getRoomDetailsById(room.id);
           return reply.status(200).send(roomDetails);
+        }
+
+        // Blocks are enforced here: nobody can join a room that holds someone
+        // they blocked or who blocked them (generic message, no detail leaked).
+        const blockedRes = await client.query(
+          `SELECT 1 FROM room_players rp
+           JOIN blocks b ON (b.blocker_id = $2 AND b.blocked_id = rp.user_id)
+                         OR (b.blocker_id = rp.user_id AND b.blocked_id = $2)
+           WHERE rp.room_id = $1 LIMIT 1`,
+          [room.id, user.id]
+        );
+        if (blockedRes.rows.length > 0) {
+          await client.query('ROLLBACK');
+          return reply.status(403).send({
+            error: 'Forbidden',
+            message: 'You cannot join this room.',
+          });
+        }
+
+        // A player the host removed cannot come back to the same room.
+        const kicked = await client.query('SELECT 1 FROM room_kicks WHERE room_id = $1 AND user_id = $2', [
+          room.id,
+          user.id,
+        ]);
+        if (kicked.rows.length > 0) {
+          await client.query('ROLLBACK');
+          return reply.status(403).send({
+            error: 'Forbidden',
+            message: 'You were removed from this room.',
+          });
         }
 
         // Room must be in lobby
@@ -580,6 +725,72 @@ export async function roomRoutes(server: FastifyInstance): Promise<void> {
     }
   });
 
+  // POST /v1/rooms/:code/kick - the host removes a player from the lobby
+  server.post('/v1/rooms/:code/kick', { preHandler: authenticate }, async (request, reply) => {
+    try {
+      const user = await getDbUser(request, reply);
+      if (!user) return;
+      const { code } = request.params as any;
+      const target = (request.body as any)?.userId;
+      if (typeof code !== 'string' || !code.trim() || !isUuid(target)) {
+        return reply.status(400).send({ error: 'Bad Request', message: 'Room code and userId are required.' });
+      }
+      if (target === user.id) {
+        return reply.status(400).send({ error: 'Bad Request', message: 'You cannot remove yourself. Leave the room instead.' });
+      }
+
+      const client = await pool.connect();
+      let roomId: string;
+      let roomCode: string;
+      try {
+        await client.query('BEGIN');
+        const roomRes = await client.query(
+          `SELECT id, code, host_user_id, status FROM rooms WHERE UPPER(code) = $1 FOR UPDATE`,
+          [code.trim().toUpperCase()]
+        );
+        const room = roomRes.rows[0];
+        if (!room) {
+          await client.query('ROLLBACK');
+          return reply.status(404).send({ error: 'Not Found', message: 'Room not found.' });
+        }
+        if (room.host_user_id !== user.id) {
+          await client.query('ROLLBACK');
+          return reply.status(403).send({ error: 'Forbidden', message: 'Only the host can remove players.' });
+        }
+        if (room.status !== 'lobby') {
+          await client.query('ROLLBACK');
+          return reply.status(409).send({ error: 'Conflict', message: 'Players can only be removed before the game starts.' });
+        }
+        const removed = await client.query(
+          'DELETE FROM room_players WHERE room_id = $1 AND user_id = $2 RETURNING user_id',
+          [room.id, target]
+        );
+        if (!removed.rows.length) {
+          await client.query('ROLLBACK');
+          return reply.status(404).send({ error: 'Not Found', message: 'That player is not in this room.' });
+        }
+        await client.query('INSERT INTO room_kicks (room_id, user_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', [room.id, target]);
+        await client.query('COMMIT');
+        roomId = room.id;
+        roomCode = room.code;
+      } catch (err) {
+        await client.query('ROLLBACK').catch(() => {});
+        throw err;
+      } finally {
+        client.release();
+      }
+
+      emitToUser(target, 'room:kicked', { code: roomCode });
+      leaveRoomChannel(target, roomCode);
+      const details = await getRoomDetailsById(roomId);
+      if (details) broadcastRoomUpdated(details.code, details);
+      return reply.status(200).send(details);
+    } catch (error: any) {
+      server.log.error(error);
+      return reply.status(500).send({ error: 'Internal Server Error', message: 'Failed to remove player.' });
+    }
+  });
+
   // 6. POST /v1/rooms/:code/start - Start game (host only)
   server.post('/v1/rooms/:code/start', { preHandler: authenticate }, async (request, reply) => {
     try {
@@ -601,7 +812,7 @@ export async function roomRoutes(server: FastifyInstance): Promise<void> {
         await client.query('BEGIN');
 
         const roomRes = await client.query(
-          `SELECT id, code, host_user_id, status FROM rooms WHERE UPPER(code) = $1 FOR UPDATE`,
+          `SELECT id, code, host_user_id, status, game_type, party FROM rooms WHERE UPPER(code) = $1 FOR UPDATE`,
           [normalizedCode]
         );
 
@@ -649,7 +860,7 @@ export async function roomRoutes(server: FastifyInstance): Promise<void> {
 
         // Check players
         const playersRes = await client.query(
-          `SELECT user_id, is_ready FROM room_players WHERE room_id = $1`,
+          `SELECT user_id, is_ready FROM room_players WHERE room_id = $1 ORDER BY joined_at ASC`,
           [room.id]
         );
 
@@ -670,13 +881,59 @@ export async function roomRoutes(server: FastifyInstance): Promise<void> {
           });
         }
 
+        // Party Mode: the first round's game is drawn now, from those that fit this group.
+        let startParty: PartyState | null = null;
+        if (room.party) {
+          const first = pickGame(playersRes.rows.length, null);
+          if (!first) {
+            await client.query('ROLLBACK');
+            return reply.status(409).send({ error: 'Conflict', message: 'No game fits this many players.' });
+          }
+          room.game_type = first;
+          startParty = { ...(room.party as PartyState), round: 1 };
+        }
+
+        const gameModule = getGame(room.game_type);
+        if (!gameModule) {
+          await client.query('ROLLBACK');
+          return reply.status(409).send({ error: 'Conflict', message: 'This room has an unknown game.' });
+        }
+        if (playersRes.rows.length < gameModule.minPlayers || playersRes.rows.length > gameModule.maxPlayers) {
+          await client.query('ROLLBACK');
+          return reply.status(409).send({
+            error: 'Conflict',
+            message: `This game needs ${gameModule.minPlayers}-${gameModule.maxPlayers} players.`,
+          });
+        }
+
         // Update status to 'playing'
         await client.query(
-          `UPDATE rooms SET status = 'playing' WHERE id = $1`,
+          `UPDATE rooms SET status = 'playing', game_state = $2, game_type = $3, party = $4 WHERE id = $1`,
+          [
+            room.id,
+            JSON.stringify(gameModule.init(playersRes.rows.map((p: any) => p.user_id), Date.now())),
+            room.game_type,
+            startParty ? JSON.stringify(startParty) : room.party ? JSON.stringify(room.party) : null,
+          ]
+        );
+
+        // Remember who played together (feeds recent players / friend requests).
+        await client.query(
+          `INSERT INTO recent_players (user_id, other_id, last_played_at)
+           SELECT a.user_id, b.user_id, NOW()
+           FROM room_players a JOIN room_players b ON a.room_id = b.room_id AND a.user_id <> b.user_id
+           WHERE a.room_id = $1
+           ON CONFLICT (user_id, other_id) DO UPDATE SET last_played_at = NOW()`,
           [room.id]
         );
 
         await client.query('COMMIT');
+
+        logEvent('game_started', user.id, {
+          gameType: room.game_type,
+          players: playersRes.rows.length,
+          source: 'room',
+        });
 
         const updatedRoom = await getRoomDetailsById(room.id);
         if (updatedRoom) {
