@@ -5,6 +5,8 @@ class SocialPlayer {
   final String nickname;
   final String? avatar;
   final String relation;
+  final bool? online;
+  final DateTime? lastActiveAt;
 
   /// Set only for rows in the friend-request lists.
   final String? requestId;
@@ -14,6 +16,8 @@ class SocialPlayer {
     required this.nickname,
     this.avatar,
     this.relation = 'none',
+    this.online,
+    this.lastActiveAt,
     this.requestId,
   });
 
@@ -22,6 +26,10 @@ class SocialPlayer {
     nickname: json['nickname'] as String? ?? 'Player',
     avatar: json['avatar'] as String?,
     relation: json['relation'] as String? ?? 'none',
+    online: json['online'] as bool?,
+    lastActiveAt: json['lastActiveAt'] != null
+        ? DateTime.tryParse(json['lastActiveAt'].toString())
+        : null,
     requestId: json['requestId'] as String?,
   );
 

@@ -5,6 +5,7 @@ import { getDbUser, DbUser } from './rooms';
 import { limiter, isUuid } from './ratelimit';
 import { logEvent } from './events';
 import { requireSocial } from './eligibility';
+import { isOnline } from './presence';
 
 export const REPORT_REASONS = ['harassment', 'cheating', 'inappropriate_name', 'spam', 'other'];
 const HOUR = 3_600_000;
@@ -73,7 +74,8 @@ export async function socialRoutes(server: FastifyInstance): Promise<void> {
   // --- Friends ---
   server.get('/v1/friends', opts, route(async (user) => {
     const res = await pool.query(
-      `SELECT u.id AS user_id, u.nickname, u.avatar, 'friend' AS relation
+      `SELECT u.id AS user_id, u.nickname, u.avatar, 'friend' AS relation,
+              u.show_presence, u.last_active_at
        FROM friendships f
        JOIN users u ON u.id = CASE WHEN f.user_a = $1 THEN f.user_b ELSE f.user_a END
        WHERE f.user_a = $1 OR f.user_b = $1
@@ -81,7 +83,13 @@ export async function socialRoutes(server: FastifyInstance): Promise<void> {
        LIMIT 200`,
       [user.id]
     );
-    return { friends: res.rows.map(toPlayer) };
+    return {
+      friends: res.rows.map((r: any) => ({
+        ...toPlayer(r),
+        online: r.show_presence ? isOnline(r.user_id) : null,
+        lastActiveAt: r.show_presence ? r.last_active_at : null,
+      })),
+    };
   }));
 
   server.delete('/v1/friends/:userId', opts, route(async (user, request, reply) => {

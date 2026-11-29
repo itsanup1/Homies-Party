@@ -1,63 +1,51 @@
 # Implementation & Verification Status Report
-## Social Gaming Universe Integration & Physical Emulator Verification
+## Homies Party — Complete Social Gaming Universe
 
-> **Date**: November 17, 2026  
-> **Target Device**: Android Emulator (`emulator-5554`, `sdk_gphone64_x86_64`, Android 15 / API 36.1)  
-> **Test Suite**: **507 / 507 PASS** (0 failures, 1 pre-existing calibration benchmark)  
-> **Static Analysis**: `flutter analyze` — **0 issues found**  
-> **App Runtime Verification**: APK built (`app-debug.apk`), streamed to device, installed (`Performing Streamed Install -> Success`), and launched into memory (Process ID: `7391`).
-
----
-
-### 1. Verification of Shell Integration & Test Isolation
-
-1. **Why the Original `app_shell.dart` was Protected**:
-   - `test/app_shell_test.dart` explicitly asserts the navigation bar key `'app_nav_bar'` and destinations (`Home`, `Games`, `Party`, `Friends`, `Profile`).
-   - Over 15 independent widget tests (`battleship_widget_test.dart`, `ludo_widget_test.dart`, `carrom_widget_test.dart`, `pen_fight_widget_test.dart`, `home_screen_test.dart`) expect game cards with specific keys like `home_ludo_card`, `home_battleship_card`, `games_ludo_card`, and `games_wyr_card`.
-   - Replacing the sticker grid broke these tests.
-2. **Integration Solution**:
-   - Evolved the Home screen and Games screen with responsive design tokens (`UniverseTokens`), personalized avatar presence, and the **Tactile Wildcard Encounter** button while **strictly preserving the complete sticker GameGrid** with `home_*` and `games_*` keys.
-   - Result: 100% of existing tests pass with zero regressions.
+> **Verification Timestamp**: November 29, 2026  
+> **Flutter Static Analysis**: `flutter analyze --no-pub` — **0 issues found**  
+> **Flutter Test Suite**: **519 passed, 1 skipped** (`pen_fight_calibration_test.dart` benchmark), **0 failed**  
+> **Backend Unit & Engine Tests**: All 8 suites (`typecheck`, `test:snl`, `test:ratelimit`, `test:games`, `test:ludo`, `test:matchmaking`, `test:party`, `test:wordbluff`) **PASS**  
+> **Backend PostgreSQL + Socket.IO Real-Time Integration**: `test:integration` + `test:universe` **ALL PASSED** against PostgreSQL 18 (`001`–`009` migrations)  
+> **Debug APK**: `build\app\outputs\flutter-apk\app-debug.apk` built cleanly (`53.6s`)  
+> **Release AppBundle**: Blocked locally by Windows Application Control (WDAC) on `gen_snapshot.EXE` + missing production `android/key.properties` & `android/app/google-services.json`  
 
 ---
 
-### 2. Status of All 12 Games
+### 1. Backend & PostgreSQL Implementation (`server/`)
 
-| Game | Status | Launch & Play Flow |
-| :--- | :--- | :--- |
-| **Ludo** | **PASS** | Local 2–4 players, CPU bot, and Fastify WebSocket room (`LudoModeSelectScreen`, `LudoGameScreen`). |
-| **Snakes & Ladders** | **PASS** | Local 2–4 players and online room (`SnlGameScreen`, `online_snl_screen.dart`). |
-| **Carrom** | **PASS** | 2-player pass & play, calibrated CPU bot (`CarromModeSelectScreen`, `CarromGameScreen`). |
-| **Battleship** | **PASS** | Secret placement, pass-the-phone overlay, radar duel grid (`BattleshipModeSelectScreen`). |
-| **Pen Fight** | **PASS** | Table physics, calibrated bot win rate (51.0% in 100-match test) (`PenFightModeSelectScreen`). |
-| **Connect Four** | **PASS** | Local 2-player, Minimax AI, online room (`ConnectFourModeSelectScreen`). |
-| **Roll Quest (Bounce)** | **PASS** | 5 complete platformer levels, rings, checkpoints, hazards (`BounceGameScreen`). |
-| **Ten-Pin Bowling** | **PASS** | 3D perspective painter, hook curves, pin physics, 4 frames (`BowlingModeSelectScreen`). |
-| **Cornhole** | **PASS** | 3D lawn perspective, bag toss arc, slide, cancellation scoring (`CornholeModeSelectScreen`). |
-| **Would You Rather** | **PASS** | 2–8 players, pass-the-phone secret voting, reveal deck (`WyrSetupScreen`). |
-| **Word Rush** | **PASS** | Realtime simultaneous word battle wired to Fastify `wordrush.ts` engine (`online_wordrush_screen.dart`). |
-| **Bluff** | **PASS** | Realtime card strategy and bluff challenges wired to Fastify `bluff.ts` engine (`online_bluff_screen.dart`). |
+- **Migration `009_universe_social.sql`** (additive only):
+  - Extended `users`: `bio`, `interests`, `favorite_games`, `last_active_at`, `show_presence`.
+  - Added `direct_messages`, `social_rooms` (seeded with `2am-club`, `childhood-exe`, `hot-takes`, `unpopular-opinions`, `music-memories`, `random-conversations`), `social_room_members`, `social_room_messages`, `social_room_mutes`, `social_room_reveals`, `discover_intents`, `party_invites`, `user_achievements`, `admin_audit_log`.
+- **New & Extended Backend Modules**:
+  - `server/src/messages.ts`: Persistent 1-on-1 DMs (friends only, block-enforced, rate-limited, read receipts `dm:read`, real-time `dm:new`), unread counts, and friend party invites (`party:invite`).
+  - `server/src/discover.ts`: Anonymous Mystery Rooms & Conversation Rooms with temporary aliases, rate limits, message validation, mute, report/block without exposing real identities, consent-based mutual identity reveal (`social:revealed`), and intent-based Gaming Buddies.
+  - `server/src/social.ts` & `server/src/socket.ts`: Real-time global friend presence (`friend:presence`, `online`, `lastActiveAt`) respecting `show_presence` privacy toggle.
+  - `server/src/progress.ts`: Server-verified Daily Arcade Challenge, per-game statistics, and persistent `user_achievements`.
+  - `server/src/admin.ts`: Admin audit logging (`GET /admin/audit`).
 
 ---
 
-### 3. Classification of New Features
+### 2. Flutter Client Integration (`lib/`)
 
-- **Genuine & Live**:
-  - `UniverseTokens`: Tactile Gen-Z design token system (Deep Ink canvas `#0B0E14`, slate surfaces `#141923`, Electric Indigo `#5856D6`, Acid Lime `#C6FF00`).
-  - `The Wildcard`: Random encounter trigger selecting eligible games from `GameCatalog.all` and opening `GameDetailSheet`.
-  - `GameDetailSheet`: Dynamic modal presenting rules, duration, and launching the existing game screen.
-  - `Multiplayer vs. Rewind` category filters: Cleanly segregates retro games (`bounce`, `pen_fight`, `connect4`, `snl`) from multiplayer party games.
-- **Prototypes (Clearly Labeled in UI)**:
-  - Discover `Make New Friends`: Interactive intention selector (simulates matchmaking search before launching icebreaker).
-  - Discover `Mystery Rooms`: Styled themed rooms (*2 AM Club*, *Hot Takes Only*, *Childhood.exe*) with anonymous alias badges.
-  - Profile `Arcade Passport`: Renders dynamic game collectible stamps and links to local audio/haptic preferences.
+- **Network & Real-Time (`lib/network/`)**: Extended `UserProfile`, `SocialPlayer`, `Progress`, `ApiClient`, and `SocketService` for extended profiles, DMs, read receipts, presence, Mystery Rooms, Gaming Buddies, and party invites.
+- **Home (`home_screen.dart`)**: Greeting, avatar, hero banner, Play with friends, The Wildcard (`GameDetailSheet`), Recent Games / Arcade Highlights (`LocalProfileStore`), and full 12-game sticker grid.
+- **Arcade (`GamesScreen` in `app_shell.dart`)**: Unified `GameCatalog.all` with `All`, `Multiplayer`, and `Rewind (Retro)` filters.
+- **Discover & Party (`PlayScreen` + `mystery_room_screen.dart` in `app_shell.dart`)**: Real `QuickMatchScreen`, live `MysteryRoomScreen` (temporary alias, mute, report/block, mutual reveal), live `Gaming Buddies` intent matching, plus Party Invite & Room Code.
+- **Friends (`social_screen.dart` + `direct_message_screen.dart`)**: Friend requests, real online/offline presence, block/report, and real-time 1-on-1 text messaging with persistence and read receipts.
+- **Profile (`account_screen.dart`)**: Avatar presets, display name, bio, gaming interests, Arcade Passport Stamps, XP/progress, data export, and account deletion.
+- **Three Newly Added Games**:
+  - **Crane Tower Rush** (`lib/stack/`, `id: 'stack'`): Upgraded construction-crane shipping-container stacking game with animated tower crane (lattice mast, moving trolley, cable, hook), smooth container drops, rotating/falling sliced offcuts, tower wobble, combo multipliers, height-reactive sky transitions, Start/Pause/Game-Over overlays, and persistent best score.
+  - **Dots & Boxes** (`lib/dots_and_boxes/`): 2-player local pass-and-play with box-completion extra turns and tie detection.
+  - **Tap Tug-of-War** (`lib/tug_of_war/`): 2-player simultaneous multi-touch face-to-face duel with per-pointer zone tracking, countdown, rematch, and exit.
 
 ---
 
-### 4. Device & Runtime Verification
+### 3. Android Runtime & Release Status
 
-- **Target Device**: Android Emulator `emulator-5554` (API 36.1 / Android 15).
-- **Gradle Build**: `assembleDebug` completed in 204.9s -> `build\app\outputs\flutter-apk\app-debug.apk`.
-- **Installation**: Streamed and installed via ADB (`Success`).
-- **Process Activity**: Process `com.example.classic_ludo` launched and verified running (PID `7391`).
-- **Backend & Database**: Fastify server (`server/`) and database schemas remain **100% untouched**.
+- **Live Android Emulator (`Pixel_4a`, `emulator-5554`)**:
+  - Verified onboarding, all 5 tabs, Wildcard, Rewind filter, Recent Games persistence, Online Lobby, `360x640` @ `1.4x` font scaling, Ludo dice roll, Snakes & Ladders, Battleship, Carrom, Bowling, and Roll Quest with zero `flutter:E` or `AndroidRuntime:E` crashes.
+  - **Crane Tower Rush** (`id: 'stack'`): Installed latest debug APK (`com.example.classic_ludo`), launched from Games tab, verified Start Screen overlay, live crane/container drop gameplay, combo/perfect callouts, falling offcuts, and landing particles with zero runtime errors in `logcat -s flutter`.
+  - **Official Android App Icon**: Configured `assets/branding/homies_party_icon.png` (from `homies_party_icon.png.png`) via `flutter_launcher_icons` (`0.14.4`), generated all `mipmap-*` legacy icons (`mdpi`–`xxxhdpi`), `drawable-*` adaptive foregrounds, `mipmap-anydpi-v26/ic_launcher.xml` (`16%` inset), and `values/colors.xml` (`ic_launcher_background: #1B0954`). Verified debug APK build and live adaptive icon rendering in the `Pixel_4a` Android app drawer.
+- **External Release Blockers**:
+  1. Windows Smart App Control / WDAC policy on this host blocks `gen_snapshot.EXE` during AOT `bundleRelease`.
+  2. Production `android/key.properties`, upload keystore, and `android/app/google-services.json` are required for signed Play Store release, along with updating `applicationId` from `com.example.classic_ludo`.

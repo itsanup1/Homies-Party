@@ -116,6 +116,10 @@ class HomeScreen extends StatelessWidget {
                 _WildcardBanner(),
                 const SizedBox(height: 20),
 
+                // Recent Games or Highlights Shelf
+                _RecentOrHighlightShelf(),
+                const SizedBox(height: 20),
+
                 const Text('Pick a game', style: AppTextStyles.title),
                 const SizedBox(height: 14),
                 GameGrid(games: GameCatalog.all, keyPrefix: 'home'),
@@ -192,6 +196,120 @@ class _WildcardBannerState extends State<_WildcardBanner> {
   }
 }
 
+/// Horizontal shelf for recently played games or curated highlights.
+class _RecentOrHighlightShelf extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final recentIds = LocalProfileStore.current?.profile.recentGames ?? const [];
+    final List<GameInfo> games;
+    final String label;
+
+    if (recentIds.isNotEmpty) {
+      games = recentIds
+          .map((id) => GameCatalog.all.where((g) => g.id == id).firstOrNull)
+          .whereType<GameInfo>()
+          .toList();
+      label = 'RECENT GAMES';
+    } else {
+      games = [
+        GameCatalog.all.firstWhere((g) => g.id == 'bowling', orElse: () => GameCatalog.all[0]),
+        GameCatalog.all.firstWhere((g) => g.id == 'connect4', orElse: () => GameCatalog.all[1]),
+        GameCatalog.all.firstWhere((g) => g.id == 'bounce', orElse: () => GameCatalog.all[2]),
+      ];
+      label = 'ARCADE HIGHLIGHTS';
+    }
+
+    if (games.isEmpty) return const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Flexible(
+              child: Text(
+                label,
+                style: UniverseTokens.labelSmall,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                recentIds.isNotEmpty ? 'JUMP BACK IN' : 'CURATED DUELS',
+                style: UniverseTokens.labelSmall.copyWith(color: UniverseTokens.accentPrimary),
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.end,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        SizedBox(
+          height: 84,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            itemCount: games.length,
+            separatorBuilder: (context, index) => const SizedBox(width: 10),
+            itemBuilder: (ctx, idx) {
+              final g = games[idx];
+              return GestureDetector(
+                onTap: () => GameDetailSheet.show(ctx, g),
+                child: Container(
+                  width: 170,
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: UniverseTokens.surface,
+                    borderRadius: BorderRadius.circular(UniverseTokens.radiusMedium),
+                    border: Border.all(color: UniverseTokens.border),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: UniverseTokens.surfaceNested,
+                          borderRadius: BorderRadius.circular(UniverseTokens.radiusSmall),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(g.emoji, style: const TextStyle(fontSize: 22)),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              g.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: UniverseTokens.titleMedium.copyWith(fontSize: 13),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              g.duration,
+                              maxLines: 1,
+                              style: UniverseTokens.bodyRegular.copyWith(fontSize: 11),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// Banner art with the wordmark sitting on it.
 class _Hero extends StatelessWidget {
   const _Hero();
@@ -225,28 +343,62 @@ class _Hero extends StatelessWidget {
       label: 'Homies: Party. Find a game. Find your people.',
       excludeSemantics: true,
       child: Container(
-        height: 154,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(26),
           border: Border.all(color: AppPalette.ink, width: 3),
           boxShadow: const [
             BoxShadow(color: AppPalette.ink, offset: Offset(0, 6)),
           ],
-          image: const DecorationImage(
-            image: AssetImage('assets/images/small/banner.webp'),
-            fit: BoxFit.cover,
-          ),
         ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(23),
+          child: Stack(
             children: [
-              _outlined('HOMIES', AppPalette.cream),
-              Align(
-                alignment: Alignment.bottomRight,
-                child: _outlined('PARTY', AppPalette.confetti),
+              Positioned.fill(
+                child: Image.asset(
+                  'assets/images/small/banner.webp',
+                  fit: BoxFit.cover,
+                  alignment: Alignment.centerRight,
+                  cacheWidth: 1000,
+                ),
+              ),
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                      colors: [
+                        AppPalette.backgroundBottom.withValues(alpha: 0.92),
+                        AppPalette.backgroundBottom.withValues(alpha: 0.0),
+                      ],
+                      stops: const [0.15, 0.75],
+                    ),
+                  ),
+                ),
+              ),
+              ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 190),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Transform.rotate(
+                          angle: -0.05,
+                          child: _outlined('Homies', AppPalette.cream),
+                        ),
+                        Transform.rotate(
+                          angle: -0.05,
+                          child: _outlined('Party', AppPalette.confetti),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ],
           ),

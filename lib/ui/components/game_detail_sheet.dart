@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../catalog/game_catalog.dart';
+import '../../profile/local_profile.dart';
 import '../../theme/universe_tokens.dart';
 import 'universe_components.dart';
 
@@ -122,6 +123,7 @@ class GameDetailSheet extends StatelessWidget {
             isFullWidth: true,
             icon: const Icon(Icons.play_arrow_rounded, color: Colors.white),
             onPressed: () {
+              LocalProfileStore.current?.recordRecentGame(game.id);
               Navigator.of(context).pop();
               Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => game.launch()),

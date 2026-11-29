@@ -352,6 +352,215 @@ class ApiClient {
 
     throw _parseError(response.statusCode, response.body);
   }
+
+  /// Updates extended profile fields (`PATCH /v1/me`).
+  Future<UserProfile> updateExtendedProfile({
+    String? bio,
+    List<String>? interests,
+    List<String>? favoriteGames,
+    bool? showPresence,
+  }) async {
+    final headers = await _headers();
+    final body = <String, dynamic>{
+      'bio': ?bio,
+      'interests': ?interests,
+      'favorite_games': ?favoriteGames,
+      'show_presence': ?showPresence,
+    };
+    final response = await _httpClient.patch(
+      Uri.parse(ApiConfig.meUrl),
+      headers: headers,
+      body: jsonEncode(body),
+    );
+    if (response.statusCode == 200) {
+      final profile = UserProfile.fromJson(
+        jsonDecode(response.body) as Map<String, dynamic>,
+      );
+      _authService.setProfile(profile);
+      return profile;
+    }
+    throw _parseError(response.statusCode, response.body);
+  }
+
+  // --- 1-on-1 Direct Messaging & Party Invites ---
+
+  Future<Map<String, int>> getUnreadCounts() async {
+    final res = await _httpClient.get(
+      Uri.parse('${ApiConfig.baseUrl}/v1/messages/unread'),
+      headers: await _headers(),
+    );
+    if (res.statusCode == 200) {
+      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      final list = data['unread'] as List? ?? const [];
+      return {
+        for (final item in list.whereType<Map>())
+          '${item['friendId']}': (item['count'] as num?)?.toInt() ?? 0,
+      };
+    }
+    throw _parseError(res.statusCode, res.body);
+  }
+
+  Future<List<Map<String, dynamic>>> getMessages(String friendId) async {
+    final res = await _httpClient.get(
+      Uri.parse('${ApiConfig.baseUrl}/v1/messages/$friendId'),
+      headers: await _headers(),
+    );
+    if (res.statusCode == 200) {
+      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      return (data['messages'] as List? ?? const [])
+          .whereType<Map>()
+          .map((m) => Map<String, dynamic>.from(m))
+          .toList();
+    }
+    throw _parseError(res.statusCode, res.body);
+  }
+
+  Future<Map<String, dynamic>> sendMessage(String friendId, String body) async {
+    final res = await _httpClient.post(
+      Uri.parse('${ApiConfig.baseUrl}/v1/messages/$friendId'),
+      headers: await _headers(),
+      body: jsonEncode({'body': body}),
+    );
+    if (res.statusCode == 201) {
+      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      return Map<String, dynamic>.from(data['message'] as Map);
+    }
+    throw _parseError(res.statusCode, res.body);
+  }
+
+  Future<void> inviteFriendToRoom(String code, String friendId) async {
+    final res = await _httpClient.post(
+      Uri.parse('${ApiConfig.baseUrl}/v1/rooms/$code/invite'),
+      headers: await _headers(),
+      body: jsonEncode({'friendId': friendId}),
+    );
+    if (res.statusCode != 201) throw _parseError(res.statusCode, res.body);
+  }
+
+  Future<List<Map<String, dynamic>>> getPartyInvites() async {
+    final res = await _httpClient.get(
+      Uri.parse('${ApiConfig.baseUrl}/v1/invites'),
+      headers: await _headers(),
+    );
+    if (res.statusCode == 200) {
+      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      return (data['invites'] as List? ?? const [])
+          .whereType<Map>()
+          .map((m) => Map<String, dynamic>.from(m))
+          .toList();
+    }
+    throw _parseError(res.statusCode, res.body);
+  }
+
+  // --- Discover: Mystery Rooms, Conversation Rooms & Gaming Buddies ---
+
+  Future<List<Map<String, dynamic>>> getDiscoverRooms() async {
+    final res = await _httpClient.get(
+      Uri.parse('${ApiConfig.baseUrl}/v1/discover/rooms'),
+      headers: await _headers(),
+    );
+    if (res.statusCode == 200) {
+      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      return (data['rooms'] as List? ?? const [])
+          .whereType<Map>()
+          .map((m) => Map<String, dynamic>.from(m))
+          .toList();
+    }
+    throw _parseError(res.statusCode, res.body);
+  }
+
+  Future<Map<String, dynamic>> joinDiscoverRoom(String slug) async {
+    final res = await _httpClient.post(
+      Uri.parse('${ApiConfig.baseUrl}/v1/discover/rooms/$slug/join'),
+      headers: await _headers(),
+      body: jsonEncode({}),
+    );
+    if (res.statusCode == 200) {
+      return Map<String, dynamic>.from(jsonDecode(res.body) as Map);
+    }
+    throw _parseError(res.statusCode, res.body);
+  }
+
+  Future<void> leaveDiscoverRoom(String slug) async {
+    await _httpClient.post(
+      Uri.parse('${ApiConfig.baseUrl}/v1/discover/rooms/$slug/leave'),
+      headers: await _headers(),
+      body: jsonEncode({}),
+    );
+  }
+
+  Future<Map<String, dynamic>> sendDiscoverMessage(
+    String slug,
+    String body,
+  ) async {
+    final res = await _httpClient.post(
+      Uri.parse('${ApiConfig.baseUrl}/v1/discover/rooms/$slug/messages'),
+      headers: await _headers(),
+      body: jsonEncode({'body': body}),
+    );
+    if (res.statusCode == 201) {
+      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      return Map<String, dynamic>.from(data['message'] as Map);
+    }
+    throw _parseError(res.statusCode, res.body);
+  }
+
+  Future<void> muteDiscoverMember(String slug, String alias) async {
+    final res = await _httpClient.post(
+      Uri.parse('${ApiConfig.baseUrl}/v1/discover/rooms/$slug/mute'),
+      headers: await _headers(),
+      body: jsonEncode({'alias': alias}),
+    );
+    if (res.statusCode != 200) throw _parseError(res.statusCode, res.body);
+  }
+
+  Future<void> reportDiscoverMember(
+    String slug,
+    String alias,
+    String reason, {
+    bool block = false,
+  }) async {
+    final res = await _httpClient.post(
+      Uri.parse('${ApiConfig.baseUrl}/v1/discover/rooms/$slug/report'),
+      headers: await _headers(),
+      body: jsonEncode({'alias': alias, 'reason': reason, 'block': block}),
+    );
+    if (res.statusCode != 201) throw _parseError(res.statusCode, res.body);
+  }
+
+  Future<Map<String, dynamic>> revealDiscoverMember(
+    String slug,
+    String alias,
+  ) async {
+    final res = await _httpClient.post(
+      Uri.parse('${ApiConfig.baseUrl}/v1/discover/rooms/$slug/reveal'),
+      headers: await _headers(),
+      body: jsonEncode({'alias': alias}),
+    );
+    if (res.statusCode == 200) {
+      return Map<String, dynamic>.from(jsonDecode(res.body) as Map);
+    }
+    throw _parseError(res.statusCode, res.body);
+  }
+
+  Future<List<Map<String, dynamic>>> setDiscoverIntent(
+    String intent, {
+    String note = '',
+  }) async {
+    final res = await _httpClient.post(
+      Uri.parse('${ApiConfig.baseUrl}/v1/discover/intent'),
+      headers: await _headers(),
+      body: jsonEncode({'intent': intent, 'note': note}),
+    );
+    if (res.statusCode == 200) {
+      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      return (data['buddies'] as List? ?? const [])
+          .whereType<Map>()
+          .map((m) => Map<String, dynamic>.from(m))
+          .toList();
+    }
+    throw _parseError(res.statusCode, res.body);
+  }
 }
 
 /// What the server says the app may offer right now.
@@ -402,6 +611,9 @@ class Eligibility {
 /// Level and XP earned from finished online games.
 class Progress {
   final int xp, level, levelStartXp, nextLevelXp, played, wins;
+  final String? dailyChallengeGame;
+  final bool dailyChallengeDone;
+  final List<String> achievements;
   const Progress({
     required this.xp,
     required this.level,
@@ -409,6 +621,9 @@ class Progress {
     required this.nextLevelXp,
     required this.played,
     required this.wins,
+    this.dailyChallengeGame,
+    this.dailyChallengeDone = false,
+    this.achievements = const [],
   });
 
   factory Progress.fromJson(Map<String, dynamic> j) => Progress(
@@ -418,6 +633,12 @@ class Progress {
     nextLevelXp: (j['nextLevelXp'] as num?)?.toInt() ?? 50,
     played: (j['played'] as num?)?.toInt() ?? 0,
     wins: (j['wins'] as num?)?.toInt() ?? 0,
+    dailyChallengeGame: (j['dailyChallenge'] as Map?)?['gameType'] as String?,
+    dailyChallengeDone: (j['dailyChallenge'] as Map?)?['completedToday'] == true,
+    achievements: (j['achievements'] as List? ?? const [])
+        .whereType<Map>()
+        .map((a) => '${a['id']}')
+        .toList(),
   );
 
   /// 0..1 progress through the current level.

@@ -134,9 +134,44 @@ export function setupSocketIO(httpServer: HttpServer): SocketIOServer {
     }
   });
 
+  async function broadcastFriendPresence(userId: string, online: boolean): Promise<void> {
+    try {
+      const u = await pool.query('SELECT show_presence, last_active_at FROM users WHERE id = $1', [userId]);
+      if (!u.rows[0]?.show_presence) return;
+      const friends = await pool.query(
+        `SELECT CASE WHEN f.user_a = $1 THEN f.user_b ELSE f.user_a END AS friend_id
+         FROM friendships f
+         WHERE (f.user_a = $1 OR f.user_b = $1)
+           AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.blocker_id = $1 AND b.blocked_id = CASE WHEN f.user_a = $1 THEN f.user_b ELSE f.user_a END) OR (b.blocker_id = CASE WHEN f.user_a = $1 THEN f.user_b ELSE f.user_a END AND b.blocked_id = $1))`,
+        [userId]
+      );
+      const payload = { userId, online, lastActiveAt: u.rows[0].last_active_at };
+      for (const row of friends.rows) {
+        emitToUser(row.friend_id, 'friend:presence', payload);
+      }
+    } catch {
+      // Best-effort presence broadcast
+    }
+  }
+
   io.on('connection', (socket: Socket) => {
     const user = socket.data.user as DbUser;
     markConnected(user.id, socket.id);
+    pool.query('UPDATE users SET last_active_at = NOW() WHERE id = $1', [user.id])
+      .then(() => broadcastFriendPresence(user.id, true))
+      .catch(() => {});
+
+    socket.on('social:join', (data: any, callback?: (res: any) => void) => {
+      const slug = typeof data?.slug === 'string' ? data.slug.trim().toLowerCase() : '';
+      if (slug) socket.join(`social:${slug}`);
+      if (typeof callback === 'function') callback({ success: !!slug });
+    });
+
+    socket.on('social:leave', (data: any, callback?: (res: any) => void) => {
+      const slug = typeof data?.slug === 'string' ? data.slug.trim().toLowerCase() : '';
+      if (slug) socket.leave(`social:${slug}`);
+      if (typeof callback === 'function') callback({ success: true });
+    });
 
     // Event: room:subscribe
     socket.on('room:subscribe', async (data: any, callback?: (res: any) => void) => {
@@ -345,6 +380,11 @@ export function setupSocketIO(httpServer: HttpServer): SocketIOServer {
       // Socket.IO leaves all joined rooms automatically; stop any search.
       matchmaker.disconnect(socket.id);
       markDisconnected(user.id, socket.id);
+      if (socketIdsOf(user.id).length === 0) {
+        pool.query('UPDATE users SET last_active_at = NOW() WHERE id = $1', [user.id])
+          .then(() => broadcastFriendPresence(user.id, false))
+          .catch(() => {});
+      }
     });
   });
 

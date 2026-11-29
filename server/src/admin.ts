@@ -42,6 +42,24 @@ export async function adminRoutes(server: FastifyInstance, { token }: { token: s
     return { days, events: events.rows, byGame: byGame.rows };
   });
 
+  async function audit(action: string, targetId: string | null, details: Record<string, unknown> = {}) {
+    try {
+      await pool.query(
+        'INSERT INTO admin_audit_log (action, target_id, details) VALUES ($1, $2, $3::jsonb)',
+        [action, targetId, JSON.stringify(details)]
+      );
+    } catch {
+      // Never fail if audit log write fails
+    }
+  }
+
+  server.get('/admin/audit', opts, async () => {
+    const res = await pool.query(
+      'SELECT id, action, target_id AS "targetId", details, created_at AS "createdAt" FROM admin_audit_log ORDER BY created_at DESC LIMIT 100'
+    );
+    return { audit: res.rows };
+  });
+
   // The kill switch: read or change a feature flag while the server is running.
   server.get('/admin/flags', opts, async () => ({ flags: await getFlags() }));
 
@@ -51,6 +69,7 @@ export async function adminRoutes(server: FastifyInstance, { token }: { token: s
     if (!(FLAG_KEYS as string[]).includes(key)) return bad(reply, `Unknown flag. Known: ${FLAG_KEYS.join(', ')}.`);
     if (typeof enabled !== 'boolean') return bad(reply, 'enabled must be true or false.');
     await setFlag(key as FlagKey, enabled);
+    await audit('flag_update', key, { enabled });
     return { flags: await getFlags() };
   });
 
@@ -79,6 +98,7 @@ export async function adminRoutes(server: FastifyInstance, { token }: { token: s
     if (status !== 'dismissed' && status !== 'actioned') return bad(reply, "status must be 'dismissed' or 'actioned'.");
     const res = await pool.query('UPDATE reports SET status = $2 WHERE id = $1', [id, status]);
     if (!res.rowCount) return reply.status(404).send({ error: 'Not Found', message: 'Report not found.' });
+    await audit('report_resolve', id, { status });
     return { message: 'Updated.' };
   });
 
@@ -88,6 +108,7 @@ export async function adminRoutes(server: FastifyInstance, { token }: { token: s
       if (!isUuid(id)) return bad(reply, 'Invalid user id.');
       const res = await pool.query(`UPDATE users SET banned_at = ${value} WHERE id = $1`, [id]);
       if (!res.rowCount) return reply.status(404).send({ error: 'Not Found', message: 'User not found.' });
+      await audit(`user_${action}`, id);
       return { message: action === 'ban' ? 'User suspended.' : 'User restored.' };
     });
   }

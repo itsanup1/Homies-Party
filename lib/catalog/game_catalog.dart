@@ -5,9 +5,12 @@ import '../bowling/ui/bowling_mode_select_screen.dart';
 import '../carrom/carrom_mode_select_screen.dart';
 import '../connect4/connect4_mode_select_screen.dart';
 import '../cornhole/ui/cornhole_mode_select_screen.dart';
+import '../dots_and_boxes/dots_and_boxes_screen.dart';
 import '../pen_fight/pen_fight_mode_select_screen.dart';
 import '../screens/ludo_mode_select_screen.dart';
 import '../snl/snl_game_screen.dart';
+import '../stack/stack_game_screen.dart';
+import '../tug_of_war/tug_of_war_screen.dart';
 import '../ui/app_palette.dart';
 import '../would_you_rather/wyr_setup_screen.dart';
 
@@ -285,6 +288,71 @@ class GameCatalog {
       ],
       duration: '5-8 min',
       launch: () => const BowlingModeSelectScreen(),
+    ),
+    GameInfo(
+      id: 'stack',
+      title: 'Crane Tower Rush',
+      emoji: '🏗️',
+      badge: 'ARCADE',
+      subtitle: '1 player · Crane timing\nDrop shipping containers sky-high',
+      category: GameCategory.board,
+      minPlayers: 1,
+      maxPlayers: 1,
+      hasComputerMode: false,
+      accent: const Color(0xFFF59E0B),
+      gradient: const [Color(0xFFB45309), Color(0xFF0284C7)],
+      glow: const Color(0x40F59E0B),
+      rules: [
+        'Tap anywhere to release the shipping container from the crane hook.',
+        'Overhanging edges are sliced off and tumble away.',
+        'Land squarely for Perfect drops and escalating combo multipliers.',
+        'Missing the tower completely ends your shift.',
+      ],
+      duration: '1-5 min',
+      launch: () => const StackGameScreen(),
+    ),
+    GameInfo(
+      id: 'dots_and_boxes',
+      title: 'Dots & Boxes',
+      emoji: '🔲',
+      badge: 'CLASSIC',
+      subtitle: '2 players · Pass & play\nClaim boxes for extra turns',
+      category: GameCategory.board,
+      minPlayers: 2,
+      maxPlayers: 2,
+      hasComputerMode: false,
+      accent: AppPalette.candy,
+      gradient: const [Color(0xFFFF5C8A), Color(0xFFFFB400)],
+      glow: const Color(0x40FF5C8A),
+      rules: [
+        'Take turns tapping between two adjacent dots to draw a line.',
+        'Completing the fourth side of a square claims that box.',
+        'Claiming a box gives you another turn immediately.',
+        'The player with the most boxes when the grid fills wins.',
+      ],
+      duration: '3-6 min',
+      launch: () => const DotsAndBoxesScreen(),
+    ),
+    GameInfo(
+      id: 'tug_of_war',
+      title: 'Tap Tug-of-War',
+      emoji: '🪢',
+      badge: 'PARTY DUEL',
+      subtitle: '2 players · Simultaneous taps\nPull the rope to your side',
+      category: GameCategory.party,
+      minPlayers: 2,
+      maxPlayers: 2,
+      hasComputerMode: false,
+      accent: AppPalette.confetti,
+      gradient: const [Color(0xFFFFB400), Color(0xFFFF5C8A)],
+      glow: const Color(0x40FFB400),
+      rules: [
+        'Face each other with one phone between you.',
+        'Wait for the 3-2-1 countdown, then tap your side as fast as you can.',
+        'First player to pull the center marker to their goal wins!',
+      ],
+      duration: '1-2 min',
+      launch: () => const TugOfWarScreen(),
     ),
   ];
 

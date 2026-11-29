@@ -11,6 +11,8 @@ import { adminRoutes } from './admin';
 import { startEventRetention } from './events';
 import { eligibilityRoutes } from './eligibility';
 import { progressRoutes } from './progress';
+import { messageRoutes } from './messages';
+import { discoverRoutes } from './discover';
 import { startSweeper } from './sweeper';
 import { setupSocketIO } from './socket';
 
@@ -77,7 +79,7 @@ server.post('/v1/auth/guest', { preHandler: authenticate }, async (request, repl
     const uid = request.firebaseUser!.uid;
 
     const findRes = await pool.query(
-      'SELECT id, firebase_uid, nickname, avatar, created_at FROM users WHERE firebase_uid = $1',
+      'SELECT id, firebase_uid, nickname, avatar, bio, interests, favorite_games, show_presence, last_active_at, created_at FROM users WHERE firebase_uid = $1',
       [uid]
     );
 
@@ -92,7 +94,7 @@ server.post('/v1/auth/guest', { preHandler: authenticate }, async (request, repl
       `INSERT INTO users (firebase_uid, nickname)
        VALUES ($1, $2)
        ON CONFLICT (firebase_uid) DO UPDATE SET firebase_uid = EXCLUDED.firebase_uid
-       RETURNING id, firebase_uid, nickname, avatar, created_at`,
+       RETURNING id, firebase_uid, nickname, avatar, bio, interests, favorite_games, show_presence, last_active_at, created_at`,
       [uid, nickname]
     );
 
@@ -112,7 +114,7 @@ server.get('/v1/me', { preHandler: authenticate }, async (request, reply) => {
     const uid = request.firebaseUser!.uid;
 
     const userRes = await pool.query(
-      'SELECT id, firebase_uid, nickname, avatar, created_at FROM users WHERE firebase_uid = $1',
+      'SELECT id, firebase_uid, nickname, avatar, bio, interests, favorite_games, show_presence, last_active_at, created_at FROM users WHERE firebase_uid = $1',
       [uid]
     );
 
@@ -145,12 +147,19 @@ server.patch('/v1/me', { preHandler: authenticate }, async (request, reply) => {
       });
     }
 
-    const { nickname, avatar } = body;
+    const { nickname, avatar, bio, interests, favorite_games, show_presence } = body;
 
-    if (nickname === undefined && avatar === undefined) {
+    if (
+      nickname === undefined &&
+      avatar === undefined &&
+      bio === undefined &&
+      interests === undefined &&
+      favorite_games === undefined &&
+      show_presence === undefined
+    ) {
       return reply.status(400).send({
         error: 'Bad Request',
-        message: 'At least nickname or avatar must be provided.',
+        message: 'At least one profile field must be provided.',
       });
     }
 
@@ -172,6 +181,58 @@ server.patch('/v1/me', { preHandler: authenticate }, async (request, reply) => {
       }
     }
 
+    if (bio !== undefined) {
+      if (typeof bio !== 'string' || bio.length > 160) {
+        return reply.status(400).send({
+          error: 'Bad Request',
+          message: 'Bio must be a string up to 160 characters.',
+        });
+      }
+    }
+
+    const validateTags = (val: unknown, name: string): string[] | null => {
+      if (!Array.isArray(val) || val.length > 10) return null;
+      const out: string[] = [];
+      for (const item of val) {
+        if (typeof item !== 'string') return null;
+        const t = item.trim();
+        if (!t || t.length > 24) return null;
+        out.push(t);
+      }
+      return out;
+    };
+
+    let cleanInterests: string[] | undefined;
+    if (interests !== undefined) {
+      const parsed = validateTags(interests, 'interests');
+      if (!parsed) {
+        return reply.status(400).send({
+          error: 'Bad Request',
+          message: 'interests must be an array of up to 10 strings (max 24 chars each).',
+        });
+      }
+      cleanInterests = parsed;
+    }
+
+    let cleanFavGames: string[] | undefined;
+    if (favorite_games !== undefined) {
+      const parsed = validateTags(favorite_games, 'favorite_games');
+      if (!parsed) {
+        return reply.status(400).send({
+          error: 'Bad Request',
+          message: 'favorite_games must be an array of up to 10 strings (max 24 chars each).',
+        });
+      }
+      cleanFavGames = parsed;
+    }
+
+    if (show_presence !== undefined && typeof show_presence !== 'boolean') {
+      return reply.status(400).send({
+        error: 'Bad Request',
+        message: 'show_presence must be a boolean.',
+      });
+    }
+
     const uid = request.firebaseUser!.uid;
     const updates: string[] = [];
     const values: any[] = [];
@@ -181,10 +242,25 @@ server.patch('/v1/me', { preHandler: authenticate }, async (request, reply) => {
       updates.push(`nickname = $${idx++}`);
       values.push(nickname.trim());
     }
-
     if (avatar !== undefined) {
       updates.push(`avatar = $${idx++}`);
       values.push(avatar);
+    }
+    if (bio !== undefined) {
+      updates.push(`bio = $${idx++}`);
+      values.push(bio.trim());
+    }
+    if (cleanInterests !== undefined) {
+      updates.push(`interests = $${idx++}`);
+      values.push(cleanInterests);
+    }
+    if (cleanFavGames !== undefined) {
+      updates.push(`favorite_games = $${idx++}`);
+      values.push(cleanFavGames);
+    }
+    if (show_presence !== undefined) {
+      updates.push(`show_presence = $${idx++}`);
+      values.push(show_presence);
     }
 
     values.push(uid);
@@ -193,7 +269,7 @@ server.patch('/v1/me', { preHandler: authenticate }, async (request, reply) => {
       UPDATE users
       SET ${updates.join(', ')}
       WHERE firebase_uid = $${idx}
-      RETURNING id, firebase_uid, nickname, avatar, created_at
+      RETURNING id, firebase_uid, nickname, avatar, bio, interests, favorite_games, show_presence, last_active_at, created_at
     `;
 
     const updateRes = await pool.query(query, values);
@@ -220,6 +296,8 @@ server.register(socialRoutes);
 server.register(accountRoutes);
 server.register(eligibilityRoutes);
 server.register(progressRoutes);
+server.register(messageRoutes);
+server.register(discoverRoutes);
 if ((process.env.ADMIN_TOKEN ?? '').length >= 16) {
   server.register(adminRoutes, { token: process.env.ADMIN_TOKEN as string });
 }

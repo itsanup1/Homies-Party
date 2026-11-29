@@ -9,7 +9,7 @@ import 'package:classic_ludo/bounce/ui/bounce_game_screen.dart';
 void main() {
   group('Bounce App Integration & Registration Tests', () {
     test('Bounce is properly registered as the eighth game in GameCatalog', () {
-      expect(GameCatalog.all.length, 10);
+      expect(GameCatalog.all.length, 13);
       final bounceInfo = GameCatalog.all.firstWhere((g) => g.id == 'bounce');
 
       expect(bounceInfo.title, 'Roll Quest');
@@ -33,6 +33,9 @@ void main() {
         'bounce',
         'cornhole',
         'bowling',
+        'stack',
+        'dots_and_boxes',
+        'tug_of_war',
       ]);
     });
 

@@ -11,6 +11,7 @@ import '../ui/components/universe_components.dart';
 import 'consent_sheet.dart';
 import 'account_screen.dart';
 import 'home_screen.dart';
+import 'mystery_room_screen.dart';
 import 'online_game_router.dart';
 import 'play_widgets.dart';
 import 'online_lobby_screen.dart';
@@ -257,9 +258,66 @@ class _PlayScreenState extends State<PlayScreen> {
                   : 'Get paired with another player online',
               onTap: _quickMatchOn == false ? null : () => _pickGame(context),
             ),
+            const SizedBox(height: 22),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              alignment: WrapAlignment.spaceBetween,
+              children: [
+                const Text('Discover', style: AppTextStyles.heading),
+                BadgePill(
+                  text: 'TEXT-FIRST · 18+',
+                  color: UniverseTokens.surfaceNested,
+                  textColor: UniverseTokens.accentPrimary,
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            _tile(
+              key: 'discover_encounters',
+              icon: Icons.bolt_rounded,
+              title: 'Quick Encounters',
+              subtitle: 'Pair up online in a 2-player game right now',
+              onTap: _quickMatchOn == false ? null : () => _pickGame(context),
+            ),
+            _tile(
+              key: 'discover_mystery_rooms',
+              icon: Icons.theater_comedy_rounded,
+              title: 'Mystery Rooms',
+              subtitle: 'Anonymous 18+ text rooms: 2 AM Club, Childhood.exe, Hot Takes',
+              onTap: () => _openMysteryRooms(context),
+            ),
+            _tile(
+              key: 'discover_buddies',
+              icon: Icons.diversity_3_rounded,
+              title: 'Gaming Buddies',
+              subtitle: 'Match by intent: play, chat, chill, or surprise',
+              onTap: () => _openGamingBuddies(context),
+            ),
           ],
         ),
       ),
+    );
+  }
+
+  Future<void> _openMysteryRooms(BuildContext context) async {
+    if (!await ensureConsent(context, _api) || !context.mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppPalette.backgroundElevated,
+      builder: (ctx) => _MysteryRoomPickerSheet(api: _api),
+    );
+  }
+
+  Future<void> _openGamingBuddies(BuildContext context) async {
+    if (!await ensureConsent(context, _api) || !context.mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppPalette.backgroundElevated,
+      builder: (ctx) => _GamingBuddiesSheet(api: _api),
     );
   }
 
@@ -318,6 +376,236 @@ class _PlayScreenState extends State<PlayScreen> {
         subtitle: Text(subtitle, style: AppTextStyles.caption),
         trailing: onTap == null ? null : const Icon(Icons.chevron_right),
         onTap: onTap,
+      ),
+    );
+  }
+}
+
+class _MysteryRoomPickerSheet extends StatefulWidget {
+  final ApiClient api;
+  const _MysteryRoomPickerSheet({required this.api});
+
+  @override
+  State<_MysteryRoomPickerSheet> createState() => _MysteryRoomPickerSheetState();
+}
+
+class _MysteryRoomPickerSheetState extends State<_MysteryRoomPickerSheet> {
+  bool _loading = true;
+  String? _error;
+  List<Map<String, dynamic>> _rooms = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      await widget.api.authenticateGuest();
+      final rooms = await widget.api.getDiscoverRooms();
+      if (!mounted) return;
+      setState(() {
+        _rooms = rooms;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e is ApiException ? e.message : 'Could not reach the game server.';
+        _loading = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Mystery & Conversation Rooms', style: AppTextStyles.title),
+            const SizedBox(height: 4),
+            const Text(
+              'Temporary anonymous aliases · Mute, report & mutual reveal enabled',
+              style: AppTextStyles.caption,
+            ),
+            const SizedBox(height: 14),
+            if (_loading)
+              const Center(child: Padding(padding: EdgeInsets.all(20), child: CircularProgressIndicator()))
+            else if (_error != null)
+              Column(
+                children: [
+                  Text(_error!, style: AppTextStyles.body),
+                  const SizedBox(height: 10),
+                  FilledButton(onPressed: _load, child: const Text('Try again')),
+                ],
+              )
+            else
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 360),
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: _rooms.length,
+                  itemBuilder: (ctx, i) {
+                    final r = _rooms[i];
+                    return ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        r['isAnonymous'] == true
+                            ? Icons.theater_comedy_rounded
+                            : Icons.forum_rounded,
+                        color: AppPalette.confetti,
+                      ),
+                      title: Text('${r['title']}', style: AppTextStyles.bodyBold),
+                      subtitle: Text(
+                        '${r['description']} · ${r['memberCount'] ?? 0} active',
+                        style: AppTextStyles.caption,
+                      ),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () {
+                        Navigator.pop(context);
+                        Navigator.of(context).push(
+                          appPageRoute(
+                            MysteryRoomScreen(
+                              slug: '${r['slug']}',
+                              title: '${r['title']}',
+                              api: widget.api,
+                            ),
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _GamingBuddiesSheet extends StatefulWidget {
+  final ApiClient api;
+  const _GamingBuddiesSheet({required this.api});
+
+  @override
+  State<_GamingBuddiesSheet> createState() => _GamingBuddiesSheetState();
+}
+
+class _GamingBuddiesSheetState extends State<_GamingBuddiesSheet> {
+  String _intent = 'play';
+  bool _loading = true;
+  String? _error;
+  List<Map<String, dynamic>> _buddies = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _search();
+  }
+
+  Future<void> _search() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      await widget.api.authenticateGuest();
+      final list = await widget.api.setDiscoverIntent(_intent);
+      if (!mounted) return;
+      setState(() {
+        _buddies = list;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e is ApiException ? e.message : 'Could not reach the game server.';
+        _loading = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Gaming Buddies', style: AppTextStyles.title),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final item in const [
+                  ('play', 'Play'),
+                  ('chat', 'Chat'),
+                  ('chill', 'Chill'),
+                  ('surprise', 'Surprise me'),
+                ])
+                  ChoiceChip(
+                    label: Text(item.$2),
+                    selected: _intent == item.$1,
+                    onSelected: (_) {
+                      setState(() => _intent = item.$1);
+                      _search();
+                    },
+                  ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            if (_loading)
+              const Center(child: Padding(padding: EdgeInsets.all(20), child: CircularProgressIndicator()))
+            else if (_error != null)
+              Column(
+                children: [
+                  Text(_error!, style: AppTextStyles.body),
+                  const SizedBox(height: 10),
+                  FilledButton(onPressed: _search, child: const Text('Try again')),
+                ],
+              )
+            else if (_buddies.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 16),
+                child: Text(
+                  'No other players are searching with an active intent right now. '
+                  'Your intent is live for 15 minutes — or try Quick Match!',
+                  style: AppTextStyles.caption,
+                ),
+              )
+            else
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 280),
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: _buddies.length,
+                  itemBuilder: (ctx, i) {
+                    final b = _buddies[i];
+                    return ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: CircleAvatar(
+                        child: Text('${b['nickname'] ?? '?'}'.substring(0, 1).toUpperCase()),
+                      ),
+                      title: Text('${b['nickname']}', style: AppTextStyles.bodyBold),
+                      subtitle: Text('Intent: ${b['intent']}', style: AppTextStyles.caption),
+                    );
+                  },
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

@@ -27,6 +27,19 @@ class SocketService implements GameSocket, MatchSocket {
       StreamController<Map<String, dynamic>>.broadcast();
   final _matchFoundController = StreamController<Room>.broadcast();
   final _matchEndController = StreamController<ApiException>.broadcast();
+  final _dmController = StreamController<Map<String, dynamic>>.broadcast();
+  final _dmReadController = StreamController<Map<String, dynamic>>.broadcast();
+  final _presenceController = StreamController<Map<String, dynamic>>.broadcast();
+  final _partyInviteController = StreamController<Map<String, dynamic>>.broadcast();
+  final _socialMsgController = StreamController<Map<String, dynamic>>.broadcast();
+  final _socialRevealController = StreamController<Map<String, dynamic>>.broadcast();
+
+  Stream<Map<String, dynamic>> get onDirectMessage => _dmController.stream;
+  Stream<Map<String, dynamic>> get onDirectMessageRead => _dmReadController.stream;
+  Stream<Map<String, dynamic>> get onFriendPresence => _presenceController.stream;
+  Stream<Map<String, dynamic>> get onPartyInvite => _partyInviteController.stream;
+  Stream<Map<String, dynamic>> get onSocialRoomMessage => _socialMsgController.stream;
+  Stream<Map<String, dynamic>> get onSocialRevealed => _socialRevealController.stream;
 
   bool get isConnected => _isConnected;
   @override
@@ -147,6 +160,25 @@ class SocketService implements GameSocket, MatchSocket {
               : 'Could not start the match.',
         ),
       );
+    });
+
+    _socket!.on('dm:new', (data) {
+      if (data is Map) _dmController.add(Map<String, dynamic>.from(data));
+    });
+    _socket!.on('dm:read', (data) {
+      if (data is Map) _dmReadController.add(Map<String, dynamic>.from(data));
+    });
+    _socket!.on('friend:presence', (data) {
+      if (data is Map) _presenceController.add(Map<String, dynamic>.from(data));
+    });
+    _socket!.on('party:invite', (data) {
+      if (data is Map) _partyInviteController.add(Map<String, dynamic>.from(data));
+    });
+    _socket!.on('social:message', (data) {
+      if (data is Map) _socialMsgController.add(Map<String, dynamic>.from(data));
+    });
+    _socket!.on('social:revealed', (data) {
+      if (data is Map) _socialRevealController.add(Map<String, dynamic>.from(data));
     });
 
     _socket!.on('game:state', (data) {
@@ -395,6 +427,14 @@ class SocketService implements GameSocket, MatchSocket {
     });
 
     return completer.future;
+  }
+
+  void joinSocialRoom(String slug) {
+    _socket?.emit('social:join', {'slug': slug});
+  }
+
+  void leaveSocialRoom(String slug) {
+    _socket?.emit('social:leave', {'slug': slug});
   }
 
   /// Disconnects the socket and resets connection state.

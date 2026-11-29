@@ -5,6 +5,7 @@ import '../ui/app_palette.dart';
 import '../ui/state_message.dart';
 import '../ui/app_text_styles.dart';
 import 'account_screen.dart';
+import 'direct_message_screen.dart';
 
 /// Friends, friend requests, recent players and blocked players.
 /// All data comes from the backend; when it is unreachable the screen says so
@@ -324,10 +325,35 @@ class _SocialScreenState extends State<SocialScreen> {
     key: Key('player_${p.userId}'),
     color: AppPalette.glassSurface,
     child: ListTile(
-      leading: CircleAvatar(
-        child: Text(p.nickname.isEmpty ? '?' : p.nickname[0].toUpperCase()),
+      leading: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          CircleAvatar(
+            child: Text(p.nickname.isEmpty ? '?' : p.nickname[0].toUpperCase()),
+          ),
+          if (p.online == true)
+            Positioned(
+              right: -2,
+              bottom: -2,
+              child: Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: AppPalette.mint,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppPalette.ink, width: 2),
+                ),
+              ),
+            ),
+        ],
       ),
       title: Text(p.nickname, style: AppTextStyles.bodyBold),
+      subtitle: p.online == true
+          ? const Text('Online', style: AppTextStyles.caption)
+          : (p.online == false
+              ? const Text('Offline', style: AppTextStyles.caption)
+              : null),
+      onTap: p.relation == 'friend' ? () => _openDirectMessage(p) : null,
       trailing: trailing,
     ),
   );
@@ -337,6 +363,8 @@ class _SocialScreenState extends State<SocialScreen> {
         key: Key('menu_${p.userId}'),
         onSelected: (v) {
           switch (v) {
+            case 'message':
+              _openDirectMessage(p);
             case 'add':
               _addFriend(p);
             case 'remove':
@@ -351,6 +379,8 @@ class _SocialScreenState extends State<SocialScreen> {
           }
         },
         itemBuilder: (_) => [
+          if (remove)
+            const PopupMenuItem(value: 'message', child: Text('Message')),
           if (add) const PopupMenuItem(value: 'add', child: Text('Add friend')),
           if (remove)
             const PopupMenuItem(value: 'remove', child: Text('Remove friend')),
@@ -358,6 +388,14 @@ class _SocialScreenState extends State<SocialScreen> {
           const PopupMenuItem(value: 'block', child: Text('Block')),
         ],
       );
+
+  void _openDirectMessage(SocialPlayer p) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => DirectMessageScreen(friend: p, api: widget.api),
+      ),
+    );
+  }
 }
 
 /// Owns its own text controller so it is disposed with the dialog's route.

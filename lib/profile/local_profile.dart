@@ -37,6 +37,9 @@ class LocalProfile {
   final bool onboarded;
   final String? nickname;
   final String? avatar;
+  final String? bio;
+  final List<String> interests;
+  final List<String> recentGames;
 
   /// True once the server has the same nickname and avatar.
   final bool synced;
@@ -44,6 +47,9 @@ class LocalProfile {
     this.onboarded = false,
     this.nickname,
     this.avatar,
+    this.bio,
+    this.interests = const [],
+    this.recentGames = const [],
     this.synced = false,
   });
 }
@@ -63,12 +69,18 @@ class LocalProfileStore {
   static const _kDone = 'onboarded';
   static const _kName = 'nickname';
   static const _kAvatar = 'avatar';
+  static const _kBio = 'bio';
+  static const _kInterests = 'interests';
+  static const _kRecentGames = 'recent_games';
   static const _kSynced = 'profile_synced';
 
   LocalProfile get profile => LocalProfile(
     onboarded: _prefs.getBool(_kDone) ?? false,
     nickname: _prefs.getString(_kName),
     avatar: _prefs.getString(_kAvatar),
+    bio: _prefs.getString(_kBio),
+    interests: _prefs.getStringList(_kInterests) ?? const [],
+    recentGames: _prefs.getStringList(_kRecentGames) ?? const [],
     synced: _prefs.getBool(_kSynced) ?? false,
   );
 
@@ -79,6 +91,24 @@ class LocalProfileStore {
     await _prefs.setBool(_kDone, true);
   }
 
+  Future<void> saveBio(String bio) async {
+    await _prefs.setString(_kBio, bio);
+  }
+
+  Future<void> saveInterests(List<String> interests) async {
+    await _prefs.setStringList(_kInterests, interests);
+  }
+
+  Future<void> recordRecentGame(String gameId) async {
+    final list = _prefs.getStringList(_kRecentGames) ?? <String>[];
+    list.remove(gameId);
+    list.insert(0, gameId);
+    if (list.length > 5) {
+      list.removeRange(5, list.length);
+    }
+    await _prefs.setStringList(_kRecentGames, list);
+  }
+
   /// Onboarding finished without a profile (skipped); nothing to send.
   Future<void> markOnboarded() => _prefs.setBool(_kDone, true);
 
@@ -86,7 +116,7 @@ class LocalProfileStore {
 
   /// Forget everything (account deleted): the next launch starts onboarding again.
   Future<void> clear() async {
-    for (final k in [_kDone, _kName, _kAvatar, _kSynced]) {
+    for (final k in [_kDone, _kName, _kAvatar, _kBio, _kInterests, _kRecentGames, _kSynced]) {
       await _prefs.remove(k);
     }
   }

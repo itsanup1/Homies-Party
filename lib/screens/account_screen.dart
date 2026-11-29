@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../catalog/game_catalog.dart';
 import '../network/network.dart';
 import '../profile/local_profile.dart';
 import '../ui/app_palette.dart';
@@ -33,11 +34,21 @@ class AccountScreen extends StatefulWidget {
 class _AccountScreenState extends State<AccountScreen> {
   late final ApiClient _api = widget.api ?? ApiClient();
   final _name = TextEditingController();
+  final _bio = TextEditingController();
+  List<String> _interests = [];
   bool _loading = true;
   bool _busy = false;
   String? _error;
   Progress? _progress;
   String? _avatar;
+
+  static const _interestOptions = [
+    'Strategy',
+    'Retro',
+    'Party',
+    'Physics',
+    'Casual',
+  ];
 
   @override
   void initState() {
@@ -48,6 +59,7 @@ class _AccountScreenState extends State<AccountScreen> {
   @override
   void dispose() {
     _name.dispose();
+    _bio.dispose();
     super.dispose();
   }
 
@@ -60,12 +72,19 @@ class _AccountScreenState extends State<AccountScreen> {
       _loading = true;
       _error = null;
     });
+    final local = LocalProfileStore.current?.profile;
+    _bio.text = local?.bio ?? '';
+    _interests = List<String>.from(local?.interests ?? const []);
     try {
       await _api.authenticateGuest();
       await syncLocalProfile(_api); // the name and avatar chosen at first launch
       final profile = await _api.getProfile();
       _name.text = profile.nickname;
       _avatar = profile.avatar;
+      if (profile.bio.isNotEmpty) _bio.text = profile.bio;
+      if (profile.interests.isNotEmpty) {
+        _interests = List<String>.from(profile.interests);
+      }
       try {
         _progress = await _api.getProgress();
       } catch (_) {} // XP is a nice-to-have; never block the screen
@@ -102,7 +121,15 @@ class _AccountScreenState extends State<AccountScreen> {
     setState(() => _busy = true);
     try {
       await _api.updateProfile(nickname: value, avatar: _avatar);
-      if (mounted) _toast('Display name saved');
+      try {
+        await _api.updateExtendedProfile(
+          bio: _bio.text.trim(),
+          interests: _interests,
+        );
+      } catch (_) {}
+      await LocalProfileStore.current?.saveBio(_bio.text.trim());
+      await LocalProfileStore.current?.saveInterests(_interests);
+      if (mounted) _toast('Profile saved');
     } catch (e) {
       if (mounted) _toast(_describe(e));
     }
@@ -276,6 +303,68 @@ class _AccountScreenState extends State<AccountScreen> {
                       onPressed: _busy ? null : _delete,
                       icon: const Icon(Icons.delete_forever),
                       label: const Text('Delete my account'),
+                    ),
+                    const SizedBox(height: 24),
+                    const Text('Bio', style: AppTextStyles.bodyBold),
+                    const SizedBox(height: 6),
+                    TextField(
+                      key: const Key('account_bio'),
+                      controller: _bio,
+                      maxLength: 80,
+                      decoration: const InputDecoration(
+                        hintText: 'What do you like to play?',
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text('Interests', style: AppTextStyles.bodyBold),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        for (final tag in _interestOptions)
+                          FilterChip(
+                            label: Text(tag),
+                            selected: _interests.contains(tag),
+                            onSelected: (selected) => setState(() {
+                              if (selected) {
+                                _interests.add(tag);
+                              } else {
+                                _interests.remove(tag);
+                              }
+                            }),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    const Text('Arcade Passport Stamps', style: AppTextStyles.bodyBold),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final g in GameCatalog.all)
+                          Tooltip(
+                            message: g.title,
+                            child: Container(
+                              width: 44,
+                              height: 44,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: (LocalProfileStore.current?.profile.recentGames.contains(g.id) ?? false)
+                                    ? AppPalette.confetti.withValues(alpha: 0.2)
+                                    : AppPalette.glassSurface,
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: (LocalProfileStore.current?.profile.recentGames.contains(g.id) ?? false)
+                                      ? AppPalette.confetti
+                                      : AppPalette.glassBorder,
+                                ),
+                              ),
+                              child: Text(g.emoji, style: const TextStyle(fontSize: 20)),
+                            ),
+                          ),
+                      ],
                     ),
                   ],
                 ),

@@ -2766,6 +2766,66 @@ lib/bowling/
   - **412×923**: `test/screenshots/bowling_start_412x923.png`, `bowling_aim_412x923.png`, `bowling_roll_412x923.png`, `bowling_strike_412x923.png`
   - Root aliases: `test/screenshots/bowling_start.png`, `bowling_aim.png`, `bowling_roll.png`, `bowling_strike.png`
 
+---
+
+## 29. Social Gaming Universe Backend, Testing & Release Preparation
+
+### 29.1 Backend Setup & Migrations (`server/`)
+1. Copy `server/.env.example` to `server/.env` and configure `DATABASE_URL`, `PORT`, `ADMIN_TOKEN` (16+ chars), and Firebase Admin credentials (`FIREBASE_SERVICE_ACCOUNT_PATH` or `GOOGLE_APPLICATION_CREDENTIALS`).
+2. Install dependencies and apply all 9 additive PostgreSQL migrations (`001`–`009`):
+   ```bash
+   cd server
+   npm install
+   npm run migrate:up
+   npm run dev
+   ```
+3. **Database Tables Added in `009_universe_social.sql`**:
+   - Extended `users` (`bio`, `interests`, `favorite_games`, `last_active_at`, `show_presence`).
+   - `direct_messages` (1-on-1 persistent text messages, read receipts).
+   - `social_rooms`, `social_room_members`, `social_room_messages`, `social_room_mutes`, `social_room_reveals` (Anonymous Mystery Rooms & Conversation Rooms with temporary aliases, rate limits, mute/block/report, and consent-based mutual identity reveal).
+   - `discover_intents`, `party_invites`, `user_achievements`, `admin_audit_log`.
+
+### 29.2 Automated Verification Commands
+- **Flutter**: `flutter analyze --no-pub && flutter test`
+- **Backend Unit & Engine Tests**:
+  ```bash
+  cd server
+  npm run typecheck && npm run test:snl && npm run test:ratelimit && npm run test:games && npm run test:ludo && npm run test:matchmaking && npm run test:party && npm run test:wordbluff
+  ```
+- **Backend PostgreSQL + Socket.IO Real-Time Integration**:
+  ```bash
+  DATABASE_URL=postgresql://... npm run test:integration
+  DATABASE_URL=postgresql://... npm run test:universe
+  ```
+
+### 29.3 Android Release Preparation (`android/`)
+1. **Application ID**: Update `applicationId` in `android/app/build.gradle.kts` from `com.example.classic_ludo` to your production package ID before Google Play submission.
+2. **Firebase Config**: Place your production `google-services.json` in `android/app/` (excluded by `.gitignore`).
+3. **Release Signing**: Copy `android/key.properties.example` to `android/key.properties` with your upload keystore credentials (`storeFile`, `keyAlias`, `keyPassword`, `storePassword`). Without `key.properties`, `flutter build appbundle --release` signs with the debug key.
+4. **Build Commands**:
+   ```bash
+   flutter build apk --debug
+   flutter build appbundle --release
+   ```
+
+---
+
+## 30. Added Games: Stack, Dots & Boxes, and Tap Tug-of-War
+
+### 30.1 Stack — Tower Builder (`lib/stack/`)
+- **Mode**: Single-player local arcade.
+- **Gameplay & Controls**: A moving horizontal block oscillates across the playfield. Tap anywhere to drop it onto the tower. Overhanging edges are sliced off into falling debris; landing within tolerance triggers a **Perfect** snap that preserves full block width and builds a streak. Missing completely ends the run. Tracks current score and persistent best score (`SharedPreferences`).
+
+### 30.2 Dots & Boxes (`lib/dots_and_boxes/`)
+- **Mode**: 2-player local pass-and-play.
+- **Gameplay & Controls**: Tap between any two adjacent dots on the 4×4 box grid to claim an edge. Completing the fourth side of a box claims it in your color (`Pink` or `Yellow`) and grants an extra turn. Duplicate and out-of-bounds edges are rejected. Detects win and tie outcomes cleanly with restart and exit options.
+
+### 30.3 Tap Tug-of-War (`lib/tug_of_war/`)
+- **Mode**: 2-player local simultaneous multi-touch duel.
+- **Gameplay & Controls**: Split-screen face-to-face layout (Player 1 top zone rotated 180°, Player 2 bottom zone). After a 3-2-1 countdown, both players tap simultaneously to pull the center marker toward their goal. Uses per-pointer ID tracking (`Listener`) so genuine simultaneous multi-touch works fairly and one pointer cannot trigger both sides. Includes rematch and exit controls.
+
+
+
 
 
 

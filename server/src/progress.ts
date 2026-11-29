@@ -38,6 +38,13 @@ export async function awardMatchXp(
   }
 }
 
+const DAILY_GAMES = ['ludo', 'snl', 'connect4', 'wordrush', 'bluff'];
+
+export function todaysChallengeGame(now = new Date()): string {
+  const day = Math.floor(now.getTime() / 86_400_000);
+  return DAILY_GAMES[day % DAILY_GAMES.length];
+}
+
 export async function getProgress(userId: string) {
   const r = await pool.query(
     `SELECT COALESCE(SUM(amount), 0)::int AS xp, COUNT(*)::int AS played,
@@ -47,7 +54,63 @@ export async function getProgress(userId: string) {
   );
   const { xp, played, wins } = r.rows[0];
   const level = levelOf(xp);
-  return { xp, level, levelStartXp: xpForLevel(level), nextLevelXp: xpForLevel(level + 1), played, wins };
+
+  const byGame = await pool.query(
+    `SELECT game_type AS "gameType", COUNT(*)::int AS played,
+            COUNT(*) FILTER (WHERE reason = 'win')::int AS wins
+     FROM xp_ledger WHERE user_id = $1
+     GROUP BY game_type ORDER BY played DESC`,
+    [userId]
+  );
+
+  const friendsRes = await pool.query(
+    'SELECT COUNT(*)::int AS cnt FROM friendships WHERE user_a = $1 OR user_b = $1',
+    [userId]
+  );
+  const friendCount: number = friendsRes.rows[0].cnt;
+
+  const dailyGame = todaysChallengeGame();
+  const dailyDoneRes = await pool.query(
+    `SELECT 1 FROM xp_ledger
+     WHERE user_id = $1 AND game_type = $2 AND created_at > CURRENT_DATE
+     LIMIT 1`,
+    [userId, dailyGame]
+  );
+
+  // Sync earned achievements idempotently
+  const earnedIds: string[] = [];
+  if (played >= 1) earnedIds.push('first_game');
+  if (wins >= 1) earnedIds.push('first_win');
+  if (played >= 5) earnedIds.push('five_games');
+  if (friendCount >= 1) earnedIds.push('first_friend');
+  if (dailyDoneRes.rows.length > 0) earnedIds.push('daily_challenger');
+
+  for (const id of earnedIds) {
+    await pool.query(
+      'INSERT INTO user_achievements (user_id, achievement_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
+      [userId, id]
+    );
+  }
+  const achRes = await pool.query(
+    'SELECT achievement_id AS id, unlocked_at AS "unlockedAt" FROM user_achievements WHERE user_id = $1 ORDER BY unlocked_at ASC',
+    [userId]
+  );
+
+  return {
+    xp,
+    level,
+    levelStartXp: xpForLevel(level),
+    nextLevelXp: xpForLevel(level + 1),
+    played,
+    wins,
+    gameStats: byGame.rows,
+    dailyChallenge: {
+      gameType: dailyGame,
+      completedToday: dailyDoneRes.rows.length > 0,
+      bonusXp: 30,
+    },
+    achievements: achRes.rows,
+  };
 }
 
 export async function progressRoutes(server: FastifyInstance): Promise<void> {
