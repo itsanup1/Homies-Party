@@ -39,6 +39,7 @@ dependencies:
   firebase_core: ^5.0.0
   firebase_auth: ^7.0.0
   shared_preferences: ^2.5.6
+  flame: ^1.38.2
 
 dev_dependencies:
   flutter_test:
@@ -74,6 +75,24 @@ flutter:
   # Small copies of the card art (the full-size originals stay in assets/images).
   assets:
     - assets/images/small/
+    - assets/games/characters/
+    - assets/games/characters/kenney_new-platformer-pack/
+    - assets/games/backgrounds/
+    - assets/games/backgrounds/kenney_new-platformer-pack/
+    - assets/games/objects/
+    - assets/games/objects/kenney_board-game-info/
+    - assets/games/objects/kenney_mini-arcade/
+    - assets/games/objects/kenney_ui-pack/Extra/
+    - assets/games/objects/kenney_ui-pack/Blue/
+    - assets/games/objects/kenney_ui-pack/Red/
+    - assets/games/objects/kenney_ui-pack/Green/
+    - assets/games/objects/kenney_ui-pack/Yellow/
+    - assets/games/animations/
+    - assets/games/spritesheets/
+    - assets/games/spritesheets/kenney_new-platformer-pack/
+    - assets/games/audio/
+    - assets/games/audio/kenney_ui-pack/
+    - assets/games/audio/kenney_new-platformer-pack/
 
   fonts:
     - family: LilitaOne
