@@ -21,7 +21,8 @@
     "test:wordbluff": "tsx scripts/test-wordbluff.ts",
     "test:ratelimit": "tsx scripts/test-ratelimit.ts",
     "test:integration": "tsx scripts/test-integration.ts",
-    "test:universe": "tsx scripts/test-universe.ts"
+    "test:universe": "tsx scripts/test-universe.ts",
+    "test:live": "tsx scripts/test-live.ts"
   },
   "dependencies": {
     "dotenv": "^16.4.7",

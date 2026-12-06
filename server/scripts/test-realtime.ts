@@ -41,7 +41,19 @@ async function registerGuest(baseUrl: string, token: string): Promise<any> {
     throw new Error(`Failed to create guest user (status ${res.status}): ${text}`);
   }
 
-  return await res.json();
+  const user = await res.json();
+  const consentRes = await fetch(`${baseUrl}/v1/me/consent`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ policyVersion: '1', ageBand: '18plus' }),
+  });
+  if (!consentRes.ok) {
+    throw new Error(`Failed to record 18+ consent (status ${consentRes.status})`);
+  }
+  return user;
 }
 
 function connectSocket(baseUrl: string, token?: string): Promise<{ socket: Socket; connected: boolean; error?: any }> {

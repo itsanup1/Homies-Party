@@ -1,11 +1,11 @@
 # Implementation & Verification Status Report
 ## Homies Party — Complete Social Gaming Universe
 
-> **Verification Timestamp**: November 29, 2026  
+> **Verification Timestamp**: December 6, 2026 (Phase 1 Live Backend & Firebase Verified)  
 > **Flutter Static Analysis**: `flutter analyze --no-pub` — **0 issues found**  
 > **Flutter Test Suite**: **519 passed, 1 skipped** (`pen_fight_calibration_test.dart` benchmark), **0 failed**  
-> **Backend Unit & Engine Tests**: All 8 suites (`typecheck`, `test:snl`, `test:ratelimit`, `test:games`, `test:ludo`, `test:matchmaking`, `test:party`, `test:wordbluff`) **PASS**  
-> **Backend PostgreSQL + Socket.IO Real-Time Integration**: `test:integration` + `test:universe` **ALL PASSED** against PostgreSQL 18 (`001`–`009` migrations)  
+> **Backend Unit & Engine Tests**: `typecheck`, `test:snl`, `test:ratelimit`, `test:games`, `test:ludo`, `test:matchmaking`, `test:party`, `test:wordbluff` **PASS**  
+> **Backend PostgreSQL + Socket.IO + Real Firebase Live Tests**: `npm run migrate:up` (24 tables), `test:guest`, `test:rooms`, `test:realtime`, `test:integration`, `test:universe`, and `test:live` **ALL PASSED** — see [PHASE1_REPORT.md](PHASE1_REPORT.md)  
 > **Debug APK**: `build\app\outputs\flutter-apk\app-debug.apk` built cleanly (`53.6s`)  
 > **Release AppBundle**: Blocked locally by Windows Application Control (WDAC) on `gen_snapshot.EXE` + missing production `android/key.properties` & `android/app/google-services.json`  
 
