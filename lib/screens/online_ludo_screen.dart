@@ -152,6 +152,7 @@ class _OnlineLudoScreenState extends State<OnlineLudoScreen> {
                           style: AppTextStyles.heading,
                         ),
                       ),
+                      OnlineConnectionBanner(session: s),
                     ]),
                     const SizedBox(height: 10),
                     Text(

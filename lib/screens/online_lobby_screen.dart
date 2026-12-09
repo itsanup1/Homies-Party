@@ -38,6 +38,7 @@ class _OnlineLobbyScreenState extends State<OnlineLobbyScreen> {
   String? _errorMessage;
   UserProfile? _userProfile;
   Room? _currentRoom;
+  Set<String>? _serverGameIds;
   int _selectedMaxPlayers = 4;
   late String _selectedGame =
       widget.initialGame == 'party' ||
@@ -134,7 +135,18 @@ class _OnlineLobbyScreenState extends State<OnlineLobbyScreen> {
       // Send the name and avatar picked at first launch, then show them.
       if (await syncLocalProfile(_apiClient)) profile = await _apiClient.getProfile();
       final token = await _authService.getIdToken();
-      await _socketService.connect(token);
+      await _socketService.connect(
+        token,
+        tokenProvider: () => _authService.getIdToken(forceRefresh: true),
+      );
+      try {
+        final serverGames = await _apiClient.getOnlineGames();
+        if (mounted && serverGames.isNotEmpty) {
+          setState(() => _serverGameIds = serverGames.map((g) => g.id).toSet());
+        }
+      } catch (_) {
+        // Older servers without /v1/games fall back to the bundled catalog.
+      }
       if (!mounted) return;
       if (!await ensureConsent(context, _apiClient)) {
         if (mounted) Navigator.of(context).maybePop();
@@ -153,9 +165,16 @@ class _OnlineLobbyScreenState extends State<OnlineLobbyScreen> {
         await _joinRoom();
       }
     } catch (e) {
+      var message = _describe(e);
+      try {
+        final readiness = await _apiClient.checkReadiness();
+        if (!readiness.ready && readiness.message != null) {
+          message = readiness.message!;
+        }
+      } catch (_) {}
       if (mounted) {
         setState(() {
-          _errorMessage = _describe(e);
+          _errorMessage = message;
           _isLoading = false;
         });
       }
@@ -568,7 +587,20 @@ class _OnlineLobbyScreenState extends State<OnlineLobbyScreen> {
                 const SizedBox(height: 8),
                 GamePicker(
                   selected: _selectedGame,
-                  onSelect: (id) => setState(() => _selectedGame = id),
+                  availableGameIds: _serverGameIds,
+                  onSelect: (id) => setState(() {
+                    _selectedGame = id;
+                    if (id != 'party') {
+                      final g = onlineGames.firstWhere(
+                        (x) => x.id == id,
+                        orElse: () => onlineGames.first,
+                      );
+                      _selectedMaxPlayers = _selectedMaxPlayers.clamp(
+                        g.minPlayers,
+                        g.maxPlayers,
+                      );
+                    }
+                  }),
                 ),
                 const SizedBox(height: 14),
                 if (_isParty) ...[
@@ -590,25 +622,24 @@ class _OnlineLobbyScreenState extends State<OnlineLobbyScreen> {
                 ],
                 if (!_isParty &&
                     _selectedOnlineGame.minPlayers !=
-                    _selectedOnlineGame.maxPlayers) ...[
+                        _selectedOnlineGame.maxPlayers) ...[
                   const Text('Max Players:', style: AppTextStyles.subheading),
                   const SizedBox(height: 8),
-                  Row(
-                    children: [2, 3, 4]
-                        .where((c) => c >= _selectedOnlineGame.minPlayers)
-                        .map((count) {
-                      final selected = _selectedMaxPlayers == count;
-                      return Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: PickChip(
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (var count = _selectedOnlineGame.minPlayers;
+                          count <= _selectedOnlineGame.maxPlayers;
+                          count++)
+                        PickChip(
                           key: Key('max_players_$count'),
                           label: '$count players',
-                          selected: selected,
+                          selected: _selectedMaxPlayers == count,
                           onTap: () =>
                               setState(() => _selectedMaxPlayers = count),
                         ),
-                      );
-                    }).toList(),
+                    ],
                   ),
                 ],
                 const SizedBox(height: 16),

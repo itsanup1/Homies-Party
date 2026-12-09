@@ -179,6 +179,21 @@ void main() {
     expect(find.text('Zed 😂'), findsNothing);
   });
 
+  testWidgets('shows reconnecting pill when disconnected and clears on reconnect',
+      (t) async {
+    final s = await pump(t, c4State());
+    expect(find.byKey(const Key('online_reconnecting_pill')), findsNothing);
+
+    s.connCtl.add(false);
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('online_reconnecting_pill')), findsOneWidget);
+
+    s.subscribeResult = roomWith(c4State(version: 2));
+    s.connCtl.add(true);
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('online_reconnecting_pill')), findsNothing);
+  });
+
   for (final size in [const Size(360, 640), const Size(412, 923)]) {
     testWidgets('fits ${size.width.toInt()}x${size.height.toInt()} at 1.4x text',
         (t) async {

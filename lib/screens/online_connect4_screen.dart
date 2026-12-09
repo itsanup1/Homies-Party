@@ -104,9 +104,12 @@ class _OnlineConnectFourScreenState extends State<OnlineConnectFourScreen> {
                         Expanded(
                           child: Text(
                             'Room ${s.room.code}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: AppTextStyles.heading,
                           ),
                         ),
+                        OnlineConnectionBanner(session: s),
                       ],
                     ),
                     const SizedBox(height: 18),

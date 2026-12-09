@@ -151,5 +151,37 @@ void main() {
         ),
       );
     });
+
+    test('ServerGameInfo and ServerReadiness parse server discovery payloads', () {
+      final info = ServerGameInfo.fromJson({
+        'id': 'wyr',
+        'minPlayers': 2,
+        'maxPlayers': 8,
+        'privateOnly': true,
+      });
+      expect(info.id, 'wyr');
+      expect(info.minPlayers, 2);
+      expect(info.maxPlayers, 8);
+      expect(info.privateOnly, isTrue);
+
+      final notReady = ServerReadiness.fromJson({
+        'status': 'not_ready',
+        'db': 'ok',
+        'schema': 'missing_migrations',
+        'message': 'Run migrations first.',
+      }, statusCode: 503);
+      expect(notReady.ready, isFalse);
+      expect(notReady.dbOk, isTrue);
+      expect(notReady.schemaOk, isFalse);
+      expect(notReady.schemaStatus, 'missing_migrations');
+
+      final ready = ServerReadiness.fromJson({
+        'status': 'ready',
+        'db': 'ok',
+        'schema': 'ok',
+      }, statusCode: 200);
+      expect(ready.ready, isTrue);
+      expect(ready.schemaOk, isTrue);
+    });
   });
 }

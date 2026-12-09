@@ -110,6 +110,7 @@ class _OnlineSnlScreenState extends State<OnlineSnlScreen> {
                             style: AppTextStyles.heading,
                           ),
                         ),
+                        OnlineConnectionBanner(session: s),
                       ],
                     ),
                     const SizedBox(height: 12),
