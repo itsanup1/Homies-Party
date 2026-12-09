@@ -25,3 +25,23 @@ export const GAME_IDS = Object.keys(GAMES);
 export function getGame(id: string): GameModule<BaseState> | undefined {
   return Object.prototype.hasOwnProperty.call(GAMES, id) ? GAMES[id] : undefined;
 }
+
+export interface GameDescriptor {
+  id: string;
+  minPlayers: number;
+  maxPlayers: number;
+  privateOnly: boolean;
+}
+
+/** Public capability list for clients and health/discovery endpoints. */
+export function listGames(): GameDescriptor[] {
+  return GAME_IDS.map((id) => {
+    const g = GAMES[id];
+    return {
+      id: g.id,
+      minPlayers: g.minPlayers,
+      maxPlayers: g.maxPlayers,
+      privateOnly: g.privateOnly === true,
+    };
+  });
+}

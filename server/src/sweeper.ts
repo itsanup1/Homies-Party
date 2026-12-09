@@ -91,10 +91,42 @@ export async function sweepOnce(now = Date.now()): Promise<{ turns: number; forf
   };
 }
 
-/** Runs every few seconds. The timer does not keep the process alive. */
+const SWEEP_ADVISORY_LOCK_ID = 904_210;
+
+let sweepTimer: ReturnType<typeof setInterval> | null = null;
+
+/** Runs every few seconds under a PostgreSQL advisory lock so replicas never double-sweep. */
 export function startSweeper(): void {
+  if (sweepTimer) return;
   const every = Number(process.env.SWEEP_MS) || 5_000;
-  setInterval(() => {
-    sweepOnce().catch(() => {});
-  }, every).unref();
+  sweepTimer = setInterval(async () => {
+    let client;
+    let locked = false;
+    try {
+      client = await pool.connect();
+      const res = await client.query<{ acquired: boolean }>('SELECT pg_try_advisory_lock($1) AS acquired', [
+        SWEEP_ADVISORY_LOCK_ID,
+      ]);
+      locked = !!res.rows[0]?.acquired;
+      if (!locked) return;
+      await sweepOnce();
+    } catch {
+      // Best-effort background sweep; next tick retries.
+    } finally {
+      if (client) {
+        if (locked) {
+          await client.query('SELECT pg_advisory_unlock($1)', [SWEEP_ADVISORY_LOCK_ID]).catch(() => {});
+        }
+        client.release();
+      }
+    }
+  }, every);
+  sweepTimer.unref();
+}
+
+export function stopSweeper(): void {
+  if (sweepTimer) {
+    clearInterval(sweepTimer);
+    sweepTimer = null;
+  }
 }

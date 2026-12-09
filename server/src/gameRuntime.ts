@@ -19,7 +19,7 @@ export interface ActionOptions {
 }
 
 export type ActionOutcome =
-  | { ok: true; state: BaseState }
+  | { ok: true; state: BaseState; gameType: string }
   | { ok: false; error: string; message: string; code?: string };
 
 const fail = (error: string, message: string, code?: string): ActionOutcome => ({ ok: false, error, message, code });
@@ -95,9 +95,9 @@ export async function runGameAction(opts: ActionOptions): Promise<ActionOutcome>
       await client.query('COMMIT');
       logEvent('rematch_started', actorId, { gameType: next, party: true });
       const details = await getRoomDetailsById(room.id);
-      if (details) broadcastRoomStarted(details.code, details);
-      broadcastGameState(code, state);
-      return { ok: true, state };
+      if (details) broadcastRoomStarted(details.code, details, state);
+      broadcastGameState(code, state, next);
+      return { ok: true, state, gameType: next };
     }
 
     const result = opts.compute(mod, room, active, Date.now());
@@ -124,12 +124,12 @@ export async function runGameAction(opts: ActionOptions): Promise<ActionOutcome>
         moves: result.state.version,
       });
     }
-    broadcastGameState(code, result.state);
+    broadcastGameState(code, result.state, room.game_type);
     if (party && justFinished) {
       const details = await getRoomDetailsById(room.id);
       if (details) broadcastRoomUpdated(details.code, details);
     }
-    return { ok: true, state: result.state };
+    return { ok: true, state: result.state, gameType: room.game_type };
   } catch {
     await client.query('ROLLBACK').catch(() => {});
     return fail('Internal Server Error', 'Game action failed.');

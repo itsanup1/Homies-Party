@@ -1,4 +1,4 @@
-import { publicState } from './games/types';
+import { publicState, stateForViewer } from './games/types';
 import { Server as HttpServer } from 'http';
 import { Server as SocketIOServer, Socket } from 'socket.io';
 import { firebaseAuth } from './firebase';
@@ -30,7 +30,8 @@ export function emitToRoom(roomCode: string, event: string, payload: unknown): v
 
 /** Sends to every open socket of a user (they may have the app open twice). */
 export function emitToUser(userId: string, event: string, payload: unknown): void {
-  for (const id of socketIdsOf(userId)) io?.to(id).emit(event, payload);
+  if (!io) return;
+  io.to(`user:${userId}`).emit(event, payload);
 }
 
 /** Stops a user's sockets receiving a room's broadcasts (after a kick). */
@@ -44,16 +45,35 @@ export function broadcastRoomUpdated(roomCode: string, room: RoomResponse): void
   }
 }
 
-export function broadcastRoomStarted(roomCode: string, room: RoomResponse): void {
-  if (io) {
-    io.to(roomCode.toUpperCase()).emit('room:started', room);
+export function broadcastRoomStarted(roomCode: string, room: RoomResponse, rawState?: BaseState | null): void {
+  if (!io) return;
+  const mod = getGame(room.gameType);
+  if (mod?.projectState && rawState) {
+    for (const p of room.players) {
+      emitToUser(p.userId, 'room:started', {
+        ...room,
+        gameState: stateForViewer(mod, rawState, p.userId),
+      });
+    }
+    return;
   }
+  io.to(roomCode.toUpperCase()).emit('room:started', room);
 }
 
-export function broadcastGameState(roomCode: string, state: BaseState): void {
-  if (io) {
-    io.to(roomCode.toUpperCase()).emit('game:state', { code: roomCode.toUpperCase(), state: publicState(state) });
+export function broadcastGameState(roomCode: string, state: BaseState, gameType?: string): void {
+  if (!io) return;
+  const code = roomCode.toUpperCase();
+  const mod = gameType ? getGame(gameType) : undefined;
+  if (mod?.projectState) {
+    for (const p of state.players ?? []) {
+      emitToUser(p.userId, 'game:state', {
+        code,
+        state: stateForViewer(mod, state, p.userId),
+      });
+    }
+    return;
   }
+  io.to(code).emit('game:state', { code, state: publicState(state) });
 }
 
 export function setupSocketIO(httpServer: HttpServer): SocketIOServer {
@@ -156,6 +176,7 @@ export function setupSocketIO(httpServer: HttpServer): SocketIOServer {
 
   io.on('connection', (socket: Socket) => {
     const user = socket.data.user as DbUser;
+    socket.join(`user:${user.id}`);
     markConnected(user.id, socket.id);
     pool.query('UPDATE users SET last_active_at = NOW() WHERE id = $1', [user.id])
       .then(() => broadcastFriendPresence(user.id, true))
@@ -215,8 +236,8 @@ export function setupSocketIO(httpServer: HttpServer): SocketIOServer {
         // Join the Socket.IO room named for that code
         socket.join(room.code.toUpperCase());
 
-        // Send current room state in acknowledgement
-        const roomDetails = await getRoomDetailsById(room.id);
+        // Send current room state in acknowledgement (projected for this viewer)
+        const roomDetails = await getRoomDetailsById(room.id, pool, user.id);
         if (typeof callback === 'function') {
           callback({
             success: true,
@@ -247,7 +268,7 @@ export function setupSocketIO(httpServer: HttpServer): SocketIOServer {
           compute: compute(data),
         });
         if (!out.ok) return reply({ error: out.error, message: out.message, code: out.code });
-        reply({ success: true, state: publicState(out.state) });
+        reply({ success: true, state: stateForViewer(getGame(out.gameType), out.state, user.id) });
       });
     };
 

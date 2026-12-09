@@ -31,6 +31,13 @@ export interface GameModule<S extends BaseState = BaseState> {
   move(state: S, userId: string, input: unknown, ctx: MoveContext): GameResult<S>;
   /** Pass the turn when the current player let the deadline run out. */
   skip(state: S, active: Set<string>, now: number): GameResult<S>;
+  /**
+   * Optional per-viewer state projection for games with player-private secrets
+   * (e.g. Battleship fleet layouts, hidden votes). When provided, the server
+   * sends each connected player their own projected view instead of a shared
+   * room broadcast.
+   */
+  projectState?(state: S, viewerUserId: string): unknown;
 }
 
 export const isOver = (s: BaseState): boolean => s.winnerId !== null || s.draw === true;
@@ -43,4 +50,21 @@ export const isOver = (s: BaseState): boolean => s.winnerId !== null || s.draw =
 export function publicState<T>(state: T): T {
   if (!state || typeof state !== 'object' || Array.isArray(state)) return state;
   return Object.fromEntries(Object.entries(state).filter(([k]) => !k.startsWith('_'))) as T;
+}
+
+/**
+ * Produces the safe client state for a specific viewer (if `viewerUserId` is
+ * given and the game defines `projectState`), always stripping `_`-prefixed
+ * server-only keys.
+ */
+export function stateForViewer<S extends BaseState>(
+  mod: GameModule<S> | undefined,
+  state: S | null | undefined,
+  viewerUserId?: string
+): unknown {
+  if (!state) return null;
+  if (mod?.projectState) {
+    return publicState(mod.projectState(state, viewerUserId ?? ''));
+  }
+  return publicState(state);
 }

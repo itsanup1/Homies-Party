@@ -20,6 +20,7 @@
     "test:party": "tsx scripts/test-party.ts",
     "test:wordbluff": "tsx scripts/test-wordbluff.ts",
     "test:ratelimit": "tsx scripts/test-ratelimit.ts",
+    "test:foundation": "tsx scripts/test-foundation.ts",
     "test:integration": "tsx scripts/test-integration.ts",
     "test:universe": "tsx scripts/test-universe.ts",
     "test:live": "tsx scripts/test-live.ts"
