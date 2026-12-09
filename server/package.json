@@ -15,6 +15,7 @@
     "test:realtime": "tsx scripts/test-realtime.ts",
     "test:snl": "tsx scripts/test-snl.ts",
     "test:games": "tsx scripts/test-games.ts",
+    "test:battleship": "tsx scripts/test-battleship.ts",
     "test:ludo": "tsx scripts/test-ludo.ts",
     "test:matchmaking": "tsx scripts/test-matchmaking.ts",
     "test:party": "tsx scripts/test-party.ts",

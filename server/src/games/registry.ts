@@ -1,4 +1,5 @@
 import { BaseState, GameModule } from './types';
+import { battleship } from './battleship';
 import { connect4 } from './connect4';
 import { ludo } from './ludo';
 import { wordrush } from './wordrush';
@@ -18,7 +19,7 @@ const snl: GameModule<SnlState> = {
 } as GameModule<SnlState>;
 
 /** Every game the server can run. The key is the room's game_type. */
-export const GAMES: Record<string, GameModule<any>> = { snl, connect4, ludo, wordrush, bluff };
+export const GAMES: Record<string, GameModule<any>> = { snl, connect4, ludo, wordrush, bluff, battleship };
 
 export const GAME_IDS = Object.keys(GAMES);
 

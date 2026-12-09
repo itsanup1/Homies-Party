@@ -113,10 +113,10 @@ void onlineBadgeTests() {
     await t.pumpWidget(const MaterialApp(home: Scaffold(body: SingleChildScrollView(child: GameGrid(games: [], keyPrefix: 'x')))));
     await t.pumpWidget(MaterialApp(home: Scaffold(body: SingleChildScrollView(child: GameGrid(games: GameCatalog.all, keyPrefix: 'x')))));
     await t.pump(const Duration(milliseconds: 300));
-    for (final id in ['ludo', 'snl', 'connect4']) {
+    for (final id in ['ludo', 'snl', 'connect4', 'battleship']) {
       expect(find.byKey(Key('online_badge_$id')), findsOneWidget, reason: id);
     }
-    for (final id in ['carrom', 'battleship', 'pen_fight', 'wyr', 'bounce']) {
+    for (final id in ['carrom', 'pen_fight', 'wyr', 'bounce']) {
       expect(find.byKey(Key('online_badge_$id')), findsNothing, reason: id);
     }
   });
