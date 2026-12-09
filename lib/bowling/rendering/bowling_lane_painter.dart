@@ -63,18 +63,22 @@ class BowlingLanePainter extends CustomPainter {
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
     canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), bgPaint);
 
-    // Subtle alley floor lighting glow
+    // Subtle alley floor lighting glow + twin overhead lane spotlights
     final glowPaint = Paint()
       ..shader = RadialGradient(
         center: const Alignment(0.0, -0.45),
         radius: 0.75,
         colors: [
-          const Color(0x354A90E2),
-          const Color(0x153A4D80),
+          const Color(0x454A90E2),
+          const Color(0x203A4D80),
           Colors.transparent,
         ],
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
     canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), glowPaint);
+
+    final spotPaint = Paint()..color = const Color(0xFFFBBF24).withValues(alpha: 0.18);
+    canvas.drawCircle(Offset(size.width * 0.32, size.height * 0.14), 26, spotPaint);
+    canvas.drawCircle(Offset(size.width * 0.68, size.height * 0.14), 26, spotPaint);
   }
 
   void _drawWoodenLane(Canvas canvas, _CameraProjection cam) {

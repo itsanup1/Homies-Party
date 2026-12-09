@@ -86,6 +86,23 @@ class CarromBoardPainter extends CustomPainter {
       surfacePaint,
     );
 
+    // Overhead tournament lamp soft sheen + subtle wood grain
+    final lampSheen = Paint()
+      ..shader = RadialGradient(
+        center: const Alignment(-0.25, -0.25),
+        radius: 0.75,
+        colors: [
+          Colors.white.withValues(alpha: 0.14),
+          Colors.transparent,
+        ],
+      ).createShader(
+        const Rect.fromLTWH(frame, frame, size - 2 * frame, size - 2 * frame),
+      );
+    canvas.drawRect(
+      const Rect.fromLTWH(frame, frame, size - 2 * frame, size - 2 * frame),
+      lampSheen,
+    );
+
     // Frame inner beveled shadow
     final innerBevelPaint = Paint()
       ..color = Colors.black.withValues(alpha: 0.45)

@@ -100,13 +100,13 @@ class PenFightPainter extends CustomPainter {
     const frameBorderWidth = 10.0;
     final innerSurfaceRect = tableRect.deflate(frameBorderWidth);
     final surfacePaint = Paint()
-      ..shader = const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
+      ..shader = const RadialGradient(
+        center: Alignment(0.0, -0.15),
+        radius: 0.85,
         colors: [
-          Color(0xFF2A1C15), // Varnished dark oak top
-          Color(0xFF1F140E), // Warm dark center
-          Color(0xFF160E0A), // Rich dark bottom
+          Color(0xFF36241B), // Warm overhead desk-lamp center
+          Color(0xFF231710), // Varnished oak mid
+          Color(0xFF140C08), // Deep wood edge
         ],
       ).createShader(innerSurfaceRect);
     final roundedSurface = RRect.fromRectAndRadius(

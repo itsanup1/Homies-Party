@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import '../../services/sound_service.dart';
 import '../../ui/app_button.dart';
 import '../../ui/app_palette.dart';
 import '../../ui/app_text_styles.dart';
@@ -144,28 +145,32 @@ class _CornholeGameScreenState extends State<CornholeGameScreen>
     switch (event) {
       case CornholePhysicsEvent.airmailSink:
         HapticFeedback.heavyImpact();
-        SystemSound.play(SystemSoundType.click);
+        SoundService.instance.playPerfect();
         _showBanner('Airmail! ✈️ +3', AppPalette.confetti);
         break;
       case CornholePhysicsEvent.holeSink:
         HapticFeedback.heavyImpact();
-        SystemSound.play(SystemSoundType.click);
+        SoundService.instance.playPerfect();
         _showBanner('Hole! 🎯 +3', AppPalette.confetti);
         break;
       case CornholePhysicsEvent.boardImpact:
         HapticFeedback.lightImpact();
+        SoundService.instance.playDrop();
         _showBanner('On the board! 🪵 +1', AppPalette.sky);
         break;
       case CornholePhysicsEvent.grassLanding:
         HapticFeedback.lightImpact();
+        SoundService.instance.playMiss();
         _showBanner('Off the board 🌱', AppPalette.cream);
         break;
       case CornholePhysicsEvent.bagCollision:
         HapticFeedback.mediumImpact();
+        SoundService.instance.playDrop();
         _showBanner('Bag Bump! 💥', AppPalette.sky);
         break;
       case CornholePhysicsEvent.bagKnockedOff:
         HapticFeedback.heavyImpact();
+        SoundService.instance.playMiss();
         _showBanner('Knocked off! ❌', AppPalette.candy);
         break;
     }

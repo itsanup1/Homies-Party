@@ -63,9 +63,9 @@ enum StackDropOutcome { placed, perfect, missed }
 class StackGame {
   static const double initialWidth = 0.50;
   static const double perfectTolerance = 0.02;
-  static const double _baseSpeed = 0.28;
-  static const double _maxSpeed = 0.85;
-  static const double _speedStep = 0.015;
+  static const double _baseSpeed = 0.16;
+  static const double _maxSpeed = 0.52;
+  static const double _speedStep = 0.010;
 
   final math.Random _rng = math.Random();
   final List<StackBlock> tower = [];

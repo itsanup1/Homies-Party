@@ -44,6 +44,13 @@ class SnlBoardPainter extends CustomPainter {
             Rect.fromLTWH(col * cellW, row * cellH, cellW, cellH);
         final isLight = (row + col).isEven;
         canvas.drawRect(rect, isLight ? lightPaint : darkPaint);
+        canvas.drawLine(
+          rect.topLeft,
+          rect.topRight,
+          Paint()
+            ..color = Colors.white.withValues(alpha: 0.35)
+            ..strokeWidth = 1.0,
+        );
         canvas.drawRect(rect, borderPaint);
 
         // Cell number
@@ -52,6 +59,17 @@ class SnlBoardPainter extends CustomPainter {
             ? boardRow * 10 + col + 1
             : boardRow * 10 + (9 - col) + 1;
 
+        if (cellNum == 100) {
+          canvas.drawRect(
+            rect.deflate(1.5),
+            Paint()..color = const Color(0xFFF59E0B).withValues(alpha: 0.35),
+          );
+        } else if (cellNum == 1) {
+          canvas.drawRect(
+            rect.deflate(1.5),
+            Paint()..color = const Color(0xFF10B981).withValues(alpha: 0.25),
+          );
+        }
         _drawCellNumber(canvas, cellNum, rect);
       }
     }

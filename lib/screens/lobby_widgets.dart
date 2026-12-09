@@ -89,7 +89,7 @@ class GamePicker extends StatelessWidget {
           emoji: g.emoji,
           title: g.title,
           subtitle: g.minPlayers == g.maxPlayers
-              ? '${g.maxPlayers} players'
+              ? (g.maxPlayers == 1 ? '1 player' : '${g.maxPlayers} players')
               : '${g.minPlayers}-${g.maxPlayers} players',
         ),
       (

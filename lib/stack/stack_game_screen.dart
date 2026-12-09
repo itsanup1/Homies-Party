@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../services/sound_service.dart';
 import '../ui/app_back_button.dart';
 import '../ui/app_button.dart';
 import '../ui/app_palette.dart';
@@ -99,10 +100,13 @@ class _StackGameScreenState extends State<StackGameScreen>
     final outcome = _game.drop();
     if (outcome == StackDropOutcome.perfect) {
       HapticFeedback.mediumImpact();
+      SoundService.instance.playPerfect();
     } else if (outcome == StackDropOutcome.placed) {
       HapticFeedback.selectionClick();
+      SoundService.instance.playDrop();
     } else {
       HapticFeedback.heavyImpact();
+      SoundService.instance.playMiss();
     }
     if (_game.bestScore > 0) {
       _saveBest(_game.bestScore);
@@ -617,6 +621,15 @@ class _GameOverOverlay extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  Image.asset(
+                    isNewBest
+                        ? 'assets/games/objects/custom_3d/crown_gold.png'
+                        : 'assets/games/objects/custom_3d/trophy_gold.png',
+                    width: 64,
+                    height: 64,
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  ),
+                  const SizedBox(height: 6),
                   Text(
                     isNewBest ? 'NEW RECORD!' : 'SHIFT COMPLETE',
                     style: AppTextStyles.heading.copyWith(
@@ -852,19 +865,29 @@ class _CraneTowerPainter extends CustomPainter {
       }
     }
 
-    // Distant skyline silhouettes scrolling gently down as tower rises.
+    // Distant skyline silhouettes with lit windows scrolling down as tower rises.
     final skylineShift = math.min(size.height * 0.45, scrollPx * 0.25);
     final skylineBase = size.height * 0.88 + skylineShift;
     if (skylineBase < size.height + 160) {
-      final cityPaint = Paint()..color = Colors.black.withValues(alpha: 0.22);
+      final cityPaint = Paint()..color = Colors.black.withValues(alpha: 0.26);
+      final winPaint = Paint()..color = const Color(0xFFFDE68A).withValues(alpha: 0.28);
       const heights = [0.18, 0.26, 0.14, 0.31, 0.22, 0.28, 0.16, 0.24];
       final colW = size.width / heights.length;
       for (var i = 0; i < heights.length; i++) {
         final bh = size.height * heights[i];
+        final bx = i * colW;
+        final by = skylineBase - bh;
         canvas.drawRect(
-          Rect.fromLTWH(i * colW, skylineBase - bh, colW - 2, bh + 120),
+          Rect.fromLTWH(bx, by, colW - 2, bh + 120),
           cityPaint,
         );
+        for (double wy = by + 10; wy < skylineBase - 14; wy += 16) {
+          for (double wx = bx + 6; wx < bx + colW - 10; wx += 11) {
+            if (((wx.toInt() + wy.toInt() + i) % 3) != 0) {
+              canvas.drawRect(Rect.fromLTWH(wx, wy, 5, 7), winPaint);
+            }
+          }
+        }
       }
     }
   }
@@ -909,18 +932,32 @@ class _CraneTowerPainter extends CustomPainter {
       canvas.drawLine(Offset(mastX + 8, y), Offset(mastX - 8, y + 14), craneYellow);
     }
 
-    // Apex peak + suspension cables to jib boom
+    // Apex peak + warning beacon + suspension cables to jib boom
     final apex = Offset(mastX, jibY - 34);
     canvas.drawLine(apex, Offset(w * 0.92, jibY), darkSteel);
     canvas.drawLine(apex, Offset(mastX - 24, jibY), darkSteel);
+    canvas.drawCircle(
+      apex,
+      6.5,
+      Paint()..color = const Color(0xFFF59E0B).withValues(alpha: 0.35),
+    );
+    canvas.drawCircle(
+      apex,
+      3.0,
+      Paint()..color = const Color(0xFFFDE047),
+    );
 
-    // Counterweight on counter-jib
+    // Counterweight concrete blocks on counter-jib
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-        Rect.fromLTWH(mastX - 28, jibY - 6, 20, 14),
+        Rect.fromLTWH(mastX - 30, jibY - 8, 22, 16),
         const Radius.circular(3),
       ),
       Paint()..color = const Color(0xFF475569),
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(mastX - 28, jibY - 4, 18, 3),
+      Paint()..color = const Color(0xFFF59E0B),
     );
 
     // Horizontal jib boom
@@ -952,41 +989,59 @@ class _CraneTowerPainter extends CustomPainter {
     final containerWidth = game.activeWidth * w;
     final containerY = h * 0.25;
 
-    // Trolley carriage
+    // Trolley carriage with dual pulley wheels
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-        Rect.fromCenter(center: Offset(trolleyX, jibY + 12), width: 26, height: 10),
+        Rect.fromCenter(center: Offset(trolleyX, jibY + 12), width: 30, height: 11),
         const Radius.circular(3),
       ),
       Paint()..color = const Color(0xFF0F172A),
     );
-
-    // Steel hoist cable
-    final hookY = containerY - 12;
-    canvas.drawLine(
-      Offset(trolleyX, jibY + 17),
-      Offset(trolleyX, hookY),
-      Paint()
-        ..color = const Color(0xFFE2E8F0)
-        ..strokeWidth = 2.2,
+    canvas.drawCircle(
+      Offset(trolleyX - 8, jibY + 12),
+      3.2,
+      Paint()..color = const Color(0xFF94A3B8),
+    );
+    canvas.drawCircle(
+      Offset(trolleyX + 8, jibY + 12),
+      3.2,
+      Paint()..color = const Color(0xFF94A3B8),
     );
 
-    // Hook block & spreader slings
-    canvas.drawCircle(
-      Offset(trolleyX, hookY),
-      5,
+    // Twin steel hoist cables
+    final hookY = containerY - 14;
+    final cablePaint = Paint()
+      ..color = const Color(0xFFE2E8F0)
+      ..strokeWidth = 1.8;
+    canvas.drawLine(Offset(trolleyX - 3.5, jibY + 17), Offset(trolleyX - 3.5, hookY), cablePaint);
+    canvas.drawLine(Offset(trolleyX + 3.5, jibY + 17), Offset(trolleyX + 3.5, hookY), cablePaint);
+
+    // Sheave hook block, spreader bar & slings
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset(trolleyX, hookY), width: 14, height: 10),
+        const Radius.circular(3),
+      ),
       Paint()..color = const Color(0xFFF59E0B),
+    );
+    final spreaderW = math.max(24.0, containerWidth * 0.55);
+    canvas.drawLine(
+      Offset(trolleyX - spreaderW / 2, hookY + 7),
+      Offset(trolleyX + spreaderW / 2, hookY + 7),
+      Paint()
+        ..color = const Color(0xFF334155)
+        ..strokeWidth = 3.0,
     );
     final slingPaint = Paint()
       ..color = const Color(0xFFCBD5E1)
       ..strokeWidth = 1.6;
     canvas.drawLine(
-      Offset(trolleyX, hookY + 2),
+      Offset(trolleyX - spreaderW / 2, hookY + 7),
       Offset(containerLeft + 6, containerY),
       slingPaint,
     );
     canvas.drawLine(
-      Offset(trolleyX, hookY + 2),
+      Offset(trolleyX + spreaderW / 2, hookY + 7),
       Offset(containerLeft + containerWidth - 6, containerY),
       slingPaint,
     );
@@ -1007,26 +1062,40 @@ class _CraneTowerPainter extends CustomPainter {
   }) {
     final rrect = RRect.fromRectAndRadius(rect, const Radius.circular(4));
 
-    // Base fill
-    canvas.drawRRect(rrect, Paint()..color = baseColor);
-
-    // Top specular highlight
-    canvas.drawRect(
-      Rect.fromLTWH(rect.left + 2, rect.top + 1.5, math.max(0, rect.width - 4), 3),
-      Paint()..color = Colors.white.withValues(alpha: 0.28),
+    // 3D metallic gradient fill
+    final lighter = Color.lerp(baseColor, Colors.white, 0.18)!;
+    final darker = Color.lerp(baseColor, Colors.black, 0.28)!;
+    canvas.drawRRect(
+      rrect,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [lighter, baseColor, darker],
+        ).createShader(rect),
     );
 
-    // Corrugated vertical container ribs
+    // Top specular highlight & bottom shadow lip
+    canvas.drawRect(
+      Rect.fromLTWH(rect.left + 2, rect.top + 1.5, math.max(0, rect.width - 4), 2.5),
+      Paint()..color = Colors.white.withValues(alpha: 0.32),
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(rect.left + 2, rect.bottom - 3.0, math.max(0, rect.width - 4), 2.0),
+      Paint()..color = Colors.black.withValues(alpha: 0.25),
+    );
+
+    // Corrugated vertical container ribs (shadow + highlight pair)
     if (!isFoundation && rect.width > 16) {
-      final ribPaint = Paint()
-        ..color = Colors.black.withValues(alpha: 0.22)
+      final ribShadow = Paint()
+        ..color = Colors.black.withValues(alpha: 0.24)
         ..strokeWidth = 1.4;
+      final ribLight = Paint()
+        ..color = Colors.white.withValues(alpha: 0.14)
+        ..strokeWidth = 1.0;
       for (double x = rect.left + 8; x < rect.right - 6; x += 9) {
-        canvas.drawLine(
-          Offset(x, rect.top + 4),
-          Offset(x, rect.bottom - 4),
-          ribPaint,
-        );
+        canvas.drawLine(Offset(x, rect.top + 4), Offset(x, rect.bottom - 4), ribShadow);
+        canvas.drawLine(Offset(x + 1.4, rect.top + 4), Offset(x + 1.4, rect.bottom - 4), ribLight);
       }
     }
 

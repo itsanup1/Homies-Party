@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../catalog/game_catalog.dart';
 import '../network/network.dart';
 import '../profile/local_profile.dart';
+import '../services/sound_service.dart';
 import '../ui/app_palette.dart';
 import '../ui/state_message.dart';
 import 'consent_sheet.dart';
@@ -365,6 +366,24 @@ class _AccountScreenState extends State<AccountScreen> {
                             ),
                           ),
                       ],
+                    ),
+                    const SizedBox(height: 16),
+                    ValueListenableBuilder<bool>(
+                      valueListenable: SoundService.instance.enabled,
+                      builder: (context, soundOn, _) => SwitchListTile(
+                        key: const Key('account_sound_toggle'),
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('Sound Effects', style: AppTextStyles.bodyBold),
+                        subtitle: Text(
+                          soundOn ? 'Game & button SFX enabled' : 'All game SFX muted',
+                          style: AppTextStyles.caption,
+                        ),
+                        value: soundOn,
+                        onChanged: (v) {
+                          SoundService.instance.setEnabled(v);
+                          if (v) SoundService.instance.playSwitch();
+                        },
+                      ),
                     ),
                   ],
                 ),

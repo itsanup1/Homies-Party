@@ -3,6 +3,7 @@ import 'dart:math' show min;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../services/sound_service.dart';
 import '../ui/app_back_button.dart';
 import '../ui/app_button.dart';
 import '../ui/app_palette.dart';
@@ -77,9 +78,17 @@ class _DotsAndBoxesScreenState extends State<DotsAndBoxesScreen> {
 
     if (bestH != null) {
       HapticFeedback.selectionClick();
+      final prevTotal = _game.p1Score + _game.p2Score;
       setState(() {
         _game.claimEdge(horizontal: bestH!, row: bestR, col: bestC);
       });
+      if (_game.isOver) {
+        SoundService.instance.playWin();
+      } else if (_game.p1Score + _game.p2Score > prevTotal) {
+        SoundService.instance.playPerfect();
+      } else {
+        SoundService.instance.playTap();
+      }
     }
   }
 
@@ -250,7 +259,24 @@ class _DotsAndBoxesPainter extends CustomPainter {
     final originX = (size.width - game.cols * step) / 2;
     final originY = (size.height - game.rows * step) / 2;
 
-    // 1. Filled boxes
+    // 0. Subtle board backdrop card
+    final boardRect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(originX - 16, originY - 16, game.cols * step + 32, game.rows * step + 32),
+      const Radius.circular(20),
+    );
+    canvas.drawRRect(
+      boardRect,
+      Paint()..color = AppPalette.backgroundElevated.withValues(alpha: 0.72),
+    );
+    canvas.drawRRect(
+      boardRect,
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.14)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5,
+    );
+
+    // 1. Filled boxes with gradient + badge center
     for (var r = 0; r < game.rows; r++) {
       for (var c = 0; c < game.cols; c++) {
         final owner = game.boxes[r][c];
@@ -262,10 +288,24 @@ class _DotsAndBoxesPainter extends CustomPainter {
           step - 10,
           step - 10,
         );
+        final rr = RRect.fromRectAndRadius(rect, const Radius.circular(10));
         canvas.drawRRect(
-          RRect.fromRectAndRadius(rect, const Radius.circular(8)),
-          Paint()..color = color.withValues(alpha: 0.38),
+          rr,
+          Paint()
+            ..shader = LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [color.withValues(alpha: 0.55), color.withValues(alpha: 0.28)],
+            ).createShader(rect),
         );
+        canvas.drawRRect(
+          rr,
+          Paint()
+            ..color = color.withValues(alpha: 0.65)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.5,
+        );
+        canvas.drawCircle(rect.center, step * 0.14, Paint()..color = color.withValues(alpha: 0.85));
       }
     }
 
@@ -298,15 +338,16 @@ class _DotsAndBoxesPainter extends CustomPainter {
       }
     }
 
-    // 3. Dots
+    // 3. 3D Peg Dots
+    final dotShadow = Paint()..color = Colors.black.withValues(alpha: 0.45);
     final dotPaint = Paint()..color = AppPalette.cream;
+    final dotSpec = Paint()..color = Colors.white;
     for (var r = 0; r <= game.rows; r++) {
       for (var c = 0; c <= game.cols; c++) {
-        canvas.drawCircle(
-          Offset(originX + c * step, originY + r * step),
-          6.5,
-          dotPaint,
-        );
+        final pt = Offset(originX + c * step, originY + r * step);
+        canvas.drawCircle(pt + const Offset(0, 2), 7.2, dotShadow);
+        canvas.drawCircle(pt, 6.8, dotPaint);
+        canvas.drawCircle(pt + const Offset(-1.8, -1.8), 2.0, dotSpec);
       }
     }
   }

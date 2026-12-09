@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import '../../catalog/game_catalog.dart';
 import '../../profile/local_profile.dart';
+import '../../screens/online_game_router.dart';
+import '../../screens/online_lobby_screen.dart';
 import '../../theme/universe_tokens.dart';
+import '../../ui/app_transitions.dart';
 import 'universe_components.dart';
 
 /// Modal bottom sheet presenting clean details, rules, and launch mode options.
@@ -9,6 +12,12 @@ class GameDetailSheet extends StatelessWidget {
   final GameInfo game;
 
   const GameDetailSheet({super.key, required this.game});
+
+  bool get _hasOnline => onlineGames.any((g) => g.id == game.id);
+
+  String get _playerBadge => game.minPlayers == game.maxPlayers
+      ? (game.maxPlayers == 1 ? '1 Player' : '${game.maxPlayers} Players')
+      : '${game.minPlayers}-${game.maxPlayers} Players';
 
   static void show(BuildContext context, GameInfo game) {
     showModalBottomSheet(
@@ -70,7 +79,7 @@ class GameDetailSheet extends StatelessWidget {
                         BadgePill(text: game.badge),
                         const SizedBox(width: 8),
                         BadgePill(
-                          text: '${game.minPlayers == game.maxPlayers ? game.minPlayers : "${game.minPlayers}-${game.maxPlayers}"} Players',
+                          text: _playerBadge,
                         ),
                         const SizedBox(width: 8),
                         BadgePill(text: game.duration),
@@ -130,6 +139,22 @@ class GameDetailSheet extends StatelessWidget {
               );
             },
           ),
+          if (_hasOnline) ...[
+            const SizedBox(height: 10),
+            UniverseButton(
+              key: const Key('sheet_online'),
+              label: 'Play online with friends',
+              variant: UniverseButtonVariant.secondary,
+              isFullWidth: true,
+              icon: const Icon(Icons.public_rounded, color: Colors.white),
+              onPressed: () {
+                Navigator.of(context).pop();
+                Navigator.of(context).push(
+                  appPageRoute(OnlineLobbyScreen(initialGame: game.id)),
+                );
+              },
+            ),
+          ],
         ],
       ),
     );
