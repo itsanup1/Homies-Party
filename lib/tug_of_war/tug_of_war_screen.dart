@@ -512,76 +512,133 @@ class _TugArenaScenePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
-    final groundY = h * 0.72;
+    final groundY = h * 0.70;
 
-    // 1. Outdoor cartoon sky + soft clouds + festival bunting
+    // 1. Outdoor cartoon sky + sun bloom + soft layered clouds
     canvas.drawRect(
       Rect.fromLTWH(0, 0, w, groundY),
       Paint()
         ..shader = const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF0EA5E9), Color(0xFFBAE6FD)],
+          colors: [Color(0xFF0284C7), Color(0xFF38BDF8), Color(0xFFBAE6FD)],
         ).createShader(Rect.fromLTWH(0, 0, w, groundY)),
     );
+    canvas.drawCircle(
+      Offset(w * 0.5, h * 0.14),
+      46,
+      Paint()..color = const Color(0xFFFEF08A).withValues(alpha: 0.25),
+    );
+    canvas.drawCircle(
+      Offset(w * 0.5, h * 0.14),
+      18,
+      Paint()..color = const Color(0xFFFEF9C3).withValues(alpha: 0.55),
+    );
 
-    final cloudPaint = Paint()..color = Colors.white.withValues(alpha: 0.75);
-    final drift = (ambient - 0.5) * 6;
-    canvas.drawCircle(Offset(w * 0.18 + drift, h * 0.20), 14, cloudPaint);
-    canvas.drawCircle(Offset(w * 0.23 + drift, h * 0.18), 18, cloudPaint);
-    canvas.drawCircle(Offset(w * 0.78 - drift, h * 0.22), 15, cloudPaint);
-    canvas.drawCircle(Offset(w * 0.83 - drift, h * 0.20), 12, cloudPaint);
+    final cloudPaint = Paint()..color = Colors.white.withValues(alpha: 0.82);
+    final drift = (ambient - 0.5) * 8;
+    for (final c in [(0.16, 0.20, 15.0), (0.22, 0.18, 19.0), (0.27, 0.21, 13.0)]) {
+      canvas.drawCircle(Offset(w * c.$1 + drift, h * c.$2), c.$3, cloudPaint);
+    }
+    for (final c in [(0.75, 0.22, 16.0), (0.81, 0.20, 14.0), (0.86, 0.23, 11.0)]) {
+      canvas.drawCircle(Offset(w * c.$1 - drift, h * c.$2), c.$3, cloudPaint);
+    }
 
-    // Distant rolling park hills
-    final hillPath = Path()
+    // Distant park hills & stylized trees
+    final farHill = Path()
       ..moveTo(0, groundY)
-      ..quadraticBezierTo(w * 0.25, groundY - 22, w * 0.52, groundY - 6)
-      ..quadraticBezierTo(w * 0.78, groundY - 26, w, groundY - 4)
+      ..quadraticBezierTo(w * 0.22, groundY - 30, w * 0.48, groundY - 12)
+      ..quadraticBezierTo(w * 0.76, groundY - 34, w, groundY - 8)
       ..lineTo(w, groundY)
       ..close();
-    canvas.drawPath(hillPath, Paint()..color = const Color(0xFF22C55E).withValues(alpha: 0.55));
+    canvas.drawPath(farHill, Paint()..color = const Color(0xFF15803D).withValues(alpha: 0.45));
 
-    // 2. Grass turf + mowed stripes + dirt pit + chalk center line
+    final nearHill = Path()
+      ..moveTo(0, groundY)
+      ..quadraticBezierTo(w * 0.30, groundY - 18, w * 0.56, groundY - 5)
+      ..quadraticBezierTo(w * 0.82, groundY - 20, w, groundY - 3)
+      ..lineTo(w, groundY)
+      ..close();
+    canvas.drawPath(nearHill, Paint()..color = const Color(0xFF22C55E).withValues(alpha: 0.65));
+
+    // Park trees on far horizon
+    for (final tx in [w * 0.08, w * 0.92]) {
+      canvas.drawRect(
+        Rect.fromLTWH(tx - 2.5, groundY - 22, 5, 22),
+        Paint()..color = const Color(0xFF78350F),
+      );
+      canvas.drawCircle(Offset(tx, groundY - 26), 11, Paint()..color = const Color(0xFF166534));
+      canvas.drawCircle(Offset(tx - 3, groundY - 29), 7, Paint()..color = const Color(0xFF22C55E));
+    }
+
+    // 2. 2.5D mowed grass turf + stripes + recessed mud pit + chalk center line
     canvas.drawRect(
       Rect.fromLTWH(0, groundY, w, h - groundY),
-      Paint()..color = const Color(0xFF16A34A),
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF16A34A), Color(0xFF14532D)],
+        ).createShader(Rect.fromLTWH(0, groundY, w, h - groundY)),
     );
+    final stripeW = w / 10;
+    for (var i = 0; i < 10; i += 2) {
+      canvas.drawRect(
+        Rect.fromLTWH(i * stripeW, groundY, stripeW, h - groundY),
+        Paint()..color = Colors.white.withValues(alpha: 0.05),
+      );
+    }
     canvas.drawRect(
-      Rect.fromLTWH(0, groundY, w, 5),
+      Rect.fromLTWH(0, groundY, w, 4),
       Paint()..color = const Color(0xFF4ADE80),
     );
-    // Mud/dirt center pit
+    // 3D recessed mud pit
+    final pitRect = RRect.fromRectAndRadius(
+      Rect.fromCenter(center: Offset(w * 0.5, groundY + 14), width: w * 0.28, height: 20),
+      const Radius.circular(10),
+    );
+    canvas.drawRRect(pitRect, Paint()..color = const Color(0xFF451A03));
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-        Rect.fromCenter(center: Offset(w * 0.5, groundY + 14), width: w * 0.24, height: 18),
-        const Radius.circular(9),
+        Rect.fromCenter(center: Offset(w * 0.5, groundY + 15.5), width: w * 0.26, height: 15),
+        const Radius.circular(8),
       ),
-      Paint()..color = const Color(0xFF78350F).withValues(alpha: 0.65),
+      Paint()..color = const Color(0xFF78350F),
     );
     // Chalk center line
     canvas.drawLine(
-      Offset(w * 0.5, groundY - 6),
+      Offset(w * 0.5, groundY - 4),
       Offset(w * 0.5, h),
       Paint()
-        ..color = Colors.white.withValues(alpha: 0.85)
-        ..strokeWidth = 2.5,
+        ..color = Colors.white.withValues(alpha: 0.9)
+        ..strokeWidth = 2.6,
     );
 
     // 3. Shared rope & character positions driven by game.normalized (`progress`)
     final ropeCenterX = 55.0 + progress * (w - 110.0);
-    final ropeY = groundY - 14 + ropeShake * 1.6;
+    final ropeY = groundY - 15 + ropeShake * 1.6;
     final p1X = (ropeCenterX - 78).clamp(32.0, w - 130.0);
     final p2X = (ropeCenterX + 78).clamp(130.0, w - 32.0);
+    final ropeLeft = p1X - 20;
+    final ropeRight = p2X + 20;
 
-    // Draw continuous braided rope behind hands
-    final ropeLeft = p1X - 18;
-    final ropeRight = p2X + 18;
+    // Ground shadow cast by rope
     canvas.drawLine(
-      Offset(ropeLeft, ropeY + 2),
-      Offset(ropeRight, ropeY + 2),
+      Offset(ropeLeft, groundY + 4),
+      Offset(ropeRight, groundY + 4),
       Paint()
-        ..color = Colors.black.withValues(alpha: 0.25)
-        ..strokeWidth = 7
+        ..color = Colors.black.withValues(alpha: 0.16)
+        ..strokeWidth = 5
+        ..strokeCap = StrokeCap.round,
+    );
+
+    // Braided 2.5D rope (shadow base, hemp core, top highlight, diagonal twists)
+    canvas.drawLine(
+      Offset(ropeLeft, ropeY + 2.5),
+      Offset(ropeRight, ropeY + 2.5),
+      Paint()
+        ..color = Colors.black.withValues(alpha: 0.30)
+        ..strokeWidth = 7.5
         ..strokeCap = StrokeCap.round,
     );
     canvas.drawLine(
@@ -589,26 +646,36 @@ class _TugArenaScenePainter extends CustomPainter {
       Offset(ropeRight, ropeY),
       Paint()
         ..color = const Color(0xFFD97706)
-        ..strokeWidth = 6
+        ..strokeWidth = 6.5
+        ..strokeCap = StrokeCap.round,
+    );
+    canvas.drawLine(
+      Offset(ropeLeft, ropeY - 1.5),
+      Offset(ropeRight, ropeY - 1.5),
+      Paint()
+        ..color = const Color(0xFFFCD34D).withValues(alpha: 0.55)
+        ..strokeWidth = 1.6
         ..strokeCap = StrokeCap.round,
     );
     final strandPaint = Paint()
       ..color = const Color(0xFF92400E)
-      ..strokeWidth = 2.0;
-    for (double x = ropeLeft + 4; x < ropeRight - 4; x += 9) {
-      canvas.drawLine(Offset(x, ropeY - 2.5), Offset(x + 4, ropeY + 2.5), strandPaint);
+      ..strokeWidth = 1.8;
+    for (double x = ropeLeft + 4; x < ropeRight - 4; x += 8) {
+      canvas.drawLine(Offset(x, ropeY - 2.6), Offset(x + 4, ropeY + 2.6), strandPaint);
     }
 
-    // Center cloth ribbon tied to rope
+    // Center flag marker tied to rope
     final ribbon = Path()
       ..moveTo(ropeCenterX, ropeY + 2)
-      ..lineTo(ropeCenterX - 6, ropeY + 18)
-      ..lineTo(ropeCenterX, ropeY + 14)
-      ..lineTo(ropeCenterX + 6, ropeY + 18)
+      ..lineTo(ropeCenterX - 7, ropeY + 20)
+      ..lineTo(ropeCenterX, ropeY + 15)
+      ..lineTo(ropeCenterX + 7, ropeY + 20)
       ..close();
     canvas.drawPath(ribbon, Paint()..color = const Color(0xFFEF4444));
+    canvas.drawCircle(Offset(ropeCenterX, ropeY), 5.0, Paint()..color = Colors.white);
+    canvas.drawCircle(Offset(ropeCenterX, ropeY), 3.0, Paint()..color = const Color(0xFFEF4444));
 
-    // 4. Draw both cartoon characters gripping and pulling the SAME rope
+    // 4. Both 2.5D-shaded cartoon pullers gripping the SAME rope
     _paintCartoonPuller(
       canvas,
       x: p1X,
@@ -648,21 +715,22 @@ class _TugArenaScenePainter extends CustomPainter {
     required bool isLoser,
   }) {
     final dir = facingRight ? 1.0 : -1.0;
-    final stride = (taps.isOdd ? 1.0 : -1.0) * 3.0;
-    final leanBack = isWinner ? 0.0 : (isLoser ? 0.32 : (pressed ? -0.34 : -0.22));
+    final stride = (taps.isOdd ? 1.0 : -1.0) * 3.5;
+    final leanBack = isWinner ? 0.0 : (isLoser ? 0.34 : (pressed ? -0.36 : -0.22));
     final jumpOffset = isWinner ? -12.0 * (0.5 + ambient * 0.5) : 0.0;
 
     // Ground shadow
     canvas.drawOval(
-      Rect.fromCenter(center: Offset(x, groundY + 3), width: 28, height: 8),
-      Paint()..color = Colors.black.withValues(alpha: 0.25),
+      Rect.fromCenter(center: Offset(x, groundY + 4), width: 32, height: 9),
+      Paint()..color = Colors.black.withValues(alpha: 0.28),
     );
 
-    // Dust puff when actively pulling
+    // Turf dust kicks when actively pulling
     if (pressed) {
-      final dustPaint = Paint()..color = Colors.white.withValues(alpha: 0.65);
-      canvas.drawCircle(Offset(x - dir * 18, groundY - 4), 4.5, dustPaint);
-      canvas.drawCircle(Offset(x - dir * 24, groundY - 8), 3.0, dustPaint);
+      final dustPaint = Paint()..color = Colors.white.withValues(alpha: 0.72);
+      canvas.drawCircle(Offset(x - dir * 18, groundY - 4), 4.8, dustPaint);
+      canvas.drawCircle(Offset(x - dir * 25, groundY - 9), 3.4, dustPaint);
+      canvas.drawCircle(Offset(x - dir * 13, groundY - 2), 3.0, dustPaint);
     }
 
     canvas.save();
@@ -672,44 +740,80 @@ class _TugArenaScenePainter extends CustomPainter {
     final outline = Paint()
       ..color = AppPalette.ink
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.2
+      ..strokeWidth = 2.0
       ..strokeJoin = StrokeJoin.round;
 
-    // Legs
+    // Legs + sneakers
     final legPaint = Paint()
       ..color = const Color(0xFF1E293B)
-      ..strokeWidth = 5.5
+      ..strokeWidth = 5.8
       ..strokeCap = StrokeCap.round;
-    canvas.drawLine(Offset(-4, -14), Offset(-10 - stride * 0.5, 0), legPaint);
-    canvas.drawLine(Offset(4, -14), Offset(10 + stride * 0.5, 0), legPaint);
+    final footL = Offset(-10 - stride * 0.5, 0);
+    final footR = Offset(10 + stride * 0.5, 0);
+    canvas.drawLine(const Offset(-4, -14), footL, legPaint);
+    canvas.drawLine(const Offset(4, -14), footR, legPaint);
+    canvas.drawOval(Rect.fromCenter(center: footL, width: 10, height: 5.5), Paint()..color = Colors.white);
+    canvas.drawOval(Rect.fromCenter(center: footR, width: 10, height: 5.5), Paint()..color = Colors.white);
 
-    // Torso
+    // 3D-shaded jersey torso
     final torsoRect = RRect.fromRectAndRadius(
-      const Rect.fromLTWH(-10, -34, 20, 22),
+      const Rect.fromLTWH(-11, -35, 22, 23),
       const Radius.circular(8),
     );
-    canvas.drawRRect(torsoRect, Paint()..color = color);
+    canvas.drawRRect(
+      torsoRect,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color.lerp(color, Colors.white, 0.28)!, color, Color.lerp(color, Colors.black, 0.25)!],
+        ).createShader(torsoRect.outerRect),
+    );
     canvas.drawRRect(torsoRect, outline);
 
-    // Head
-    canvas.drawCircle(const Offset(0, -44), 11, Paint()..color = const Color(0xFFFDE68A));
-    canvas.drawCircle(const Offset(0, -44), 11, outline);
-    // Team headband
-    canvas.drawRect(
-      const Rect.fromLTWH(-10.5, -50, 21, 5),
-      Paint()..color = color,
-    );
-    // Eye looking toward rope/opponent
-    canvas.drawCircle(Offset(dir * 4.5, -43), 2.0, Paint()..color = AppPalette.ink);
-
-    // Arms gripping the rope
+    // Back arm gripping rope
     final armPaint = Paint()
       ..color = const Color(0xFFFDE68A)
-      ..strokeWidth = 4.6
+      ..strokeWidth = 4.4
       ..strokeCap = StrokeCap.round;
     final handLocalY = ropeY - (groundY + jumpOffset) + 2;
-    canvas.drawLine(Offset(dir * 4, -28), Offset(dir * 18, handLocalY), armPaint);
-    canvas.drawCircle(Offset(dir * 18, handLocalY), 3.5, Paint()..color = color);
+    canvas.drawLine(Offset(dir * 2, -29), Offset(dir * 15, handLocalY - 1), armPaint);
+
+    // Shaded head + headband + fluttering tails
+    final headPaint = Paint()
+      ..shader = const RadialGradient(
+        center: Alignment(-0.3, -0.35),
+        colors: [Color(0xFFFEF08A), Color(0xFFFDE047), Color(0xFFF59E0B)],
+      ).createShader(Rect.fromCircle(center: const Offset(0, -45), radius: 11.5));
+    canvas.drawCircle(const Offset(0, -45), 11.5, headPaint);
+    canvas.drawCircle(const Offset(0, -45), 11.5, outline);
+    // Headband + trailing ribbon
+    canvas.drawRect(const Rect.fromLTWH(-11, -51, 22, 5), Paint()..color = color);
+    canvas.drawLine(
+      Offset(-dir * 11, -49),
+      Offset(-dir * 18, -46 + (pressed ? -2.0 : 1.0)),
+      Paint()
+        ..color = color
+        ..strokeWidth = 3.2
+        ..strokeCap = StrokeCap.round,
+    );
+    // Expressive eye + brow
+    canvas.drawCircle(Offset(dir * 4.8, -44), 2.1, Paint()..color = AppPalette.ink);
+    canvas.drawCircle(Offset(dir * 5.2, -44.6), 0.7, Paint()..color = Colors.white);
+    if (pressed) {
+      canvas.drawLine(
+        Offset(dir * 2.5, -47.5),
+        Offset(dir * 7.2, -46.2),
+        Paint()
+          ..color = AppPalette.ink
+          ..strokeWidth = 1.6,
+      );
+    }
+
+    // Front arm & gloved fist gripping the rope
+    canvas.drawLine(Offset(dir * 5, -27), Offset(dir * 19, handLocalY), armPaint);
+    canvas.drawCircle(Offset(dir * 19, handLocalY), 3.8, Paint()..color = color);
+    canvas.drawCircle(Offset(dir * 19, handLocalY), 3.8, outline..strokeWidth = 1.4);
 
     canvas.restore();
   }

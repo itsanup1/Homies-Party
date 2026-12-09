@@ -163,9 +163,16 @@ class _Cell extends StatelessWidget {
     final hole = Container(
       margin: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: c4Hole,
+        gradient: RadialGradient(
+          center: const Alignment(0.15, 0.2),
+          radius: 0.9,
+          colors: [
+            c4Hole,
+            Color.lerp(c4Hole, Colors.black, 0.45)!,
+          ],
+        ),
         shape: BoxShape.circle,
-        border: Border.all(color: Colors.black.withValues(alpha: 0.45), width: 1.5),
+        border: Border.all(color: Colors.black.withValues(alpha: 0.55), width: 1.8),
       ),
     );
     if (owner == 0) return hole;

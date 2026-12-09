@@ -185,9 +185,9 @@ class LudoBoardWidget extends StatelessWidget {
         if (token.isInBase) {
           final baseCoords = BoardPath.getBaseSlotCoordinates(player.color);
           final slot = baseCoords[token.baseSlotIndex];
-          rowPos = slot.$1;
-          colPos = slot.$2;
           tokenSize = cellSize * 0.72;
+          rowPos = slot.$1 - 0.36;
+          colPos = slot.$2 - 0.36;
         } else if (token.isHome) {
           // Token is inside the Center Home goal
           tokenSize = cellSize * 0.58;

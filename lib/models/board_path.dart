@@ -179,36 +179,36 @@ class BoardPath {
     return commonTrack[trackIndex];
   }
 
-  /// Base slot offsets in grid units (0..14).
+  /// Base slot center offsets in grid units (0..15), matching BaseQuadrantWidget circles.
   static List<(double, double)> getBaseSlotCoordinates(PlayerColor color) {
     switch (color) {
       case PlayerColor.red:
         return const [
-          (1.8, 1.8),
-          (1.8, 4.2),
-          (4.2, 1.8),
-          (4.2, 4.2),
+          (2.04, 2.04),
+          (2.04, 3.96),
+          (3.96, 2.04),
+          (3.96, 3.96),
         ];
       case PlayerColor.green:
         return const [
-          (1.8, 10.8),
-          (1.8, 13.2),
-          (4.2, 10.8),
-          (4.2, 13.2),
+          (2.04, 11.04),
+          (2.04, 12.96),
+          (3.96, 11.04),
+          (3.96, 12.96),
         ];
       case PlayerColor.yellow:
         return const [
-          (10.8, 10.8),
-          (10.8, 13.2),
-          (13.2, 10.8),
-          (13.2, 13.2),
+          (11.04, 11.04),
+          (11.04, 12.96),
+          (12.96, 11.04),
+          (12.96, 12.96),
         ];
       case PlayerColor.blue:
         return const [
-          (10.8, 1.8),
-          (10.8, 4.2),
-          (13.2, 1.8),
-          (13.2, 4.2),
+          (11.04, 2.04),
+          (11.04, 3.96),
+          (12.96, 2.04),
+          (12.96, 3.96),
         ];
     }
   }

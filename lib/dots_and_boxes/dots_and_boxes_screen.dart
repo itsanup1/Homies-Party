@@ -315,17 +315,36 @@ class _DotsAndBoxesPainter extends CustomPainter {
       ..strokeWidth = 3
       ..strokeCap = StrokeCap.round;
 
-    Paint edgePaint(int owner) => Paint()
-      ..color = owner == 1 ? AppPalette.candy : AppPalette.confetti
-      ..strokeWidth = 6
-      ..strokeCap = StrokeCap.round;
+    void drawClaimedEdge(Offset a, Offset b, int owner) {
+      final c = owner == 1 ? AppPalette.candy : AppPalette.confetti;
+      canvas.drawLine(
+        a,
+        b,
+        Paint()
+          ..color = c.withValues(alpha: 0.32)
+          ..strokeWidth = 11
+          ..strokeCap = StrokeCap.round,
+      );
+      canvas.drawLine(
+        a,
+        b,
+        Paint()
+          ..color = c
+          ..strokeWidth = 6
+          ..strokeCap = StrokeCap.round,
+      );
+    }
 
     for (var r = 0; r <= game.rows; r++) {
       for (var c = 0; c < game.cols; c++) {
         final p1 = Offset(originX + c * step, originY + r * step);
         final p2 = Offset(originX + (c + 1) * step, originY + r * step);
         final owner = game.hEdges[r][c];
-        canvas.drawLine(p1, p2, owner == 0 ? guidePaint : edgePaint(owner));
+        if (owner == 0) {
+          canvas.drawLine(p1, p2, guidePaint);
+        } else {
+          drawClaimedEdge(p1, p2, owner);
+        }
       }
     }
 
@@ -334,7 +353,11 @@ class _DotsAndBoxesPainter extends CustomPainter {
         final p1 = Offset(originX + c * step, originY + r * step);
         final p2 = Offset(originX + c * step, originY + (r + 1) * step);
         final owner = game.vEdges[r][c];
-        canvas.drawLine(p1, p2, owner == 0 ? guidePaint : edgePaint(owner));
+        if (owner == 0) {
+          canvas.drawLine(p1, p2, guidePaint);
+        } else {
+          drawClaimedEdge(p1, p2, owner);
+        }
       }
     }
 

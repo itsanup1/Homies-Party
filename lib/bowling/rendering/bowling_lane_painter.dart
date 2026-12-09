@@ -132,6 +132,30 @@ class BowlingLanePainter extends CustomPainter {
       canvas.drawLine(start, end, plankLinePaint);
     }
 
+    // Polished oil-pattern center sheen along the maple lane
+    final sheenFL = cam.project(Vector3(-halfW * 0.45, laneY0, 0.0));
+    final sheenFR = cam.project(Vector3(halfW * 0.45, laneY0, 0.0));
+    final sheenBL = cam.project(Vector3(-halfW * 0.45, laneY1, 0.0));
+    final sheenBR = cam.project(Vector3(halfW * 0.45, laneY1, 0.0));
+    final sheenPath = Path()
+      ..moveTo(sheenFL.dx, sheenFL.dy)
+      ..lineTo(sheenFR.dx, sheenFR.dy)
+      ..lineTo(sheenBR.dx, sheenBR.dy)
+      ..lineTo(sheenBL.dx, sheenBL.dy)
+      ..close();
+    canvas.drawPath(
+      sheenPath,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.bottomCenter,
+          end: Alignment.topCenter,
+          colors: [
+            Colors.white.withValues(alpha: 0.14),
+            Colors.white.withValues(alpha: 0.02),
+          ],
+        ).createShader(Rect.fromLTWH(0, 0, cam.size.width, cam.size.height)),
+    );
+
     // Target Range Finder Arrows (inverted chevrons at Y = 450 cm)
     _drawTargetArrows(canvas, cam, 460.0);
 

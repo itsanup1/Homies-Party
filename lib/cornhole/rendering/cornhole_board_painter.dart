@@ -122,6 +122,12 @@ class CornholeBoardPainter extends CustomPainter {
     for (double y = 0; y < size.height; y += 40.0) {
       canvas.drawRect(Rect.fromLTWH(0, y, size.width, 20.0), stripePaint);
     }
+    // Crisp lawn court boundary accent
+    final courtDot = Paint()..color = Colors.white.withValues(alpha: 0.18);
+    for (double y = 24; y < size.height - 24; y += 28) {
+      canvas.drawCircle(Offset(14, y), 1.4, courtDot);
+      canvas.drawCircle(Offset(size.width - 14, y), 1.4, courtDot);
+    }
 
     // Soft perimeter vignette + warm afternoon sunbeam
     final sunPaint = Paint()

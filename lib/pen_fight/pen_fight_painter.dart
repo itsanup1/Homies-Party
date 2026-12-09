@@ -86,15 +86,24 @@ class PenFightPainter extends CustomPainter {
       outerFramePaint,
     );
 
-    // Frame bevel highlight & shadow
+    // Frame bevel highlight & brass corner pins
     final frameHighlightPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.18)
+      ..color = Colors.white.withValues(alpha: 0.20)
       ..strokeWidth = 2.0
       ..style = PaintingStyle.stroke;
     canvas.drawRRect(
       RRect.fromRectAndRadius(tableRect.deflate(1.0), const Radius.circular(15)),
       frameHighlightPaint,
     );
+    final brassPin = Paint()..color = const Color(0xFFF59E0B).withValues(alpha: 0.65);
+    for (final p in [
+      const Offset(8, 8),
+      Offset(PenFightConfig.tableWidth - 8, 8),
+      Offset(8, PenFightConfig.tableHeight - 8),
+      Offset(PenFightConfig.tableWidth - 8, PenFightConfig.tableHeight - 8),
+    ]) {
+      canvas.drawCircle(p, 2.2, brassPin);
+    }
 
     // 3. Inner Tabletop Surface (Varnished wood / tournament felt)
     const frameBorderWidth = 10.0;

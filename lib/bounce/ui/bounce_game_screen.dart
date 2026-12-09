@@ -46,6 +46,7 @@ class _BounceGameScreenState extends State<BounceGameScreen>
 
   Duration _lastTickTime = Duration.zero;
   BounceVec2 _cameraOffset = BounceVec2.zero;
+  bool _cameraInitialized = false;
   int? _campaignTotalStars;
   double? _campaignTotalTime;
 
@@ -108,8 +109,8 @@ class _BounceGameScreenState extends State<BounceGameScreen>
       // In ready state for Tap-to-Start
     }
 
-    // Center camera on ball initially
-    _cameraOffset = _controller.ballState.position;
+    // Camera will snap cleanly to the level viewport on first layout
+    _cameraInitialized = false;
 
     _ticker = createTicker(_onTick);
     _ticker.start();
@@ -160,12 +161,14 @@ class _BounceGameScreenState extends State<BounceGameScreen>
   void _onReplay() {
     _campaignTotalStars = null;
     _campaignTotalTime = null;
+    _cameraInitialized = false;
     _controller.restartLevel();
   }
 
   void _onNextLevel() {
     _campaignTotalStars = null;
     _campaignTotalTime = null;
+    _cameraInitialized = false;
     _controller.nextLevel();
   }
 
@@ -231,12 +234,26 @@ class _BounceGameScreenState extends State<BounceGameScreen>
       targetY = idealY + 42.0;
     }
 
-    // Clamp camera within level bounds
+    // Clamp camera within level bounds; vertically center short levels on tall portrait screens
     final maxCamX = math.max(0.0, level.width - viewportSize.width);
-    final maxCamY = math.max(0.0, level.height - viewportSize.height);
+    final double minCamY;
+    final double maxCamY;
+    if (level.height < viewportSize.height) {
+      final centeredY = -(viewportSize.height - level.height) * 0.5;
+      minCamY = centeredY;
+      maxCamY = centeredY;
+    } else {
+      minCamY = 0.0;
+      maxCamY = level.height - viewportSize.height;
+    }
 
     final clampedTargetX = targetX.clamp(0.0, maxCamX);
-    final clampedTargetY = targetY.clamp(0.0, maxCamY);
+    final clampedTargetY = targetY.clamp(minCamY, maxCamY);
+
+    if (!_cameraInitialized) {
+      _cameraInitialized = true;
+      return BounceVec2(clampedTargetX, clampedTargetY);
+    }
 
     // Smooth lerp camera tracking (speed ~6.5)
     final lerpX = _cameraOffset.x + (clampedTargetX - _cameraOffset.x) * 0.14;

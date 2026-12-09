@@ -913,7 +913,7 @@ class _CraneTowerPainter extends CustomPainter {
   void _paintTowerCrane(Canvas canvas, Size size, double blockHeight) {
     final w = size.width;
     final h = size.height;
-    final jibY = h * 0.155;
+    final jibY = h * 0.225;
     final mastX = w * 0.08;
     final craneYellow = Paint()
       ..color = const Color(0xFFF59E0B)
@@ -924,7 +924,13 @@ class _CraneTowerPainter extends CustomPainter {
       ..color = const Color(0xFF1E293B)
       ..strokeWidth = 2.0;
 
-    // Vertical crane mast on the left side
+    // Vertical crane mast on the left side (with 3D back-chord depth)
+    final craneBack = Paint()
+      ..color = const Color(0xFFB45309)
+      ..strokeWidth = 2.4
+      ..style = PaintingStyle.stroke;
+    canvas.drawLine(Offset(mastX - 4, h * 0.9 - 3), Offset(mastX - 4, jibY - 29), craneBack);
+    canvas.drawLine(Offset(mastX + 12, h * 0.9 - 3), Offset(mastX + 12, jibY - 29), craneBack);
     canvas.drawLine(Offset(mastX - 8, h * 0.9), Offset(mastX - 8, jibY - 26), craneYellow);
     canvas.drawLine(Offset(mastX + 8, h * 0.9), Offset(mastX + 8, jibY - 26), craneYellow);
     for (double y = jibY - 18; y < h * 0.9; y += 22) {
@@ -960,7 +966,8 @@ class _CraneTowerPainter extends CustomPainter {
       Paint()..color = const Color(0xFFF59E0B),
     );
 
-    // Horizontal jib boom
+    // Horizontal jib boom (3D back chord + front lattice)
+    canvas.drawLine(Offset(mastX - 24, jibY - 3), Offset(w * 0.96 + 4, jibY - 3), craneBack);
     canvas.drawLine(Offset(mastX - 28, jibY), Offset(w * 0.96, jibY), craneYellow);
     canvas.drawLine(Offset(mastX - 28, jibY + 12), Offset(w * 0.96, jibY + 12), craneYellow);
     for (double x = mastX; x < w * 0.94; x += 22) {
@@ -983,11 +990,11 @@ class _CraneTowerPainter extends CustomPainter {
 
     if (game.isOver) return;
 
-    // Moving trolley + cable + hook + suspended shipping container
+    // Moving trolley + cable + hook + suspended 3D shipping container
     final trolleyX = game.craneTrolleyX * w;
     final containerLeft = game.activeLeft * w;
     final containerWidth = game.activeWidth * w;
-    final containerY = h * 0.25;
+    final containerY = jibY + 56;
 
     // Trolley carriage with dual pulley wheels
     canvas.drawRRect(
@@ -1060,59 +1067,148 @@ class _CraneTowerPainter extends CustomPainter {
     Color baseColor, {
     bool isFoundation = false,
   }) {
-    final rrect = RRect.fromRectAndRadius(rect, const Radius.circular(4));
+    // 3D isometric-perspective depth vector (top + right side faces visible)
+    final depthX = math.min(11.0, math.max(3.5, rect.width * 0.08));
+    final depthY = depthX * 0.68;
 
-    // 3D metallic gradient fill
-    final lighter = Color.lerp(baseColor, Colors.white, 0.18)!;
-    final darker = Color.lerp(baseColor, Colors.black, 0.28)!;
-    canvas.drawRRect(
-      rrect,
+    final lighter = Color.lerp(baseColor, Colors.white, 0.24)!;
+    final roofLight = Color.lerp(baseColor, Colors.white, 0.36)!;
+    final roofDark = Color.lerp(baseColor, Colors.black, 0.06)!;
+    final darker = Color.lerp(baseColor, Colors.black, 0.30)!;
+    final sideTop = Color.lerp(baseColor, Colors.black, 0.34)!;
+    final sideBot = Color.lerp(baseColor, Colors.black, 0.54)!;
+
+    // Contact drop shadow beneath container onto the one below
+    canvas.drawRect(
+      Rect.fromLTWH(rect.left + 2, rect.bottom, math.max(0, rect.width - 2), 4.5),
+      Paint()..color = Colors.black.withValues(alpha: 0.32),
+    );
+
+    // 1. Top face (parallelogram)
+    final topFace = Path()
+      ..moveTo(rect.left, rect.top)
+      ..lineTo(rect.left + depthX, rect.top - depthY)
+      ..lineTo(rect.right + depthX, rect.top - depthY)
+      ..lineTo(rect.right, rect.top)
+      ..close();
+    canvas.drawPath(
+      topFace,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [roofLight, roofDark],
+        ).createShader(Rect.fromLTWH(rect.left, rect.top - depthY, rect.width + depthX, depthY)),
+    );
+    // Roof corrugation highlights
+    if (!isFoundation && rect.width > 24) {
+      final roofRib = Paint()
+        ..color = Colors.white.withValues(alpha: 0.16)
+        ..strokeWidth = 1.0;
+      for (double x = rect.left + 10; x < rect.right - 6; x += 12) {
+        canvas.drawLine(
+          Offset(x, rect.top - 0.5),
+          Offset(x + depthX, rect.top - depthY + 0.5),
+          roofRib,
+        );
+      }
+    }
+
+    // 2. Right side face (parallelogram with container end-doors & locking bars)
+    final sideFace = Path()
+      ..moveTo(rect.right, rect.top)
+      ..lineTo(rect.right + depthX, rect.top - depthY)
+      ..lineTo(rect.right + depthX, rect.bottom - depthY)
+      ..lineTo(rect.right, rect.bottom)
+      ..close();
+    canvas.drawPath(
+      sideFace,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [sideTop, sideBot],
+        ).createShader(Rect.fromLTWH(rect.right, rect.top - depthY, depthX, rect.height + depthY)),
+    );
+    if (!isFoundation && depthX >= 6 && rect.height >= 16) {
+      final barPaint = Paint()
+        ..color = const Color(0xFF94A3B8).withValues(alpha: 0.65)
+        ..strokeWidth = 1.1;
+      final bx1 = rect.right + depthX * 0.35;
+      final by1 = rect.top - depthY * 0.35;
+      canvas.drawLine(Offset(bx1, by1 + 3), Offset(bx1, by1 + rect.height - 3), barPaint);
+      final bx2 = rect.right + depthX * 0.7;
+      final by2 = rect.top - depthY * 0.7;
+      canvas.drawLine(Offset(bx2, by2 + 3), Offset(bx2, by2 + rect.height - 3), barPaint);
+    }
+
+    // 3. Front face (3D metallic gradient + structural rails + corrugated ribs)
+    final frontRect = rect;
+    canvas.drawRect(
+      frontRect,
       Paint()
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [lighter, baseColor, darker],
-        ).createShader(rect),
+        ).createShader(frontRect),
     );
 
-    // Top specular highlight & bottom shadow lip
+    // Top & bottom structural header/sill rails
     canvas.drawRect(
-      Rect.fromLTWH(rect.left + 2, rect.top + 1.5, math.max(0, rect.width - 4), 2.5),
-      Paint()..color = Colors.white.withValues(alpha: 0.32),
+      Rect.fromLTWH(rect.left + 1, rect.top + 1, math.max(0, rect.width - 2), 3.0),
+      Paint()..color = Colors.white.withValues(alpha: 0.34),
     );
     canvas.drawRect(
-      Rect.fromLTWH(rect.left + 2, rect.bottom - 3.0, math.max(0, rect.width - 4), 2.0),
-      Paint()..color = Colors.black.withValues(alpha: 0.25),
+      Rect.fromLTWH(rect.left + 1, rect.bottom - 3.2, math.max(0, rect.width - 2), 2.4),
+      Paint()..color = Colors.black.withValues(alpha: 0.28),
     );
 
     // Corrugated vertical container ribs (shadow + highlight pair)
     if (!isFoundation && rect.width > 16) {
       final ribShadow = Paint()
-        ..color = Colors.black.withValues(alpha: 0.24)
-        ..strokeWidth = 1.4;
+        ..color = Colors.black.withValues(alpha: 0.28)
+        ..strokeWidth = 1.5;
       final ribLight = Paint()
-        ..color = Colors.white.withValues(alpha: 0.14)
-        ..strokeWidth = 1.0;
+        ..color = Colors.white.withValues(alpha: 0.16)
+        ..strokeWidth = 1.1;
       for (double x = rect.left + 8; x < rect.right - 6; x += 9) {
-        canvas.drawLine(Offset(x, rect.top + 4), Offset(x, rect.bottom - 4), ribShadow);
-        canvas.drawLine(Offset(x + 1.4, rect.top + 4), Offset(x + 1.4, rect.bottom - 4), ribLight);
+        canvas.drawLine(Offset(x, rect.top + 4.5), Offset(x, rect.bottom - 4.0), ribShadow);
+        canvas.drawLine(Offset(x + 1.5, rect.top + 4.5), Offset(x + 1.5, rect.bottom - 4.0), ribLight);
+      }
+      // Subtle container serial stencil plate on left side
+      if (rect.width > 56) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(rect.left + 9, rect.top + 6, 18, 6),
+            const Radius.circular(1.5),
+          ),
+          Paint()..color = Colors.white.withValues(alpha: 0.72),
+        );
+      }
+    } else if (isFoundation) {
+      // Concrete foundation hazard stripe
+      final hazard = Paint()..color = const Color(0xFFF59E0B).withValues(alpha: 0.8);
+      for (double x = rect.left + 6; x < rect.right - 10; x += 22) {
+        canvas.drawRect(Rect.fromLTWH(x, rect.top + 5, 10, 4), hazard);
       }
     }
 
-    // Steel outer frame + corner castings
-    canvas.drawRRect(
-      rrect,
-      Paint()
-        ..color = Colors.black.withValues(alpha: 0.45)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.6,
-    );
+    // Crisp 3D edge outlines + corner castings
+    final edgePaint = Paint()
+      ..color = Colors.black.withValues(alpha: 0.55)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.3;
+    canvas.drawRect(frontRect, edgePaint);
+    canvas.drawPath(topFace, edgePaint);
+    canvas.drawPath(sideFace, edgePaint);
+
     if (rect.width >= 18) {
       final cornerPaint = Paint()..color = const Color(0xFF0F172A);
-      canvas.drawRect(Rect.fromLTWH(rect.left, rect.top, 4, 4), cornerPaint);
-      canvas.drawRect(Rect.fromLTWH(rect.right - 4, rect.top, 4, 4), cornerPaint);
-      canvas.drawRect(Rect.fromLTWH(rect.left, rect.bottom - 4, 4, 4), cornerPaint);
-      canvas.drawRect(Rect.fromLTWH(rect.right - 4, rect.bottom - 4, 4, 4), cornerPaint);
+      canvas.drawRect(Rect.fromLTWH(rect.left, rect.top, 4.5, 4.5), cornerPaint);
+      canvas.drawRect(Rect.fromLTWH(rect.right - 4.5, rect.top, 4.5, 4.5), cornerPaint);
+      canvas.drawRect(Rect.fromLTWH(rect.left, rect.bottom - 4.5, 4.5, 4.5), cornerPaint);
+      canvas.drawRect(Rect.fromLTWH(rect.right - 4.5, rect.bottom - 4.5, 4.5, 4.5), cornerPaint);
     }
   }
 

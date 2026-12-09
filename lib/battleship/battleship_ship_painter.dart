@@ -62,9 +62,9 @@ class BattleshipShipPainter extends CustomPainter {
       ..style = PaintingStyle.fill;
 
     final borderPaint = Paint()
-      ..color = accentColor.withValues(alpha: 0.8)
+      ..color = accentColor.withValues(alpha: 0.9)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0;
+      ..strokeWidth = 1.2;
 
     final detailPaint = Paint()
       ..color = detailColor
