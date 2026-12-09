@@ -23,24 +23,27 @@ class CenterHomeWidget extends StatelessWidget {
             height: size * 0.28,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.white,
+              gradient: const RadialGradient(
+                center: Alignment(-0.25, -0.25),
+                colors: [Color(0xFFFFFBEB), Color(0xFFFEF3C7)],
+              ),
               border: Border.all(
-                color: const Color(0xFFE2E8F0),
-                width: 1.5,
+                color: const Color(0xFFF59E0B),
+                width: 1.8,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.2),
-                  blurRadius: 4,
+                  color: Colors.black.withValues(alpha: 0.28),
+                  blurRadius: 5,
                   offset: const Offset(0, 2),
                 ),
               ],
             ),
-            child: const Center(
+            child: Center(
               child: Icon(
                 Icons.emoji_events_rounded,
-                color: Color(0xFFD97706),
-                size: 16,
+                color: const Color(0xFFD97706),
+                size: (size * 0.16).clamp(11.0, 22.0),
               ),
             ),
           ),
@@ -55,21 +58,18 @@ class _CenterHomePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
 
-    final paintRed = Paint()
-      ..color = LudoTheme.getPrimary(PlayerColor.red)
-      ..style = PaintingStyle.fill;
-
-    final paintGreen = Paint()
-      ..color = LudoTheme.getPrimary(PlayerColor.green)
-      ..style = PaintingStyle.fill;
-
-    final paintYellow = Paint()
-      ..color = LudoTheme.getPrimary(PlayerColor.yellow)
-      ..style = PaintingStyle.fill;
-
-    final paintBlue = Paint()
-      ..color = LudoTheme.getPrimary(PlayerColor.blue)
-      ..style = PaintingStyle.fill;
+    Paint triPaint(PlayerColor c, Offset start) {
+      return Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.center,
+          end: Alignment.topLeft,
+          colors: [
+            LudoTheme.getPrimary(c),
+            Color.lerp(LudoTheme.getPrimary(c), LudoTheme.getDark(c), 0.35)!,
+          ],
+        ).createShader(Rect.fromPoints(start, center))
+        ..style = PaintingStyle.fill;
+    }
 
     // Top Triangle (Green)
     final pathGreen = Path()
@@ -77,7 +77,7 @@ class _CenterHomePainter extends CustomPainter {
       ..lineTo(size.width, 0)
       ..lineTo(center.dx, center.dy)
       ..close();
-    canvas.drawPath(pathGreen, paintGreen);
+    canvas.drawPath(pathGreen, triPaint(PlayerColor.green, Offset(size.width * 0.5, 0)));
 
     // Right Triangle (Yellow)
     final pathYellow = Path()
@@ -85,7 +85,7 @@ class _CenterHomePainter extends CustomPainter {
       ..lineTo(size.width, size.height)
       ..lineTo(center.dx, center.dy)
       ..close();
-    canvas.drawPath(pathYellow, paintYellow);
+    canvas.drawPath(pathYellow, triPaint(PlayerColor.yellow, Offset(size.width, size.height * 0.5)));
 
     // Bottom Triangle (Blue)
     final pathBlue = Path()
@@ -93,7 +93,7 @@ class _CenterHomePainter extends CustomPainter {
       ..lineTo(0, size.height)
       ..lineTo(center.dx, center.dy)
       ..close();
-    canvas.drawPath(pathBlue, paintBlue);
+    canvas.drawPath(pathBlue, triPaint(PlayerColor.blue, Offset(size.width * 0.5, size.height)));
 
     // Left Triangle (Red)
     final pathRed = Path()
@@ -101,16 +101,23 @@ class _CenterHomePainter extends CustomPainter {
       ..lineTo(0, 0)
       ..lineTo(center.dx, center.dy)
       ..close();
-    canvas.drawPath(pathRed, paintRed);
+    canvas.drawPath(pathRed, triPaint(PlayerColor.red, Offset(0, size.height * 0.5)));
 
     // Triangle dividing borders
     final borderPaint = Paint()
-      ..color = const Color(0xFFE2E8F0)
-      ..strokeWidth = 1.0
+      ..color = Colors.white.withValues(alpha: 0.85)
+      ..strokeWidth = 1.4
       ..style = PaintingStyle.stroke;
 
     canvas.drawLine(Offset.zero, Offset(size.width, size.height), borderPaint);
     canvas.drawLine(Offset(0, size.height), Offset(size.width, 0), borderPaint);
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()
+        ..color = const Color(0xFF475569)
+        ..strokeWidth = 1.5
+        ..style = PaintingStyle.stroke,
+    );
   }
 
   @override

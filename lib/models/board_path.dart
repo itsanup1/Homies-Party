@@ -179,36 +179,38 @@ class BoardPath {
     return commonTrack[trackIndex];
   }
 
-  /// Base slot offsets in grid units (0..14).
+  /// Base slot top-left offsets in grid units (centered on BaseQuadrant's 2x2 sockets).
   static List<(double, double)> getBaseSlotCoordinates(PlayerColor color) {
+    // Each 6x6 BaseQuadrant places its 4 socket centers at local (2.04, 3.96).
+    // With base token ratio 0.72 (radius 0.36), top-left = center - 0.36 -> 1.68 and 3.60.
     switch (color) {
       case PlayerColor.red:
         return const [
-          (1.8, 1.8),
-          (1.8, 4.2),
-          (4.2, 1.8),
-          (4.2, 4.2),
+          (1.68, 1.68),
+          (1.68, 3.60),
+          (3.60, 1.68),
+          (3.60, 3.60),
         ];
       case PlayerColor.green:
         return const [
-          (1.8, 10.8),
-          (1.8, 13.2),
-          (4.2, 10.8),
-          (4.2, 13.2),
+          (1.68, 10.68),
+          (1.68, 12.60),
+          (3.60, 10.68),
+          (3.60, 12.60),
         ];
       case PlayerColor.yellow:
         return const [
-          (10.8, 10.8),
-          (10.8, 13.2),
-          (13.2, 10.8),
-          (13.2, 13.2),
+          (10.68, 10.68),
+          (10.68, 12.60),
+          (12.60, 10.68),
+          (12.60, 12.60),
         ];
       case PlayerColor.blue:
         return const [
-          (10.8, 1.8),
-          (10.8, 4.2),
-          (13.2, 1.8),
-          (13.2, 4.2),
+          (10.68, 1.68),
+          (10.68, 3.60),
+          (12.60, 1.68),
+          (12.60, 3.60),
         ];
     }
   }

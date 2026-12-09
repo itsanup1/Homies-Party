@@ -3,6 +3,7 @@ import 'package:classic_ludo/models/player_color.dart';
 import 'package:classic_ludo/network/network.dart';
 import 'package:classic_ludo/screens/online_ludo_screen.dart';
 import 'package:classic_ludo/widgets/dice_widget.dart';
+import 'package:classic_ludo/widgets/ludo_board_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -245,6 +246,27 @@ void main() {
     await t.tap(find.byKey(const Key('react_🔥')));
     await t.pump();
     expect(s.calls, contains('react:🔥'));
+  });
+
+  testWidgets('online board position and size do not shift across turns',
+      (t) async {
+    final s = await pump(t, ludoState(turn: 0));
+    final turn0Rect = t.getRect(find.byType(LudoBoardWidget));
+
+    s.stateCtl.add({
+      'code': 'LUD234',
+      'state': ludoState(
+        turn: 1,
+        version: 2,
+        lastEvent: 'noMove',
+        lastRoll: 2,
+        lastActor: 0,
+      ),
+    });
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 250));
+    final turn1Rect = t.getRect(find.byType(LudoBoardWidget));
+    expect(turn1Rect, equals(turn0Rect));
   });
 
   for (final size in [const Size(360, 640), const Size(412, 923)]) {

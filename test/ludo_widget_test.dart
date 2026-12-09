@@ -3,13 +3,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:classic_ludo/ui/app_back_button.dart';
 import 'package:classic_ludo/logic/ludo_controller.dart';
 import 'package:classic_ludo/models/game_state.dart';
+import 'package:classic_ludo/models/player.dart';
 import 'package:classic_ludo/models/player_color.dart';
+import 'package:classic_ludo/models/token.dart';
 import 'package:classic_ludo/screens/home_screen.dart';
 import 'package:classic_ludo/screens/ludo_game_screen.dart';
 import 'package:classic_ludo/screens/ludo_mode_select_screen.dart';
 import 'package:classic_ludo/theme/ludo_theme.dart';
 import 'package:classic_ludo/widgets/dice_widget.dart';
 import 'package:classic_ludo/widgets/ludo_board_widget.dart';
+import 'package:classic_ludo/widgets/player_card_widget.dart';
 
 Widget buildLudoTestApp({
   bool vsComputer = false,
@@ -320,6 +323,217 @@ void main() {
       // Should NOT auto-select. State must remain waitingForTokenSelection!
       await tester.pump(const Duration(milliseconds: 100));
       expect(controller.state.phase, equals(TurnPhase.waitingForTokenSelection));
+
+      await tester.pumpWidget(const SizedBox());
+    });
+  });
+
+  group('Ludo Polish - Alignment & Turn Clarity', () {
+    testWidgets('Home tokens sit cleanly inside their color triangles',
+        (tester) async {
+      final players = PlayerColor.values
+          .map((c) => Player(
+                color: c,
+                name: c.displayName,
+                tokens: List.generate(
+                  4,
+                  (id) => Token(
+                    id: id,
+                    color: c,
+                    stepCount: 56,
+                    baseSlotIndex: id,
+                  ),
+                ),
+              ))
+          .toList();
+      final state = GameState(
+        players: players,
+        currentPlayerIndex: 0,
+        phase: TurnPhase.waitingForRoll,
+        message: 'Red turn',
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: LudoTheme.darkTheme,
+          home: Scaffold(
+            body: Center(
+              child: SizedBox.square(
+                dimension: 450,
+                child: LudoBoardWidget(
+                  state: state,
+                  onTokenTap: (_) {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final boardRect = tester.getRect(find.byType(LudoBoardWidget));
+      const borderWidth = 2.5;
+      final cellSize = (boardRect.width - borderWidth * 2) / 15.0;
+      final gridLeft = boardRect.left + borderWidth;
+      final gridTop = boardRect.top + borderWidth;
+      final center = Offset(gridLeft + 7.5 * cellSize, gridTop + 7.5 * cellSize);
+      final homeBox = Rect.fromLTWH(
+        gridLeft + 6 * cellSize,
+        gridTop + 6 * cellSize,
+        3 * cellSize,
+        3 * cellSize,
+      );
+
+      for (final color in PlayerColor.values) {
+        final centers = <Offset>[];
+        for (var id = 0; id < 4; id++) {
+          final rect =
+              tester.getRect(find.byKey(ValueKey('token_${color}_$id')));
+          expect(homeBox.contains(rect.topLeft), isTrue,
+              reason: '$color token $id topLeft outside home');
+          expect(homeBox.contains(rect.bottomRight), isTrue,
+              reason: '$color token $id bottomRight outside home');
+          // Keep clear of the center trophy medallion (radius ~0.42 cells).
+          expect((rect.center - center).distance,
+              greaterThan(cellSize * 0.45),
+              reason: '$color token $id overlaps center trophy');
+          centers.add(rect.center);
+        }
+        // Check directional quadrant and distinct positions.
+        expect(centers.toSet().length, equals(4));
+        for (final p in centers) {
+          switch (color) {
+            case PlayerColor.red:
+              expect(p.dx, lessThan(center.dx));
+            case PlayerColor.green:
+              expect(p.dy, lessThan(center.dy));
+            case PlayerColor.yellow:
+              expect(p.dx, greaterThan(center.dx));
+            case PlayerColor.blue:
+              expect(p.dy, greaterThan(center.dy));
+          }
+        }
+      }
+    });
+
+    testWidgets('Base tokens align symmetrically on quadrant sockets',
+        (tester) async {
+      final state = LudoController(playerCount: 4).state;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: LudoTheme.darkTheme,
+          home: Scaffold(
+            body: Center(
+              child: SizedBox.square(
+                dimension: 450,
+                child: LudoBoardWidget(
+                  state: state,
+                  onTokenTap: (_) {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final boardRect = tester.getRect(find.byType(LudoBoardWidget));
+      const borderWidth = 2.5;
+      final cellSize = (boardRect.width - borderWidth * 2) / 15.0;
+
+      // Red quadrant occupies [0..6]x[0..6]; sockets are symmetric about (3, 3).
+      final redCenters = [
+        for (var id = 0; id < 4; id++)
+          tester.getCenter(find.byKey(ValueKey('token_${PlayerColor.red}_$id')))
+      ];
+      final quadCenter = Offset(
+        boardRect.left + borderWidth + 3 * cellSize,
+        boardRect.top + borderWidth + 3 * cellSize,
+      );
+      final meanCenter = redCenters.reduce((a, b) => a + b) / 4.0;
+      expect((meanCenter - quadCenter).distance, lessThan(1.0));
+    });
+
+    testWidgets('PlayerCardWidget shows TURN badge only on active turn',
+        (tester) async {
+      final player = Player(
+        color: PlayerColor.red,
+        name: 'Alice',
+        tokens: List.generate(
+          4,
+          (id) => Token(
+            id: id,
+            color: PlayerColor.red,
+            stepCount: id == 0 ? 56 : -1,
+            baseSlotIndex: id,
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: LudoTheme.darkTheme,
+          home: Scaffold(
+            body: Column(
+              children: [
+                PlayerCardWidget(player: player, isCurrentTurn: true),
+                PlayerCardWidget(player: player, isCurrentTurn: false),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('TURN'), findsOneWidget);
+      expect(find.text('Home: 1/4'), findsNWidgets(2));
+    });
+
+    testWidgets('4-player Ludo fits 360x640 at 1.4x text without overflow',
+        (tester) async {
+      tester.view.physicalSize = const Size(360 * 2, 640 * 2);
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(() => tester.view.resetPhysicalSize());
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: LudoTheme.darkTheme,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(1.4)),
+            child: child!,
+          ),
+          home: const LudoGameScreen(vsComputer: true, initialPlayerCount: 4),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('Board position and size do not shift across turns',
+        (tester) async {
+      tester.view.physicalSize = const Size(390 * 2, 844 * 2);
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(() => tester.view.resetPhysicalSize());
+
+      final controller = LudoController(playerCount: 2, enableDelays: false);
+      await tester.pumpWidget(
+        buildLudoTestApp(vsComputer: true, controller: controller),
+      );
+      await tester.pumpAndSettle();
+
+      final redTurnRect = tester.getRect(find.byType(LudoBoardWidget));
+
+      // Rolling 1 with all tokens in base passes the turn to Yellow (CPU).
+      await controller.rollDice(forcedValue: 1);
+      await tester.pump();
+      expect(controller.state.currentPlayer.color, equals(PlayerColor.yellow));
+      expect(find.text("Computer's Turn"), findsWidgets);
+
+      final cpuTurnRect = tester.getRect(find.byType(LudoBoardWidget));
+      expect(cpuTurnRect, equals(redTurnRect));
 
       await tester.pumpWidget(const SizedBox());
     });

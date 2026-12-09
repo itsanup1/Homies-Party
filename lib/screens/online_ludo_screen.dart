@@ -4,6 +4,7 @@ import '../models/player.dart';
 import '../models/player_color.dart';
 import '../models/token.dart';
 import '../network/network.dart';
+import '../theme/ludo_theme.dart';
 import '../ui/app_back_button.dart';
 import '../ui/app_button.dart';
 import '../ui/app_palette.dart';
@@ -11,6 +12,7 @@ import '../ui/app_text_styles.dart';
 import '../widgets/dice_widget.dart';
 import '../widgets/ludo_board_widget.dart';
 import 'online_reactions.dart';
+import 'round_game_widgets.dart';
 
 String _again(String who) => who == 'You' ? 'Roll again!' : 'They roll again.';
 
@@ -139,11 +141,14 @@ class _OnlineLudoScreenState extends State<OnlineLudoScreen> {
                         s.state['lastRoll'] as int?,
                         actor == s.myUserId ? 'You' : s.nameOf(actor as String?),
                       );
+                final turnColor = LudoTheme.getPrimary(g.currentPlayer.color);
+                final turnGlow = LudoTheme.getGlow(g.currentPlayer.color);
+
                 return Column(
                   children: [
                     Row(children: [
                       const AppBackButton(),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           'Room ${s.room.code}',
@@ -152,43 +157,117 @@ class _OnlineLudoScreenState extends State<OnlineLudoScreen> {
                           style: AppTextStyles.heading,
                         ),
                       ),
+                      if (!s.isOver && s.hasTurnTimer) ...[
+                        CountdownText(
+                          deadlineMs: (s.state['turnDeadline'] as num).toInt(),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
                       OnlineConnectionBanner(session: s),
                     ]),
-                    const SizedBox(height: 10),
-                    Text(
-                      _status(s, g),
-                      key: const Key('online_ludo_status'),
-                      style: AppTextStyles.heading,
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: turnColor.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: turnColor.withValues(
+                              alpha: s.myTurn ? 0.95 : 0.45),
+                          width: 1.8,
+                        ),
+                        boxShadow: [
+                          if (s.myTurn)
+                            BoxShadow(
+                              color: turnGlow.withValues(alpha: 0.35),
+                              blurRadius: 12,
+                            ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: turnColor,
+                              border:
+                                  Border.all(color: Colors.white, width: 1.2),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              _status(s, g),
+                              key: const Key('online_ludo_status'),
+                              maxLines: 1,
+                              softWrap: false,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTextStyles.heading,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 4),
                     Text(
-                      myColor == null ? '' : 'You are ${myColor.displayName.toLowerCase()}',
+                      myColor == null
+                          ? ''
+                          : 'You are ${myColor.displayName.toLowerCase()}',
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.caption,
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 6),
+                    _OnlineTurnStrip(
+                      players: g.players,
+                      currentIndex: g.currentPlayerIndex,
+                    ),
+                    const SizedBox(height: 6),
                     Expanded(
-                      child: LudoBoardWidget(
-                        state: g,
-                        onTokenTap: (t) {
-                          if (s.myTurn &&
-                              s.state['phase'] == 'move' &&
-                              t.color == myColor &&
-                              g.movableTokenIds.contains(t.id)) {
-                            s.act({'token': t.id});
-                          }
-                        },
+                      child: Center(
+                        child: AspectRatio(
+                          aspectRatio: 1.0,
+                          child: LudoBoardWidget(
+                            state: g,
+                            onTokenTap: (t) {
+                              if (s.myTurn &&
+                                  s.state['phase'] == 'move' &&
+                                  t.color == myColor &&
+                                  g.movableTokenIds.contains(t.id)) {
+                                s.act({'token': t.id});
+                              }
+                            },
+                          ),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 6),
-                    SizedBox(
-                      height: 20,
-                      child: Text(note,
-                          key: const Key('online_ludo_note'),
-                          style: AppTextStyles.caption),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 18),
+                      child: Text(
+                        note,
+                        key: const Key('online_ludo_note'),
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.caption,
+                      ),
                     ),
                     if (s.error != null)
-                      Text(s.error!,
-                          style: AppTextStyles.caption.copyWith(color: AppPalette.danger)),
+                      Text(
+                        s.error!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.caption
+                            .copyWith(color: AppPalette.danger),
+                      ),
+                    const SizedBox(height: 4),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -198,7 +277,7 @@ class _OnlineLudoScreenState extends State<OnlineLudoScreen> {
                           isRolling: rolling,
                           canRoll: canRoll,
                           playerColor: g.currentPlayer.color,
-                          size: 56,
+                          size: 54,
                           onRoll: canRoll ? s.act : () {},
                         ),
                       ],
@@ -217,6 +296,110 @@ class _OnlineLudoScreenState extends State<OnlineLudoScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Compact player turn strip showing each seat's color, progress, and active turn.
+class _OnlineTurnStrip extends StatelessWidget {
+  final List<Player> players;
+  final int currentIndex;
+
+  const _OnlineTurnStrip({
+    required this.players,
+    required this.currentIndex,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        for (var i = 0; i < players.length; i++) ...[
+          if (i > 0) const SizedBox(width: 6),
+          Expanded(
+            child: _TurnPill(
+              player: players[i],
+              isActive: i == currentIndex,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _TurnPill extends StatelessWidget {
+  final Player player;
+  final bool isActive;
+
+  const _TurnPill({
+    required this.player,
+    required this.isActive,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final primary = LudoTheme.getPrimary(player.color);
+    final glow = LudoTheme.getGlow(player.color);
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      decoration: BoxDecoration(
+        color: isActive
+            ? primary.withValues(alpha: 0.22)
+            : Colors.white.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: isActive ? primary : Colors.white.withValues(alpha: 0.14),
+          width: 1.6,
+        ),
+        boxShadow: [
+          if (isActive)
+            BoxShadow(
+              color: glow.withValues(alpha: 0.35),
+              blurRadius: 8,
+            ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 9,
+            height: 9,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: primary,
+              border: Border.all(
+                color: isActive ? Colors.white : Colors.white60,
+                width: 1,
+              ),
+            ),
+          ),
+          const SizedBox(width: 4),
+          Expanded(
+            child: Text(
+              player.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: isActive ? Colors.white : Colors.white70,
+                fontSize: 11,
+                fontWeight: isActive ? FontWeight.w800 : FontWeight.w500,
+              ),
+            ),
+          ),
+          const SizedBox(width: 3),
+          Text(
+            '${player.homeCount}/4',
+            style: TextStyle(
+              color: isActive ? Colors.white : Colors.white60,
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
       ),
     );
   }

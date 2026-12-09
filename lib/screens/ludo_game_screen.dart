@@ -228,23 +228,24 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
                       // Top Player Cards Row
                       _buildTopPlayerRow(state),
 
-                      // Responsive 15x15 Ludo Board
-                      Flexible(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 6),
-                          child: AspectRatio(
-                            aspectRatio: 1.0,
-                            child: LudoBoardWidget(
-                              state: state,
-                              // Block taps on board during computer turn.
-                              onTokenTap: _isComputerTurn
-                                  ? (_) {}
-                                  : _controller.onTokenTap,
+                      // Responsive 15x15 Ludo Board (locked in fixed slot so turns never shift it)
+                      Expanded(
+                        child: Center(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            child: AspectRatio(
+                              aspectRatio: 1.0,
+                              child: LudoBoardWidget(
+                                state: state,
+                                // Block taps on board during computer turn.
+                                onTokenTap: _isComputerTurn
+                                    ? (_) {}
+                                    : _controller.onTokenTap,
+                              ),
                             ),
                           ),
                         ),
@@ -399,18 +400,23 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         if (redPlayer != null)
-          PlayerCardWidget(
-            player: redPlayer,
-            isCurrentTurn: state.currentPlayer.color == PlayerColor.red,
-            isCpu: false, // Red is always human
+          Flexible(
+            child: PlayerCardWidget(
+              player: redPlayer,
+              isCurrentTurn: state.currentPlayer.color == PlayerColor.red,
+              isCpu: false, // Red is always human
+            ),
           )
         else
           const SizedBox.shrink(),
+        if (redPlayer != null && greenPlayer != null) const SizedBox(width: 8),
         if (greenPlayer != null)
-          PlayerCardWidget(
-            player: greenPlayer,
-            isCurrentTurn: state.currentPlayer.color == PlayerColor.green,
-            isCpu: false,
+          Flexible(
+            child: PlayerCardWidget(
+              player: greenPlayer,
+              isCurrentTurn: state.currentPlayer.color == PlayerColor.green,
+              isCpu: false,
+            ),
           )
         else
           const SizedBox.shrink(),
@@ -433,49 +439,65 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         if (bluePlayer != null)
-          PlayerCardWidget(
-            player: bluePlayer,
-            isCurrentTurn: state.currentPlayer.color == PlayerColor.blue,
-            isCpu: false,
+          Flexible(
+            child: PlayerCardWidget(
+              player: bluePlayer,
+              isCurrentTurn: state.currentPlayer.color == PlayerColor.blue,
+              isCpu: false,
+            ),
           )
         else
           const SizedBox.shrink(),
+        if (bluePlayer != null && yellowPlayer != null)
+          const SizedBox(width: 8),
         if (yellowPlayer != null)
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              PlayerCardWidget(
-                player: yellowPlayer,
-                isCurrentTurn: state.currentPlayer.color == PlayerColor.yellow,
-                // Yellow is CPU only in 2-player vs-computer mode.
-                isCpu: _vsComputer && _playerCount == 2,
-              ),
-              if (_isComputerTurn)
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.computer_rounded,
-                        color: LudoColors.yellowPrimary,
-                        size: 11,
-                      ),
-                      const SizedBox(width: 3),
-                      const Text(
-                        "Computer's Turn",
-                        style: TextStyle(
-                          color: LudoColors.yellowPrimary,
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 0.3,
-                        ),
-                      ),
-                    ],
-                  ),
+          Flexible(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                PlayerCardWidget(
+                  player: yellowPlayer,
+                  isCurrentTurn: state.currentPlayer.color == PlayerColor.yellow,
+                  // Yellow is CPU only in 2-player vs-computer mode.
+                  isCpu: _vsComputer && _playerCount == 2,
                 ),
+                if (_vsComputer && _playerCount == 2)
+                  SizedBox(
+                    height: 17,
+                    child: _isComputerTurn
+                        ? Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: const [
+                                Icon(
+                                  Icons.computer_rounded,
+                                  color: LudoColors.yellowPrimary,
+                                  size: 11,
+                                ),
+                                SizedBox(width: 3),
+                                Flexible(
+                                  child: Text(
+                                    "Computer's Turn",
+                                    maxLines: 1,
+                                    softWrap: false,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: LudoColors.yellowPrimary,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                      letterSpacing: 0.3,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                        : null,
+                  ),
             ],
+          ),
           )
         else
           const SizedBox.shrink(),
