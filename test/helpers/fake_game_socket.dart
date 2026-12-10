@@ -8,6 +8,7 @@ class FakeSocket implements GameSocket {
   final roomCtl = StreamController<Room>.broadcast();
   final reactCtl = StreamController<Map<String, dynamic>>.broadcast();
   final calls = <String>[];
+  final rawMoves = <Map<String, dynamic>>[];
   final revisions = <int?>[]; // expectedRevision sent with each roll/move
   Room? subscribeResult;
   Object? actionError;
@@ -51,6 +52,7 @@ class FakeSocket implements GameSocket {
   @override
   Future<void> move(String code, Map<String, dynamic> input, {int? expectedRevision}) {
     revisions.add(expectedRevision);
+    rawMoves.add(Map<String, dynamic>.from(input));
     return _act('move:${input['column'] ?? input['token']}');
   }
   @override

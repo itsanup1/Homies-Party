@@ -17,7 +17,7 @@ function play(cols: number[]): Connect4State {
 }
 
 // --- registry
-assert.deepEqual(Object.keys(GAMES).sort(), ['battleship', 'bluff', 'connect4', 'ludo', 'snl', 'wordrush']);
+assert.deepEqual(Object.keys(GAMES).sort(), ['battleship', 'bluff', 'connect4', 'dots_and_boxes', 'ludo', 'snl', 'wordrush', 'wyr']);
 assert.equal(getGame('connect4')?.id, 'connect4');
 assert.equal(getGame('__proto__'), undefined);
 assert.equal(getGame('constructor'), undefined);

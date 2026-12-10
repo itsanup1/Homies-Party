@@ -4,9 +4,11 @@ import '../network/network.dart';
 import 'online_battleship_screen.dart';
 import 'online_connect4_screen.dart';
 import 'online_bluff_screen.dart';
+import 'online_dots_and_boxes_screen.dart';
 import 'online_ludo_screen.dart';
 import 'online_wordrush_screen.dart';
 import 'online_snl_screen.dart';
+import 'online_wyr_screen.dart';
 import 'party_screen.dart';
 
 /// A game the server can run online.
@@ -35,6 +37,8 @@ const onlineGames = [
   OnlineGame('snl', 'Snakes & Ladders', 2, 4, emoji: '🐍'),
   OnlineGame('connect4', 'Connect Four', 2, 2, emoji: '🔴'),
   OnlineGame('battleship', 'Battleship', 2, 2, emoji: '🚢'),
+  OnlineGame('dots_and_boxes', 'Dots & Boxes', 2, 2, emoji: '🔲'),
+  OnlineGame('wyr', 'Would You Rather', 2, 8, emoji: '🤔'),
   OnlineGame('wordrush', 'Word Rush', 2, 4, emoji: '🔤'),
   OnlineGame('bluff', 'Bluff & Vote', 3, 4, privateOnly: true, emoji: '🤥'),
 ];
@@ -57,6 +61,10 @@ Widget? onlineRoundScreen(Room room, String myUserId) {
       return OnlineConnectFourScreen(room: room, myUserId: myUserId);
     case 'battleship':
       return OnlineBattleshipScreen(room: room, myUserId: myUserId);
+    case 'dots_and_boxes':
+      return OnlineDotsAndBoxesScreen(room: room, myUserId: myUserId);
+    case 'wyr':
+      return OnlineWyrScreen(room: room, myUserId: myUserId);
     case 'ludo':
       return OnlineLudoScreen(room: room, myUserId: myUserId);
     case 'wordrush':
