@@ -48,14 +48,25 @@ export async function runGameAction(opts: ActionOptions): Promise<ActionOutcome>
     const room = roomRes.rows[0];
     if (!room) { await client.query('ROLLBACK'); return fail('Not Found', 'Room not found.'); }
 
-    const members = await client.query(
-      'SELECT user_id FROM room_players WHERE room_id = $1 ORDER BY joined_at ASC', [room.id]);
-    const active: string[] = members.rows.map((r: any) => r.user_id);
+    // Fetch ordered room members and actor suspension flag in one query to save a DB round trip.
+    const meta = await client.query(
+      `SELECT
+         COALESCE(
+           (SELECT ARRAY_AGG(rp.user_id ORDER BY rp.joined_at ASC)
+            FROM room_players rp WHERE rp.room_id = $1),
+           ARRAY[]::uuid[]
+         ) AS members,
+         CASE
+           WHEN $2::uuid IS NULL THEN false
+           ELSE EXISTS(SELECT 1 FROM users WHERE id = $2::uuid AND banned_at IS NOT NULL)
+         END AS is_banned`,
+      [room.id, actorId]
+    );
+    const active: string[] = (meta.rows[0]?.members ?? []) as string[];
+    const isBanned = meta.rows[0]?.is_banned === true;
 
     if (actorId) {
-      // A suspension applies to sockets that connected before it happened.
-      const banned = await client.query('SELECT 1 FROM users WHERE id = $1 AND banned_at IS NOT NULL', [actorId]);
-      if (banned.rows.length) { await client.query('ROLLBACK'); return fail('Forbidden', 'This account has been suspended.'); }
+      if (isBanned) { await client.query('ROLLBACK'); return fail('Forbidden', 'This account has been suspended.'); }
       if (!active.includes(actorId)) { await client.query('ROLLBACK'); return fail('Forbidden', 'You are not a member of this room.'); }
     }
 

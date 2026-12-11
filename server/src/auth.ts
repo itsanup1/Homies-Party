@@ -1,6 +1,7 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { firebaseAuth } from './firebase';
 import { pool } from './db';
+import type { DbUser } from './rooms';
 
 export interface FirebaseUserData {
   uid: string;
@@ -10,6 +11,7 @@ export interface FirebaseUserData {
 declare module 'fastify' {
   interface FastifyRequest {
     firebaseUser?: FirebaseUserData;
+    dbUser?: DbUser | null;
   }
 }
 
@@ -46,11 +48,14 @@ export async function authenticate(request: FastifyRequest, reply: FastifyReply)
     return;
   }
 
-  // Suspended accounts are refused on every authenticated route.
-  const banned = await pool.query('SELECT 1 FROM users WHERE firebase_uid = $1 AND banned_at IS NOT NULL', [
-    request.firebaseUser.uid,
-  ]);
-  if (banned.rows.length > 0) {
+  // Load user & check suspension in one query so downstream getDbUser() / guest auth needs no second query.
+  const userRes = await pool.query(
+    'SELECT id, firebase_uid, nickname, avatar, bio, interests, favorite_games, show_presence, last_active_at, created_at, banned_at FROM users WHERE firebase_uid = $1',
+    [request.firebaseUser.uid]
+  );
+  const dbUser = (userRes.rows[0] as DbUser | undefined) ?? null;
+  request.dbUser = dbUser;
+  if (dbUser?.banned_at) {
     await reply.status(403).send({ error: 'Forbidden', message: 'This account has been suspended.' });
   }
 }

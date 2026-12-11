@@ -131,24 +131,47 @@ class _OnlineLobbyScreenState extends State<OnlineLobbyScreen> {
     });
 
     try {
+      // Kick off public game-list fetch alongside guest sign-in.
+      final gamesFuture = _apiClient
+          .getOnlineGames()
+          .catchError((_) => <ServerGameInfo>[]);
       var profile = await _apiClient.authenticateGuest();
-      // Send the name and avatar picked at first launch, then show them.
-      if (await syncLocalProfile(_apiClient)) profile = await _apiClient.getProfile();
       final token = await _authService.getIdToken();
-      await _socketService.connect(
+
+      // Run socket handshake, local profile sync, and consent check in parallel.
+      final syncFuture = syncLocalProfile(_apiClient);
+      final eligibilityFuture = _apiClient
+          .getEligibility()
+          .then<Eligibility?>((e) => e)
+          .catchError((_) => null);
+      final socketFuture = _socketService.connect(
         token,
         tokenProvider: () => _authService.getIdToken(forceRefresh: true),
       );
-      try {
-        final serverGames = await _apiClient.getOnlineGames();
-        if (mounted && serverGames.isNotEmpty) {
-          setState(() => _serverGameIds = serverGames.map((g) => g.id).toSet());
-        }
-      } catch (_) {
-        // Older servers without /v1/games fall back to the bundled catalog.
+
+      final results = await Future.wait<Object?>([
+        socketFuture,
+        syncFuture,
+        eligibilityFuture,
+        gamesFuture,
+      ]);
+
+      final synced = results[1] == true;
+      if (synced && _authService.currentProfile != null) {
+        profile = _authService.currentProfile!;
+      }
+      final prefetchedEligibility = results[2] as Eligibility?;
+      final serverGames = results[3] as List<ServerGameInfo>;
+
+      if (mounted && serverGames.isNotEmpty) {
+        setState(() => _serverGameIds = serverGames.map((g) => g.id).toSet());
       }
       if (!mounted) return;
-      if (!await ensureConsent(context, _apiClient)) {
+      if (!await ensureConsent(
+        context,
+        _apiClient,
+        prefetched: prefetchedEligibility,
+      )) {
         if (mounted) Navigator.of(context).maybePop();
         return;
       }

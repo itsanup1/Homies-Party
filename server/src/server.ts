@@ -116,13 +116,9 @@ server.post('/v1/auth/guest', { preHandler: authenticate }, async (request, repl
   try {
     const uid = request.firebaseUser!.uid;
 
-    const findRes = await pool.query(
-      'SELECT id, firebase_uid, nickname, avatar, bio, interests, favorite_games, show_presence, last_active_at, created_at FROM users WHERE firebase_uid = $1',
-      [uid]
-    );
-
-    if (findRes.rows.length > 0) {
-      return reply.send(findRes.rows[0]);
+    if (request.dbUser) {
+      const { banned_at: _banned, ...safeUser } = request.dbUser as any;
+      return reply.send(safeUser);
     }
 
     const randomDigits = Math.floor(1000 + Math.random() * 9000).toString();

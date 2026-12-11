@@ -293,4 +293,40 @@ void main() {
       expect(c.state.currentPlayerIndex, equals(1));
     });
   });
+
+  group('SnlController - Solo vs Computer & Match Stats', () {
+    test('vsComputer sets seat 0 as human You and remaining seats as bots', () {
+      final c2 = SnlController(playerCount: 2, vsComputer: true, enableDelays: false);
+      expect(c2.state.players[0].name, equals('You'));
+      expect(c2.state.players[0].isBot, isFalse);
+      expect(c2.state.players[1].name, equals('CPU'));
+      expect(c2.state.players[1].isBot, isTrue);
+
+      final c4 = SnlController(playerCount: 4, vsComputer: true, enableDelays: false);
+      expect(c4.state.players[0].name, equals('You'));
+      expect(c4.state.players[0].isBot, isFalse);
+      for (int i = 1; i < 4; i++) {
+        expect(c4.state.players[i].name, equals('Bot $i'));
+        expect(c4.state.players[i].isBot, isTrue);
+      }
+    });
+
+    test('tracks totalRolls, laddersClimbed, and snakesHit accurately', () async {
+      final c = SnlController(playerCount: 2, enableDelays: false);
+      await c.rollDice(forcedValue: 4); // Red: 0 -> 4 -> ladder 25
+      await c.rollDice(forcedValue: 3); // Yellow: 0 -> 3
+      c.setStateForTesting(c.state.copyWith(
+        players: [
+          c.state.players[0].copyWith(position: 14),
+          c.state.players[1],
+        ],
+        currentPlayerIndex: 0,
+      ));
+      await c.rollDice(forcedValue: 3); // Red: 14 -> 17 -> snake 7
+
+      expect(c.totalRolls, equals(3));
+      expect(c.laddersClimbed, equals(1));
+      expect(c.snakesHit, equals(1));
+    });
+  });
 }

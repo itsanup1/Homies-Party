@@ -6,6 +6,7 @@ import 'package:classic_ludo/snl/snl_game_state.dart';
 import 'package:classic_ludo/snl/snl_game_screen.dart';
 import 'package:classic_ludo/snl/snl_board_widget.dart';
 import 'package:classic_ludo/snl/snl_dice_widget.dart';
+import 'package:classic_ludo/snl/snl_mode_select_screen.dart';
 import 'package:classic_ludo/snl/snl_player_card.dart';
 import 'package:classic_ludo/theme/ludo_theme.dart';
 
@@ -255,6 +256,165 @@ void main() {
         find.byKey(const Key('snl_roll_button')),
       );
       expect(rollButton.onPressed, isNull);
+    });
+
+    testWidgets('Bot turn disables human roll button and triggers bot roll',
+        (tester) async {
+      tester.view.physicalSize = const Size(390 * 2, 844 * 2);
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(() => tester.view.resetPhysicalSize());
+
+      final controller = SnlController(
+        playerCount: 2,
+        vsComputer: true,
+        enableDelays: false,
+      );
+      await tester.pumpWidget(buildSnlApp(controller));
+      await tester.pumpAndSettle();
+
+      // Human turn: roll button enabled
+      expect(
+        tester
+            .widget<ElevatedButton>(find.byKey(const Key('snl_roll_button')))
+            .onPressed,
+        isNotNull,
+      );
+
+      // Human rolls -> advances to CPU turn
+      await tester.tap(find.byKey(const Key('snl_roll_button')));
+      await tester.pump();
+      expect(controller.state.currentPlayerIndex, equals(1));
+      expect(controller.state.currentPlayer.isBot, isTrue);
+
+      // During CPU turn, human roll button is disabled
+      expect(
+        tester
+            .widget<ElevatedButton>(find.byKey(const Key('snl_roll_button')))
+            .onPressed,
+        isNull,
+      );
+
+      // Wait for SnlBotRunner timer (520ms) -> CPU rolls and returns turn to human
+      await tester.pump(const Duration(milliseconds: 600));
+      await tester.pumpAndSettle();
+      expect(controller.state.currentPlayerIndex, equals(0));
+      expect(controller.state.players[1].position, greaterThan(0));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SnlGameScreen fits 360x640 at 1.4x text without overflow',
+        (tester) async {
+      tester.view.physicalSize = const Size(360 * 2, 640 * 2);
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(() => tester.view.resetPhysicalSize());
+
+      final controller = SnlController(
+        playerCount: 4,
+        vsComputer: true,
+        enableDelays: false,
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: LudoTheme.darkTheme,
+          builder: (c, child) => MediaQuery(
+            data: MediaQuery.of(c).copyWith(
+              textScaler: const TextScaler.linear(1.4),
+            ),
+            child: child!,
+          ),
+          home: SnlGameScreen(controller: controller),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('SnlModeSelectScreen fits 360x640 at 1.4x and launches Solo vs Computer',
+        (tester) async {
+      tester.view.physicalSize = const Size(360 * 2, 640 * 2);
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(() => tester.view.resetPhysicalSize());
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: LudoTheme.darkTheme,
+          builder: (c, child) => MediaQuery(
+            data: MediaQuery.of(c).copyWith(
+              textScaler: const TextScaler.linear(1.4),
+            ),
+            child: child!,
+          ),
+          home: const SnlModeSelectScreen(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.byKey(const Key('snl_bot_count_2')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('snl_start_vs_computer')));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SnlGameScreen), findsOneWidget);
+      expect(find.text('vs 2 Bots'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('Board and dice do not shift across rolling and long status messages',
+        (tester) async {
+      tester.view.physicalSize = const Size(390 * 2, 844 * 2);
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(() => tester.view.resetPhysicalSize());
+
+      final controller = SnlController(playerCount: 4, enableDelays: false);
+      await tester.pumpWidget(buildSnlApp(controller));
+      await tester.pumpAndSettle();
+
+      final initialBoardRect = tester.getRect(find.byType(SnlBoardWidget));
+      final initialDiceRect = tester.getRect(find.byKey(const Key('snl_dice_widget')));
+
+      // Switch to a long ladder/overshoot message & rolling phase
+      controller.setStateForTesting(
+        controller.state.copyWith(
+          phase: SnlTurnPhase.rollingDice,
+          message:
+              'Rolled 6 — overshot 100! Need exact 2 to win the entire game.',
+        ),
+      );
+      await tester.pump();
+
+      expect(tester.getRect(find.byType(SnlBoardWidget)), equals(initialBoardRect));
+      expect(
+        tester.getRect(find.byKey(const Key('snl_dice_widget'))),
+        equals(initialDiceRect),
+      );
+    });
+
+    testWidgets('Win dialog displays cleanly without overlapping WinnerBanner',
+        (tester) async {
+      tester.view.physicalSize = const Size(390 * 2, 844 * 2);
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(() => tester.view.resetPhysicalSize());
+
+      final controller = SnlController(playerCount: 2, enableDelays: false);
+      controller.setStateForTesting(
+        controller.state.copyWith(
+          players: [
+            controller.state.players[0].copyWith(position: 97),
+            controller.state.players[1],
+          ],
+        ),
+      );
+      await tester.pumpWidget(buildSnlApp(controller));
+      await tester.pumpAndSettle();
+
+      await controller.rollDice(forcedValue: 3);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Red Wins!'), findsOneWidget);
+      expect(find.text('Play Again'), findsOneWidget);
+      expect(find.text('WINNER!'), findsNothing);
+      expect(tester.takeException(), isNull);
     });
   });
 }

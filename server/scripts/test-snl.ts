@@ -10,19 +10,25 @@ assert.deepEqual(applyRoll(s, 'b', 3, all, T0), { error: 'It is not your turn.' 
 s = ok(applyRoll(s, 'a', 3, all, T0));
 assert.equal(s.players[0].position, 3);
 assert.equal(s.turn, 1, 'a 6 gives no bonus; turn passes');
+assert.deepEqual(s.lastMove, { from: 0, landed: 3, to: 3, event: 'move' });
+assert.equal(s.lastActor, 0);
 s = ok(applyRoll(s, 'b', 4, all, T0)); // ladder 4 -> 25
 assert.equal(s.players[1].position, 25);
+assert.deepEqual(s.lastMove, { from: 0, landed: 4, to: 25, event: 'ladder' });
 s = ok(applyRoll(s, 'a', 6, all, T0)); // 3+6=9 ladder -> 31
 assert.equal(s.players[0].position, 31);
 s.players[1].position = 16; s.turn = 1;
 s = ok(applyRoll(s, 'b', 1, all, T0)); // snake 17 -> 7
 assert.equal(s.players[1].position, 7);
+assert.deepEqual(s.lastMove, { from: 16, landed: 17, to: 7, event: 'snake' });
 s.players[0].position = 98; s.turn = 0;
 s = ok(applyRoll(s, 'a', 5, all, T0)); // overshoot
 assert.equal(s.players[0].position, 98);
+assert.deepEqual(s.lastMove, { from: 98, landed: 98, to: 98, event: 'overshoot' });
 s.turn = 0;
 s = ok(applyRoll(s, 'a', 2, all, T0)); // exact -> win
 assert.equal(s.winnerId, 'a');
+assert.deepEqual(s.lastMove, { from: 98, landed: 100, to: 100, event: 'win' });
 assert.ok('error' in applyRoll(s, 'b', 1, all, T0));
 // leaver: b left, a is the only one remaining -> a wins
 const s2 = ok(applyRoll(initSnlState(['a', 'b'], T0), 'a', 1, new Set(['a']), T0));

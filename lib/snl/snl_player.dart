@@ -12,18 +12,25 @@ class SnlPlayer {
   final String name;
   final int position; // 0 = off-board, 1..100 = active, 100 = won
   final bool hasWon;
+  final bool isBot;
 
   const SnlPlayer({
     required this.color,
     required this.name,
     this.position = 0,
     this.hasWon = false,
+    this.isBot = false,
   });
 
-  factory SnlPlayer.initial(PlayerColor color) {
+  factory SnlPlayer.initial(
+    PlayerColor color, {
+    bool isBot = false,
+    String? name,
+  }) {
     return SnlPlayer(
       color: color,
-      name: color.displayName,
+      name: name ?? color.displayName,
+      isBot: isBot,
     );
   }
 
@@ -41,12 +48,14 @@ class SnlPlayer {
     String? name,
     int? position,
     bool? hasWon,
+    bool? isBot,
   }) {
     return SnlPlayer(
       color: color ?? this.color,
       name: name ?? this.name,
       position: position ?? this.position,
       hasWon: hasWon ?? this.hasWon,
+      isBot: isBot ?? this.isBot,
     );
   }
 
@@ -58,11 +67,12 @@ class SnlPlayer {
           color == other.color &&
           name == other.name &&
           position == other.position &&
-          hasWon == other.hasWon;
+          hasWon == other.hasWon &&
+          isBot == other.isBot;
 
   @override
-  int get hashCode => Object.hash(color, name, position, hasWon);
+  int get hashCode => Object.hash(color, name, position, hasWon, isBot);
 
   @override
-  String toString() => 'SnlPlayer($name, pos: $position)';
+  String toString() => 'SnlPlayer($name, pos: $position, bot: $isBot)';
 }

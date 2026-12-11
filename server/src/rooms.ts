@@ -75,6 +75,24 @@ export async function getDbUser(request: FastifyRequest, reply: FastifyReply): P
     return null;
   }
 
+  if (request.dbUser !== undefined) {
+    if (!request.dbUser) {
+      await reply.status(404).send({
+        error: 'Not Found',
+        message: 'User profile not found. Please register as guest first.',
+      });
+      return null;
+    }
+    if (request.dbUser.banned_at) {
+      await reply.status(403).send({
+        error: 'Forbidden',
+        message: 'This account has been suspended.',
+      });
+      return null;
+    }
+    return request.dbUser;
+  }
+
   const userRes = await pool.query(
     'SELECT id, firebase_uid, nickname, avatar, created_at, banned_at FROM users WHERE firebase_uid = $1',
     [uid]

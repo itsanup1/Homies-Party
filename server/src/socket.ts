@@ -205,10 +205,13 @@ export function setupSocketIO(httpServer: HttpServer): SocketIOServer {
           return;
         }
 
-        // Check if room exists
+        // Check room existence and membership in one SQL query
         const roomRes = await pool.query(
-          'SELECT id, code FROM rooms WHERE UPPER(code) = $1',
-          [code]
+          `SELECT r.id, r.code,
+                  EXISTS(SELECT 1 FROM room_players rp WHERE rp.room_id = r.id AND rp.user_id = $2) AS is_member
+           FROM rooms r
+           WHERE UPPER(r.code) = $1`,
+          [code, user.id]
         );
 
         if (roomRes.rows.length === 0) {
@@ -219,14 +222,7 @@ export function setupSocketIO(httpServer: HttpServer): SocketIOServer {
         }
 
         const room = roomRes.rows[0];
-
-        // Check if user is a member of that room
-        const memberRes = await pool.query(
-          'SELECT 1 FROM room_players WHERE room_id = $1 AND user_id = $2',
-          [room.id, user.id]
-        );
-
-        if (memberRes.rows.length === 0) {
+        if (!room.is_member) {
           if (typeof callback === 'function') {
             callback({ error: 'Forbidden', message: 'You are not a member of this room.' });
           }
