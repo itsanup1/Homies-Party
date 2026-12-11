@@ -217,4 +217,37 @@ void main() {
     await settle(120);
     expect(s.calls.where((c) => c == 'skip'), isEmpty);
   });
+
+  test('tracks connection state and room metadata updates', () async {
+    final s = FakeSocket();
+    final g = make(s, gs(version: 1));
+    expect(g.connected, isTrue);
+
+    s.connCtl.add(false);
+    await settle();
+    expect(g.connected, isFalse);
+
+    s.roomCtl.add(Room.fromJson({
+      'id': 'r',
+      'code': 'ABC234',
+      'hostUserId': 'you',
+      'status': 'playing',
+      'maxPlayers': 2,
+      'gameType': 'connect4',
+      'gameState': gs(version: 1),
+      'players': [
+        {'userId': 'me', 'nickname': 'Me'},
+        {'userId': 'you', 'nickname': 'UpdatedZed'},
+      ],
+    }));
+    await settle();
+    expect(g.nameOf('you'), 'UpdatedZed');
+
+    s.subscribeResult = room(gs(version: 2));
+    s.connCtl.add(true);
+    await settle();
+    expect(g.connected, isTrue);
+    expect(g.version, 2);
+    g.dispose();
+  });
 }

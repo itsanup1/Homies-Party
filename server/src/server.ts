@@ -13,8 +13,9 @@ import { eligibilityRoutes } from './eligibility';
 import { progressRoutes } from './progress';
 import { messageRoutes } from './messages';
 import { discoverRoutes } from './discover';
-import { startSweeper } from './sweeper';
+import { startSweeper, stopSweeper } from './sweeper';
 import { setupSocketIO } from './socket';
+import { listGames } from './games/registry';
 
 const server = Fastify({
   logger: {
@@ -23,10 +24,18 @@ const server = Fastify({
   },
 });
 
-// Browser testing (Flutter web on another port) needs CORS. Dev only.
-if (process.env.DEV_AUTH === 'true') {
+// Browser testing (Flutter web on another port) or explicit CORS_ORIGIN needs CORS headers.
+const corsOrigin = process.env.DEV_AUTH === 'true' ? '*' : (process.env.CORS_ORIGIN || '').trim();
+if (corsOrigin) {
+  const allowedOrigins = corsOrigin === '*' ? null : new Set(corsOrigin.split(',').map((s) => s.trim()).filter(Boolean));
   server.addHook('onRequest', async (request, reply) => {
-    reply.header('Access-Control-Allow-Origin', '*');
+    const reqOrigin = request.headers.origin;
+    if (corsOrigin === '*') {
+      reply.header('Access-Control-Allow-Origin', '*');
+    } else if (reqOrigin && allowedOrigins?.has(reqOrigin)) {
+      reply.header('Access-Control-Allow-Origin', reqOrigin);
+      reply.header('Vary', 'Origin');
+    }
     reply.header('Access-Control-Allow-Headers', 'Authorization, Content-Type');
     reply.header('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
     if (request.method === 'OPTIONS') return reply.status(204).send();
@@ -73,18 +82,43 @@ server.get('/health/db', async (_request, reply) => {
   }
 });
 
+// Readiness check: verifies database connectivity AND that migrations have created core tables.
+server.get('/health/ready', async (_request, reply) => {
+  try {
+    const res = await pool.query<{ rooms: string | null }>(
+      "SELECT to_regclass('public.rooms')::text AS rooms"
+    );
+    if (!res.rows[0]?.rooms) {
+      return reply.status(503).send({
+        status: 'not_ready',
+        db: 'ok',
+        schema: 'missing_migrations',
+        message: 'Database connected, but migrations have not been run (npm run migrate:up).',
+      });
+    }
+    return { status: 'ready', db: 'ok', schema: 'ok' };
+  } catch (error: any) {
+    return reply.status(503).send({
+      status: 'not_ready',
+      db: 'error',
+      message: error?.message || 'Database connection failed.',
+    });
+  }
+});
+
+// Public multiplayer capability catalog for clients.
+server.get('/v1/games', async () => {
+  return { games: listGames() };
+});
+
 // POST /v1/auth/guest (needs login)
 server.post('/v1/auth/guest', { preHandler: authenticate }, async (request, reply) => {
   try {
     const uid = request.firebaseUser!.uid;
 
-    const findRes = await pool.query(
-      'SELECT id, firebase_uid, nickname, avatar, bio, interests, favorite_games, show_presence, last_active_at, created_at FROM users WHERE firebase_uid = $1',
-      [uid]
-    );
-
-    if (findRes.rows.length > 0) {
-      return reply.send(findRes.rows[0]);
+    if (request.dbUser) {
+      const { banned_at: _banned, ...safeUser } = request.dbUser as any;
+      return reply.send(safeUser);
     }
 
     const randomDigits = Math.floor(1000 + Math.random() * 9000).toString();
@@ -309,6 +343,9 @@ const host = process.env.HOST || '0.0.0.0';
 
 export const start = async () => {
   try {
+    if (!process.env.DATABASE_URL) {
+      console.warn('WARNING: DATABASE_URL is not set. Database-backed routes will fail until configured in server/.env.');
+    }
     await server.listen({ port, host });
     startEventRetention();
     if (process.env.DISABLE_SWEEPER !== 'true') startSweeper();
@@ -318,5 +355,20 @@ export const start = async () => {
     process.exit(1);
   }
 };
+
+let shuttingDown = false;
+async function shutdown(signal: string): Promise<void> {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.log(`Received ${signal}, shutting down gracefully...`);
+  stopSweeper();
+  await new Promise<void>((resolve) => io.close(() => resolve())).catch(() => {});
+  await server.close().catch(() => {});
+  await pool.end().catch(() => {});
+  process.exit(0);
+}
+
+process.once('SIGINT', () => { void shutdown('SIGINT'); });
+process.once('SIGTERM', () => { void shutdown('SIGTERM'); });
 
 start();

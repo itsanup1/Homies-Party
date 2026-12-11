@@ -6,20 +6,24 @@ class BaseQuadrantWidget extends StatelessWidget {
   final PlayerColor color;
   final double size;
   final bool isActive;
+  final bool isCurrentTurn;
 
   const BaseQuadrantWidget({
     super.key,
     required this.color,
     required this.size,
     this.isActive = true,
+    this.isCurrentTurn = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final primary = LudoTheme.getPrimary(color);
     final dark = LudoTheme.getDark(color);
+    final glow = LudoTheme.getGlow(color);
 
-    return Container(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
       width: size,
       height: size,
       decoration: BoxDecoration(
@@ -27,25 +31,41 @@ class BaseQuadrantWidget extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: isActive
-              ? [primary, dark]
+              ? [Color.lerp(primary, Colors.white, 0.08)!, dark]
               : [
                   primary.withValues(alpha: 0.35),
                   dark.withValues(alpha: 0.35),
                 ],
         ),
+        border: Border.all(
+          color: const Color(0xFF475569).withValues(alpha: 0.65),
+          width: 1.2,
+        ),
       ),
       child: Center(
-        child: Container(
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
           width: size * 0.72,
           height: size * 0.72,
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(size * 0.12),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFFFFFFFF), Color(0xFFF1F5F9)],
+            ),
+            borderRadius: BorderRadius.circular(size * 0.13),
+            border: Border.all(
+              color: isCurrentTurn ? glow : const Color(0xFF94A3B8),
+              width: isCurrentTurn ? 2.8 : 1.2,
+            ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.12),
-                blurRadius: 4,
-                offset: const Offset(0, 2),
+                color: isCurrentTurn
+                    ? glow.withValues(alpha: 0.55)
+                    : Colors.black.withValues(alpha: 0.18),
+                blurRadius: isCurrentTurn ? 12 : 6,
+                spreadRadius: isCurrentTurn ? 1.5 : 0,
+                offset: isCurrentTurn ? Offset.zero : const Offset(0, 2),
               ),
             ],
           ),
@@ -60,9 +80,19 @@ class BaseQuadrantWidget extends StatelessWidget {
                 return Container(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: isActive
-                        ? primary.withValues(alpha: 0.2)
-                        : Colors.grey.withValues(alpha: 0.15),
+                    gradient: RadialGradient(
+                      center: const Alignment(0.2, 0.2),
+                      radius: 0.9,
+                      colors: isActive
+                          ? [
+                              primary.withValues(alpha: 0.12),
+                              primary.withValues(alpha: 0.28),
+                            ]
+                          : [
+                              Colors.grey.withValues(alpha: 0.10),
+                              Colors.grey.withValues(alpha: 0.22),
+                            ],
+                    ),
                     border: Border.all(
                       color: isActive ? primary : Colors.grey.shade400,
                       width: 2.0,

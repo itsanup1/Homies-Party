@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../services/sound_service.dart';
 import 'app_palette.dart';
 import 'app_text_styles.dart';
 
@@ -102,6 +103,7 @@ class _AppButtonState extends State<AppButton>
     _lastTapTime = now;
 
     HapticFeedback.lightImpact();
+    SoundService.instance.playClick();
     widget.onPressed?.call();
   }
 

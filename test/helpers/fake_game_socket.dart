@@ -5,17 +5,27 @@ import 'package:classic_ludo/network/network.dart';
 class FakeSocket implements GameSocket {
   final stateCtl = StreamController<Map<String, dynamic>>.broadcast();
   final connCtl = StreamController<bool>.broadcast();
+  final roomCtl = StreamController<Room>.broadcast();
   final reactCtl = StreamController<Map<String, dynamic>>.broadcast();
   final calls = <String>[];
+  final rawMoves = <Map<String, dynamic>>[];
   final revisions = <int?>[]; // expectedRevision sent with each roll/move
   Room? subscribeResult;
   Object? actionError;
   Completer<void>? hold; // make an action wait
+  bool connectedValue = true;
 
+  @override
+  bool get isConnected => connectedValue;
   @override
   Stream<Map<String, dynamic>> get onGameState => stateCtl.stream;
   @override
-  Stream<bool> get onConnectionStateChanged => connCtl.stream;
+  Stream<bool> get onConnectionStateChanged => connCtl.stream.map((up) {
+    connectedValue = up;
+    return up;
+  });
+  @override
+  Stream<Room> get onRoomUpdated => roomCtl.stream;
   @override
   Stream<Map<String, dynamic>> get onReaction => reactCtl.stream;
 
@@ -42,6 +52,7 @@ class FakeSocket implements GameSocket {
   @override
   Future<void> move(String code, Map<String, dynamic> input, {int? expectedRevision}) {
     revisions.add(expectedRevision);
+    rawMoves.add(Map<String, dynamic>.from(input));
     return _act('move:${input['column'] ?? input['token']}');
   }
   @override

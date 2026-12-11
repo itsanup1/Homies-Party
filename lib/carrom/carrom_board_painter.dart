@@ -66,6 +66,16 @@ class CarromBoardPainter extends CustomPainter {
       ),
       framePaint,
     );
+    // Brass corner frame accents
+    final brassPaint = Paint()..color = const Color(0xFFD97706).withValues(alpha: 0.7);
+    for (final pt in const [
+      Offset(12, 12),
+      Offset(size - 12, 12),
+      Offset(12, size - 12),
+      Offset(size - 12, size - 12),
+    ]) {
+      canvas.drawCircle(pt, 3.2, brassPaint);
+    }
 
     // Playing surface veneer
     final surfacePaint = Paint()
@@ -84,6 +94,23 @@ class CarromBoardPainter extends CustomPainter {
     canvas.drawRect(
       const Rect.fromLTWH(frame, frame, size - 2 * frame, size - 2 * frame),
       surfacePaint,
+    );
+
+    // Overhead tournament lamp soft sheen + subtle wood grain
+    final lampSheen = Paint()
+      ..shader = RadialGradient(
+        center: const Alignment(-0.25, -0.25),
+        radius: 0.75,
+        colors: [
+          Colors.white.withValues(alpha: 0.14),
+          Colors.transparent,
+        ],
+      ).createShader(
+        const Rect.fromLTWH(frame, frame, size - 2 * frame, size - 2 * frame),
+      );
+    canvas.drawRect(
+      const Rect.fromLTWH(frame, frame, size - 2 * frame, size - 2 * frame),
+      lampSheen,
     );
 
     // Frame inner beveled shadow

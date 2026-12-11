@@ -27,7 +27,9 @@ class LudoBoardWidget extends StatelessWidget {
         final boardSize = constraints.maxWidth < constraints.maxHeight
             ? constraints.maxWidth
             : constraints.maxHeight;
-        final cellSize = boardSize / 15.0;
+        const borderWidth = 2.5;
+        final gridSize = (boardSize - borderWidth * 2).clamp(0.0, boardSize);
+        final cellSize = gridSize / 15.0;
 
         return Center(
           child: Container(
@@ -35,16 +37,21 @@ class LudoBoardWidget extends StatelessWidget {
             height: boardSize,
             decoration: BoxDecoration(
               color: LudoColors.boardBackground,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(18),
               border: Border.all(
                 color: LudoColors.boardBorder,
-                width: 2.5,
+                width: borderWidth,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.4),
-                  blurRadius: 16,
-                  offset: const Offset(0, 8),
+                  color: Colors.black.withValues(alpha: 0.48),
+                  blurRadius: 20,
+                  offset: const Offset(0, 10),
+                ),
+                BoxShadow(
+                  color: const Color(0xFFFDE68A).withValues(alpha: 0.16),
+                  blurRadius: 4,
+                  spreadRadius: 1,
                 ),
               ],
             ),
@@ -73,6 +80,7 @@ class LudoBoardWidget extends StatelessWidget {
 
   Widget _buildBoardGrid(double cellSize) {
     final activeColors = state.players.map((p) => p.color).toSet();
+    final turnColor = state.isGameOver ? null : state.currentPlayer.color;
 
     return Stack(
       children: [
@@ -85,6 +93,7 @@ class LudoBoardWidget extends StatelessWidget {
             color: PlayerColor.red,
             size: 6 * cellSize,
             isActive: activeColors.contains(PlayerColor.red),
+            isCurrentTurn: turnColor == PlayerColor.red,
           ),
         ),
         // Green: Top-Right
@@ -95,6 +104,7 @@ class LudoBoardWidget extends StatelessWidget {
             color: PlayerColor.green,
             size: 6 * cellSize,
             isActive: activeColors.contains(PlayerColor.green),
+            isCurrentTurn: turnColor == PlayerColor.green,
           ),
         ),
         // Yellow: Bottom-Right
@@ -105,6 +115,7 @@ class LudoBoardWidget extends StatelessWidget {
             color: PlayerColor.yellow,
             size: 6 * cellSize,
             isActive: activeColors.contains(PlayerColor.yellow),
+            isCurrentTurn: turnColor == PlayerColor.yellow,
           ),
         ),
         // Blue: Bottom-Left
@@ -115,6 +126,7 @@ class LudoBoardWidget extends StatelessWidget {
             color: PlayerColor.blue,
             size: 6 * cellSize,
             isActive: activeColors.contains(PlayerColor.blue),
+            isCurrentTurn: turnColor == PlayerColor.blue,
           ),
         ),
 
@@ -153,8 +165,38 @@ class LudoBoardWidget extends StatelessWidget {
     );
   }
 
+  static const Map<PlayerColor, List<(double, double)>> _homeCenters = {
+    // Symmetric 3+1 triangle centers (col, row) strictly inside each colored
+    // home triangle and clear of the center trophy medallion.
+    PlayerColor.red: [
+      (6.28, 6.88),
+      (6.28, 7.50),
+      (6.28, 8.12),
+      (6.78, 7.50),
+    ],
+    PlayerColor.green: [
+      (6.88, 6.28),
+      (7.50, 6.28),
+      (8.12, 6.28),
+      (7.50, 6.78),
+    ],
+    PlayerColor.yellow: [
+      (8.72, 6.88),
+      (8.72, 7.50),
+      (8.72, 8.12),
+      (8.22, 7.50),
+    ],
+    PlayerColor.blue: [
+      (6.88, 8.72),
+      (7.50, 8.72),
+      (8.12, 8.72),
+      (7.50, 8.22),
+    ],
+  };
+
   List<Widget> _buildTokens(double cellSize) {
-    final widgets = <Widget>[];
+    final normalWidgets = <Widget>[];
+    final movableWidgets = <Widget>[];
 
     // Group active track tokens by coordinate to handle stacking
     final trackGroups = <BoardCoordinate, List<Token>>{};
@@ -175,93 +217,82 @@ class LudoBoardWidget extends StatelessWidget {
 
         double rowPos;
         double colPos;
-        double tokenSize = cellSize * 0.82;
+        double tokenRatio = 0.80;
 
         if (token.isInBase) {
           final baseCoords = BoardPath.getBaseSlotCoordinates(player.color);
           final slot = baseCoords[token.baseSlotIndex];
           rowPos = slot.$1;
           colPos = slot.$2;
-          tokenSize = cellSize * 0.72;
+          tokenRatio = 0.72;
         } else if (token.isHome) {
-          // Token is inside the Center Home goal
-          tokenSize = cellSize * 0.58;
-          switch (player.color) {
-            case PlayerColor.red:
-              rowPos = 7.0 + (token.id - 1.5) * 0.35;
-              colPos = 6.4;
-              break;
-            case PlayerColor.green:
-              rowPos = 6.4;
-              colPos = 7.0 + (token.id - 1.5) * 0.35;
-              break;
-            case PlayerColor.yellow:
-              rowPos = 7.0 + (token.id - 1.5) * 0.35;
-              colPos = 7.6;
-              break;
-            case PlayerColor.blue:
-              rowPos = 7.6;
-              colPos = 7.0 + (token.id - 1.5) * 0.35;
-              break;
-          }
+          tokenRatio = 0.44;
+          final center = _homeCenters[player.color]![token.id % 4];
+          colPos = center.$1 - tokenRatio / 2;
+          rowPos = center.$2 - tokenRatio / 2;
         } else {
           // On track or home stretch
           final coord = BoardPath.getCoordinate(player.color, token.stepCount);
           final group = trackGroups[coord] ?? [token];
 
           if (group.length == 1) {
-            rowPos = coord.row + 0.1;
-            colPos = coord.col + 0.1;
-            tokenSize = cellSize * 0.8;
+            tokenRatio = 0.80;
+            rowPos = coord.row + (1.0 - tokenRatio) / 2;
+            colPos = coord.col + (1.0 - tokenRatio) / 2;
           } else {
             // Stacked tokens on same cell: arrange in mini offsets
             final indexInGroup = group.indexOf(token);
-            tokenSize = cellSize * 0.52;
+            tokenRatio = 0.50;
             final offset = _getStackedOffset(indexInGroup, group.length);
             rowPos = coord.row + offset.dy;
             colPos = coord.col + offset.dx;
           }
         }
 
-        widgets.add(
-          AnimatedPositioned(
-            key: ValueKey('token_${player.color}_${token.id}'),
-            duration: const Duration(milliseconds: 140),
-            curve: Curves.easeInOutQuad,
-            left: colPos * cellSize,
-            top: rowPos * cellSize,
-            child: TokenWidget(
-              color: player.color,
-              tokenId: token.id,
-              size: tokenSize,
-              isMovable: isMovable,
-              onTap: isMovable ? () => onTokenTap(token) : null,
-            ),
+        final widget = AnimatedPositioned(
+          key: ValueKey('token_${player.color}_${token.id}'),
+          duration: const Duration(milliseconds: 170),
+          curve: Curves.easeOutCubic,
+          left: colPos * cellSize,
+          top: rowPos * cellSize,
+          child: TokenWidget(
+            color: player.color,
+            tokenId: token.id,
+            size: tokenRatio * cellSize,
+            isMovable: isMovable,
+            isHome: token.isHome,
+            onTap: isMovable ? () => onTokenTap(token) : null,
           ),
         );
+        if (isMovable) {
+          movableWidgets.add(widget);
+        } else {
+          normalWidgets.add(widget);
+        }
       }
     }
 
-    return widgets;
+    // Draw selectable tokens last so they always sit cleanly above neighbors.
+    return [...normalWidgets, ...movableWidgets];
   }
 
   Offset _getStackedOffset(int index, int total) {
     if (total == 2) {
       return index == 0
-          ? const Offset(0.08, 0.08)
-          : const Offset(0.40, 0.40);
+          ? const Offset(0.05, 0.05)
+          : const Offset(0.45, 0.45);
     }
-    // 3 or 4 tokens: 2x2 grid in cell
+    // 3 or 4 tokens: 2x2 grid strictly inside [0..1] for tokenRatio=0.50
     switch (index % 4) {
       case 0:
-        return const Offset(0.05, 0.05);
+        return const Offset(0.03, 0.03);
       case 1:
-        return const Offset(0.45, 0.05);
+        return const Offset(0.47, 0.03);
       case 2:
-        return const Offset(0.05, 0.45);
+        return const Offset(0.03, 0.47);
       case 3:
       default:
-        return const Offset(0.45, 0.45);
+        return const Offset(0.47, 0.47);
     }
   }
 }

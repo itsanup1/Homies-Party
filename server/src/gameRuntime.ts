@@ -19,7 +19,7 @@ export interface ActionOptions {
 }
 
 export type ActionOutcome =
-  | { ok: true; state: BaseState }
+  | { ok: true; state: BaseState; gameType: string }
   | { ok: false; error: string; message: string; code?: string };
 
 const fail = (error: string, message: string, code?: string): ActionOutcome => ({ ok: false, error, message, code });
@@ -48,14 +48,25 @@ export async function runGameAction(opts: ActionOptions): Promise<ActionOutcome>
     const room = roomRes.rows[0];
     if (!room) { await client.query('ROLLBACK'); return fail('Not Found', 'Room not found.'); }
 
-    const members = await client.query(
-      'SELECT user_id FROM room_players WHERE room_id = $1 ORDER BY joined_at ASC', [room.id]);
-    const active: string[] = members.rows.map((r: any) => r.user_id);
+    // Fetch ordered room members and actor suspension flag in one query to save a DB round trip.
+    const meta = await client.query(
+      `SELECT
+         COALESCE(
+           (SELECT ARRAY_AGG(rp.user_id ORDER BY rp.joined_at ASC)
+            FROM room_players rp WHERE rp.room_id = $1),
+           ARRAY[]::uuid[]
+         ) AS members,
+         CASE
+           WHEN $2::uuid IS NULL THEN false
+           ELSE EXISTS(SELECT 1 FROM users WHERE id = $2::uuid AND banned_at IS NOT NULL)
+         END AS is_banned`,
+      [room.id, actorId]
+    );
+    const active: string[] = (meta.rows[0]?.members ?? []) as string[];
+    const isBanned = meta.rows[0]?.is_banned === true;
 
     if (actorId) {
-      // A suspension applies to sockets that connected before it happened.
-      const banned = await client.query('SELECT 1 FROM users WHERE id = $1 AND banned_at IS NOT NULL', [actorId]);
-      if (banned.rows.length) { await client.query('ROLLBACK'); return fail('Forbidden', 'This account has been suspended.'); }
+      if (isBanned) { await client.query('ROLLBACK'); return fail('Forbidden', 'This account has been suspended.'); }
       if (!active.includes(actorId)) { await client.query('ROLLBACK'); return fail('Forbidden', 'You are not a member of this room.'); }
     }
 
@@ -95,9 +106,9 @@ export async function runGameAction(opts: ActionOptions): Promise<ActionOutcome>
       await client.query('COMMIT');
       logEvent('rematch_started', actorId, { gameType: next, party: true });
       const details = await getRoomDetailsById(room.id);
-      if (details) broadcastRoomStarted(details.code, details);
-      broadcastGameState(code, state);
-      return { ok: true, state };
+      if (details) broadcastRoomStarted(details.code, details, state);
+      broadcastGameState(code, state, next);
+      return { ok: true, state, gameType: next };
     }
 
     const result = opts.compute(mod, room, active, Date.now());
@@ -124,12 +135,12 @@ export async function runGameAction(opts: ActionOptions): Promise<ActionOutcome>
         moves: result.state.version,
       });
     }
-    broadcastGameState(code, result.state);
+    broadcastGameState(code, result.state, room.game_type);
     if (party && justFinished) {
       const details = await getRoomDetailsById(room.id);
       if (details) broadcastRoomUpdated(details.code, details);
     }
-    return { ok: true, state: result.state };
+    return { ok: true, state: result.state, gameType: room.game_type };
   } catch {
     await client.query('ROLLBACK').catch(() => {});
     return fail('Internal Server Error', 'Game action failed.');

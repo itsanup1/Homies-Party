@@ -17,6 +17,7 @@ Track all game art, sprites, fonts, and audio assets used in **Homies Party** he
 | `assets/images/small/` | Original project card art | Proprietary (Homies Party) | No | Compressed WebP card art |
 | `assets/fonts/LilitaOne-Regular.ttf` | Google Fonts (Lilita One) | SIL Open Font License (OFL 1.1) | Preserve OFL notice | UI headings & titles |
 | `assets/fonts/Knewave-Regular.ttf` | Google Fonts (Knewave) | SIL Open Font License (OFL 1.1) | Preserve OFL notice | Stylized display text |
+| `assets/games/objects/custom_3d/{trophy_gold,crown_gold}.png` | Original Blender 5.3.0 renders | Proprietary (Homies Party) | No | 3D win/record trophies for Tug-of-War, Tower Rush, WYR |
 
 ---
 

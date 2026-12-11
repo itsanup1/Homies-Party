@@ -1,4 +1,4 @@
-import { publicState } from './games/types';
+import { stateForViewer } from './games/types';
 import { PartyState, newParty, pickGame, PARTY_DEFAULT_ROUNDS, PARTY_MAX_PLAYERS, PARTY_MAX_ROUNDS, PARTY_MIN_ROUNDS } from './party';
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { Pool, PoolClient } from 'pg';
@@ -75,6 +75,24 @@ export async function getDbUser(request: FastifyRequest, reply: FastifyReply): P
     return null;
   }
 
+  if (request.dbUser !== undefined) {
+    if (!request.dbUser) {
+      await reply.status(404).send({
+        error: 'Not Found',
+        message: 'User profile not found. Please register as guest first.',
+      });
+      return null;
+    }
+    if (request.dbUser.banned_at) {
+      await reply.status(403).send({
+        error: 'Forbidden',
+        message: 'This account has been suspended.',
+      });
+      return null;
+    }
+    return request.dbUser;
+  }
+
   const userRes = await pool.query(
     'SELECT id, firebase_uid, nickname, avatar, created_at, banned_at FROM users WHERE firebase_uid = $1',
     [uid]
@@ -101,7 +119,8 @@ export async function getDbUser(request: FastifyRequest, reply: FastifyReply): P
 
 export async function getRoomDetailsById(
   roomId: string,
-  clientOrPool: Pool | PoolClient = pool
+  clientOrPool: Pool | PoolClient = pool,
+  viewerUserId?: string
 ): Promise<RoomResponse | null> {
   const query = `
     SELECT
@@ -157,7 +176,7 @@ export async function getRoomDetailsById(
     createdAt: first.room_created_at,
     created_at: first.room_created_at,
     gameType: first.game_type,
-    gameState: publicState(first.game_state),
+    gameState: stateForViewer(getGame(first.game_type), first.game_state, viewerUserId),
     party: first.party ?? null,
     players,
   };
@@ -237,11 +256,11 @@ export async function roomRoutes(server: FastifyInstance): Promise<void> {
             typeof body.maxPlayers !== 'number' ||
             !Number.isInteger(body.maxPlayers) ||
             body.maxPlayers < 2 ||
-            body.maxPlayers > 4
+            body.maxPlayers > 8
           ) {
             return reply.status(400).send({
               error: 'Bad Request',
-              message: 'maxPlayers must be an integer between 2 and 4.',
+              message: 'maxPlayers must be an integer between 2 and 8.',
             });
           }
           maxPlayers = body.maxPlayers;
@@ -395,7 +414,7 @@ export async function roomRoutes(server: FastifyInstance): Promise<void> {
 
         if (memberRes.rows.length > 0) {
           await client.query('COMMIT');
-          const roomDetails = await getRoomDetailsById(room.id);
+          const roomDetails = await getRoomDetailsById(room.id, pool, user.id);
           return reply.status(200).send(roomDetails);
         }
 
@@ -527,7 +546,7 @@ export async function roomRoutes(server: FastifyInstance): Promise<void> {
         });
       }
 
-      const roomDetails = await getRoomDetailsById(room.id);
+      const roomDetails = await getRoomDetailsById(room.id, pool, user.id);
       return reply.status(200).send(roomDetails);
     } catch (error: any) {
       server.log.error(error);
@@ -906,12 +925,13 @@ export async function roomRoutes(server: FastifyInstance): Promise<void> {
           });
         }
 
+        const initState = gameModule.init(playersRes.rows.map((p: any) => p.user_id), Date.now());
         // Update status to 'playing'
         await client.query(
           `UPDATE rooms SET status = 'playing', game_state = $2, game_type = $3, party = $4 WHERE id = $1`,
           [
             room.id,
-            JSON.stringify(gameModule.init(playersRes.rows.map((p: any) => p.user_id), Date.now())),
+            JSON.stringify(initState),
             room.game_type,
             startParty ? JSON.stringify(startParty) : room.party ? JSON.stringify(room.party) : null,
           ]
@@ -935,9 +955,9 @@ export async function roomRoutes(server: FastifyInstance): Promise<void> {
           source: 'room',
         });
 
-        const updatedRoom = await getRoomDetailsById(room.id);
+        const updatedRoom = await getRoomDetailsById(room.id, pool, user.id);
         if (updatedRoom) {
-          broadcastRoomStarted(updatedRoom.code, updatedRoom);
+          broadcastRoomStarted(updatedRoom.code, updatedRoom, initState);
         }
         return reply.status(200).send(updatedRoom);
       } catch (err: any) {

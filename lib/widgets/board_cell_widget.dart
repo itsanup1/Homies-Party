@@ -37,28 +37,68 @@ class BoardCellWidget extends StatelessWidget {
     }
 
     Color cellColor = LudoColors.cellDefault;
+    Gradient? cellGradient;
+    Color borderColor = LudoColors.cellBorder;
+    double borderWidth = 1.0;
+    bool hasInnerBevel = false;
     Widget? cellContent;
 
     if (startColor != null) {
-      cellColor = LudoTheme.getPrimary(startColor);
+      final primary = LudoTheme.getPrimary(startColor);
+      final dark = LudoTheme.getDark(startColor);
+      cellColor = primary;
+      cellGradient = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [primary, dark],
+      );
+      borderColor = const Color(0xFF0F172A).withValues(alpha: 0.42);
+      borderWidth = 1.0;
+      hasInnerBevel = true;
       cellContent = Icon(
-        Icons.play_arrow_rounded,
-        size: size * 0.7,
-        color: Colors.white,
+        _getDirectionArrow(startColor),
+        size: size * 0.65,
+        color: Colors.white.withValues(alpha: 0.96),
       );
     } else if (isStar) {
-      cellColor = const Color(0xFFFFF9C4);
+      cellColor = const Color(0xFFFFF8DC);
+      cellGradient = const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFFFFFBEB), Color(0xFFFDE68A)],
+      );
+      borderColor = const Color(0xFFB45309).withValues(alpha: 0.45);
+      borderWidth = 1.0;
       cellContent = Icon(
         Icons.star_rounded,
-        size: size * 0.75,
+        size: size * 0.72,
         color: LudoColors.starDark,
       );
     } else if (homeStretchColor != null) {
-      cellColor = LudoTheme.getPrimary(homeStretchColor);
+      final primary = LudoTheme.getPrimary(homeStretchColor);
+      final dark = LudoTheme.getDark(homeStretchColor);
+      cellColor = primary;
+      cellGradient = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          Color.lerp(primary, Colors.white, 0.10)!,
+          Color.lerp(primary, dark, 0.45)!,
+        ],
+      );
+      borderColor = const Color(0xFF0F172A).withValues(alpha: 0.42);
+      borderWidth = 1.0;
+      hasInnerBevel = true;
       cellContent = Icon(
-        _getHomeStretchArrow(homeStretchColor),
-        size: size * 0.55,
-        color: Colors.white.withValues(alpha: 0.9),
+        _getDirectionArrow(homeStretchColor),
+        size: size * 0.56,
+        color: Colors.white.withValues(alpha: 0.92),
+      );
+    } else {
+      cellGradient = const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFFFFFFFF), Color(0xFFF1F5F9)],
       );
     }
 
@@ -67,25 +107,34 @@ class BoardCellWidget extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         color: cellColor,
+        gradient: cellGradient,
         border: Border.all(
-          color: LudoColors.cellBorder,
-          width: 0.6,
+          color: borderColor,
+          width: borderWidth,
         ),
       ),
+      foregroundDecoration: hasInnerBevel
+          ? BoxDecoration(
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.28),
+                width: 0.75,
+              ),
+            )
+          : null,
       child: cellContent != null ? Center(child: cellContent) : null,
     );
   }
 
-  IconData _getHomeStretchArrow(PlayerColor color) {
+  IconData _getDirectionArrow(PlayerColor color) {
     switch (color) {
       case PlayerColor.red:
-        return Icons.arrow_forward_ios_rounded;
+        return Icons.arrow_forward_rounded;
       case PlayerColor.green:
-        return Icons.arrow_forward_ios_rounded;
+        return Icons.arrow_downward_rounded;
       case PlayerColor.yellow:
-        return Icons.arrow_back_ios_rounded;
+        return Icons.arrow_back_rounded;
       case PlayerColor.blue:
-        return Icons.arrow_forward_ios_rounded;
+        return Icons.arrow_upward_rounded;
     }
   }
 }

@@ -16,6 +16,8 @@ class SocketService implements GameSocket, MatchSocket {
 
   io.Socket? _socket;
   bool _isConnected = false;
+  Future<String> Function()? _tokenProvider;
+  bool _refreshingAuth = false;
 
   final _connectionStateController = StreamController<bool>.broadcast();
   final _roomUpdatedController = StreamController<Room>.broadcast();
@@ -41,10 +43,12 @@ class SocketService implements GameSocket, MatchSocket {
   Stream<Map<String, dynamic>> get onSocialRoomMessage => _socialMsgController.stream;
   Stream<Map<String, dynamic>> get onSocialRevealed => _socialRevealController.stream;
 
+  @override
   bool get isConnected => _isConnected;
   @override
   Stream<bool> get onConnectionStateChanged =>
       _connectionStateController.stream;
+  @override
   Stream<Room> get onRoomUpdated => _roomUpdatedController.stream;
 
   /// The host removed this player, or the room expired.
@@ -56,7 +60,12 @@ class SocketService implements GameSocket, MatchSocket {
   Stream<Map<String, dynamic>> get onGameState => _gameStateController.stream;
 
   /// Connects to the backend Socket.IO server using the provided Firebase ID token.
-  Future<void> connect(String token) async {
+  /// Pass [tokenProvider] so automatic reconnects refresh expired tokens.
+  Future<void> connect(
+    String token, {
+    Future<String> Function()? tokenProvider,
+  }) async {
+    _tokenProvider = tokenProvider ?? _tokenProvider;
     if (_socket != null && _isConnected) {
       return;
     }
@@ -70,11 +79,30 @@ class SocketService implements GameSocket, MatchSocket {
         .enableReconnection()
         .setReconnectionDelay(1000)
         .setReconnectionDelayMax(5000)
-        .setReconnectionAttempts(5)
+        .setReconnectionAttempts(15)
         .setAuth({'token': token})
         .build();
 
     _socket = io.io(ApiConfig.baseUrl, options);
+
+    Future<void> refreshToken() async {
+      final provider = _tokenProvider;
+      final sock = _socket;
+      if (provider == null || sock == null || _refreshingAuth) return;
+      _refreshingAuth = true;
+      try {
+        final fresh = await provider();
+        sock.auth = {'token': fresh};
+      } catch (_) {
+        // Keep current token; next attempt will retry.
+      } finally {
+        _refreshingAuth = false;
+      }
+    }
+
+    _socket!.onReconnectAttempt((_) {
+      unawaited(refreshToken());
+    });
 
     _socket!.onConnect((_) {
       _isConnected = true;
@@ -92,6 +120,7 @@ class SocketService implements GameSocket, MatchSocket {
     _socket!.onConnectError((err) {
       _isConnected = false;
       _connectionStateController.add(false);
+      unawaited(refreshToken());
       if (!completer.isCompleted) {
         completer.completeError(
           ApiException(

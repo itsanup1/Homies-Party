@@ -78,18 +78,27 @@ class GamePickTile extends StatelessWidget {
 class GamePicker extends StatelessWidget {
   final String selected;
   final ValueChanged<String> onSelect;
-  const GamePicker({super.key, required this.selected, required this.onSelect});
+  final Set<String>? availableGameIds;
+  const GamePicker({
+    super.key,
+    required this.selected,
+    required this.onSelect,
+    this.availableGameIds,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final visibleGames = availableGameIds == null
+        ? onlineGames
+        : onlineGames.where((g) => availableGameIds!.contains(g.id)).toList();
     final options = [
-      for (final g in onlineGames)
+      for (final g in visibleGames)
         (
           id: g.id,
           emoji: g.emoji,
           title: g.title,
           subtitle: g.minPlayers == g.maxPlayers
-              ? '${g.maxPlayers} players'
+              ? (g.maxPlayers == 1 ? '1 player' : '${g.maxPlayers} players')
               : '${g.minPlayers}-${g.maxPlayers} players',
         ),
       (

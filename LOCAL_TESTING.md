@@ -26,8 +26,10 @@ DEV_AUTH=true DATABASE_URL=$DATABASE_URL npm run dev     # http://localhost:3000
 Use Chrome, one tab per player. The tab picks its player from `?dev=<name>`:
 
 ```bash
-flutter run -d web-server --web-port 8090 --web-hostname localhost
+flutter run -d web-server --web-port 8090 --web-hostname localhost --no-dds
 ```
+> `--no-dds` disables the Dart Development Service proxy on multi-tab `web-server` runs, avoiding `DevHandler: Failed to create WebSocket debug connection: DartDevelopmentServiceException` terminal errors when opening or reloading two browser tabs.
+
 Open `http://localhost:8090/?dev=alice` and `http://localhost:8090/?dev=bob`
 (use a private window for the second if the tabs interfere).
 

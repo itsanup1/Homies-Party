@@ -121,20 +121,31 @@ class _PlayScreenState extends State<PlayScreen> {
               padding: EdgeInsets.all(16),
               child: Text('Pick a game', style: AppTextStyles.title),
             ),
-            for (final g in onlineGames.where((g) => !g.privateOnly))
-              ListTile(
-                key: Key('qm_pick_${g.id}'),
-                title: Text(g.title, style: AppTextStyles.heading),
-                subtitle: Text(
-                  g.minPlayers == g.maxPlayers
-                      ? '${g.maxPlayers} players'
-                      : '${g.minPlayers}-${g.maxPlayers} players',
-                  style: AppTextStyles.caption,
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final g in onlineGames.where((g) => !g.privateOnly))
+                      ListTile(
+                        key: Key('qm_pick_${g.id}'),
+                        title: Text(g.title, style: AppTextStyles.heading),
+                        subtitle: Text(
+                          g.minPlayers == g.maxPlayers
+                              ? (g.maxPlayers == 1
+                                    ? '1 player'
+                                    : '${g.maxPlayers} players')
+                              : '${g.minPlayers}-${g.maxPlayers} players',
+                          style: AppTextStyles.caption,
+                        ),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => Navigator.pop(ctx, g),
+                      ),
+                    const SizedBox(height: 8),
+                  ],
                 ),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => Navigator.pop(ctx, g),
               ),
-            const SizedBox(height: 8),
+            ),
           ],
         ),
       ),

@@ -6,10 +6,21 @@ export const LADDERS: Record<number, number> = { 4: 25, 9: 31, 20: 38, 28: 84, 3
 
 export const TURN_MS = 30_000;
 
+export type SnlMoveEvent = 'move' | 'snake' | 'ladder' | 'overshoot' | 'win';
+
+export interface SnlLastMove {
+  from: number;
+  landed: number;
+  to: number;
+  event: SnlMoveEvent;
+}
+
 export interface SnlState {
   players: { userId: string; position: number }[];
   turn: number; // index into players
   lastRoll: number | null;
+  lastActor?: number | null;
+  lastMove?: SnlLastMove | null;
   winnerId: string | null;
   version: number;
   turnDeadline: number; // epoch ms; after this anyone may report the turn as expired
@@ -20,6 +31,8 @@ export function initSnlState(userIds: string[], now: number, version = 0): SnlSt
     players: userIds.map((userId) => ({ userId, position: 0 })),
     turn: 0,
     lastRoll: null,
+    lastActor: null,
+    lastMove: null,
     winnerId: null,
     version,
     turnDeadline: now + TURN_MS,
@@ -47,13 +60,24 @@ export function applyRoll(prev: SnlState, userId: string, roll: number, activeId
   }
   if (state.players[state.turn].userId !== userId) return { error: 'It is not your turn.' };
 
-  const me = state.players[state.turn];
-  let target = me.position + roll;
-  if (target <= 100) {
-    target = SNAKES[target] ?? LADDERS[target] ?? target;
-    me.position = target;
+  const actorIdx = state.turn;
+  const me = state.players[actorIdx];
+  const from = me.position;
+  const raw = from + roll;
+  let landed = from;
+  let to = from;
+  let event: SnlMoveEvent = 'overshoot';
+
+  if (raw <= 100) {
+    landed = raw;
+    to = SNAKES[raw] ?? LADDERS[raw] ?? raw;
+    me.position = to;
+    event = to === 100 ? 'win' : SNAKES[raw] ? 'snake' : LADDERS[raw] ? 'ladder' : 'move';
   } // overshoot: stay put
+
   state.lastRoll = roll;
+  state.lastActor = actorIdx;
+  state.lastMove = { from, landed, to, event };
   if (me.position === 100) state.winnerId = userId;
   else state.turn = (state.turn + 1) % state.players.length;
   state.turnDeadline = now + TURN_MS;
@@ -74,6 +98,8 @@ export function skipExpiredTurn(prev: SnlState, activeIds: Set<string>, now: num
       state.turn = (state.turn + 1) % state.players.length;
     } while (!activeIds.has(state.players[state.turn].userId));
   }
+  state.lastMove = null;
+  state.lastRoll = null;
   state.turnDeadline = now + TURN_MS;
   state.version++;
   return { state };

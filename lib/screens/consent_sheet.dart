@@ -21,10 +21,14 @@ const ageChoices = {
 
 /// Makes sure the signed-in player has accepted the current terms and given an
 /// age range. Returns true when they may play online. Asks once, only when needed.
-Future<bool> ensureConsent(BuildContext context, ApiClient api) async {
+Future<bool> ensureConsent(
+  BuildContext context,
+  ApiClient api, {
+  Eligibility? prefetched,
+}) async {
   final Eligibility current;
   try {
-    current = await api.getEligibility();
+    current = prefetched ?? await api.getEligibility();
   } catch (_) {
     return true; // Offline or server down: the server still enforces consent.
   }

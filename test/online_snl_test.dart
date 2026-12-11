@@ -1,8 +1,12 @@
 import 'package:classic_ludo/network/network.dart';
 import 'package:classic_ludo/screens/online_snl_screen.dart';
+import 'package:classic_ludo/snl/snl_board_widget.dart';
+import 'package:classic_ludo/snl/snl_dice_widget.dart';
 import 'package:classic_ludo/ui/app_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'helpers/fake_game_socket.dart';
 
 Map<String, dynamic> _server({String? winner, int turn = 0}) => {
       'players': [
@@ -71,6 +75,149 @@ void main() {
       expect(btn.onPressed != null, me == 'a');
       expect(tester.takeException(), isNull);
     }
+  });
+
+  testWidgets('visible dice is present and rolls only on my turn', (tester) async {
+    tester.view.physicalSize = const Size(390 * 2, 844 * 2);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(() => tester.view.resetPhysicalSize());
+
+    final mySock = FakeSocket();
+    await tester.pumpWidget(MaterialApp(
+      home: OnlineSnlScreen(
+        key: const ValueKey('me'),
+        room: _room(_server()),
+        myUserId: 'a',
+        socket: mySock,
+      ),
+    ));
+    await tester.pump();
+    final dice = find.byKey(const Key('online_snl_dice'));
+    expect(dice, findsOneWidget);
+    expect(tester.widget<SnlDiceWidget>(dice).canRoll, isTrue);
+    await tester.tap(dice);
+    await tester.pump();
+    expect(mySock.calls, contains('roll'));
+
+    final theirSock = FakeSocket();
+    await tester.pumpWidget(MaterialApp(
+      home: OnlineSnlScreen(
+        key: const ValueKey('them'),
+        room: _room(_server()),
+        myUserId: 'b',
+        socket: theirSock,
+      ),
+    ));
+    await tester.pump();
+    expect(tester.widget<SnlDiceWidget>(dice).canRoll, isFalse);
+    await tester.tap(dice);
+    await tester.pump();
+    expect(theirSock.calls.where((c) => c == 'roll'), isEmpty);
+  });
+
+  testWidgets('replays server move with ladder event note smoothly', (tester) async {
+    tester.view.physicalSize = const Size(390 * 2, 844 * 2);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(() => tester.view.resetPhysicalSize());
+
+    final sock = FakeSocket();
+    final startState = {
+      'players': [
+        {'userId': 'a', 'position': 0},
+        {'userId': 'b', 'position': 0},
+      ],
+      'turn': 0,
+      'lastRoll': null,
+      'lastActor': null,
+      'lastMove': null,
+      'winnerId': null,
+      'version': 1,
+      'turnDeadline': DateTime.now().millisecondsSinceEpoch + 600000,
+    };
+
+    await tester.pumpWidget(MaterialApp(
+      home: OnlineSnlScreen(
+        room: _room(startState),
+        myUserId: 'a',
+        socket: sock,
+      ),
+    ));
+    await tester.pump();
+
+    sock.stateCtl.add({
+      'code': 'ABC234',
+      'state': {
+        'players': [
+          {'userId': 'a', 'position': 25},
+          {'userId': 'b', 'position': 0},
+        ],
+        'turn': 1,
+        'lastRoll': 4,
+        'lastActor': 0,
+        'lastMove': {'from': 0, 'landed': 4, 'to': 25, 'event': 'ladder'},
+        'winnerId': null,
+        'version': 2,
+        'turnDeadline': DateTime.now().millisecondsSinceEpoch + 600000,
+      },
+    });
+
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1600));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(const Key('online_snl_note'))).data,
+      'You rolled 4 — climbed ladder 4 → 25!',
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('online board and dice do not shift when turn or long status text updates',
+      (tester) async {
+    tester.view.physicalSize = const Size(390 * 2, 844 * 2);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(() => tester.view.resetPhysicalSize());
+
+    final sock = FakeSocket();
+    await tester.pumpWidget(MaterialApp(
+      home: OnlineSnlScreen(
+        room: _room(_server()),
+        myUserId: 'a',
+        socket: sock,
+      ),
+    ));
+    await tester.pump();
+
+    final initialBoard = tester.getRect(find.byType(SnlBoardWidget));
+    final initialDice = tester.getRect(find.byKey(const Key('online_snl_dice')));
+
+    sock.stateCtl.add({
+      'code': 'ABC234',
+      'state': {
+        'players': [
+          {'userId': 'a', 'position': 25},
+          {'userId': 'b', 'position': 100},
+        ],
+        'turn': 1,
+        'lastRoll': 4,
+        'lastActor': 0,
+        'lastMove': {'from': 0, 'landed': 4, 'to': 25, 'event': 'ladder'},
+        'winnerId': null,
+        'version': 4,
+        'turnDeadline': DateTime.now().millisecondsSinceEpoch + 9000,
+      },
+    });
+
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(tester.getRect(find.byType(SnlBoardWidget)), equals(initialBoard));
+    expect(tester.getRect(find.byKey(const Key('online_snl_dice'))), equals(initialDice));
+
+    await tester.pump(const Duration(milliseconds: 1200));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byType(SnlBoardWidget)), equals(initialBoard));
+    expect(tester.getRect(find.byKey(const Key('online_snl_dice'))), equals(initialDice));
+    expect(tester.takeException(), isNull);
   });
 }
 

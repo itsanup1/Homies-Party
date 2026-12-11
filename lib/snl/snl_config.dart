@@ -11,8 +11,7 @@
 /// - Snake heads and ladder bottoms are fully disjoint sets
 ///
 /// Snake heads  : 17, 40, 47, 54, 62, 64, 87, 95
-/// Snake tails  :  7,  3, 26, 34,  7, 18, 24, 56
-///   (Note: 62→7 and 17→7 both tail at 7 – that is permitted)
+/// Snake tails  :  7,  3, 26, 34, 19, 18, 24, 56
 ///
 /// Ladder bottoms: 4,  9, 20, 28, 36, 51, 63, 71
 /// Ladder tops   :25, 31, 38, 84, 58, 67, 81, 91

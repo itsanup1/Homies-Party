@@ -7,6 +7,7 @@ class TokenWidget extends StatefulWidget {
   final int tokenId;
   final double size;
   final bool isMovable;
+  final bool isHome;
   final VoidCallback? onTap;
 
   const TokenWidget({
@@ -15,6 +16,7 @@ class TokenWidget extends StatefulWidget {
     required this.tokenId,
     required this.size,
     this.isMovable = false,
+    this.isHome = false,
     this.onTap,
   });
 
@@ -107,13 +109,16 @@ class _TokenWidgetState extends State<TokenWidget>
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: Colors.white,
-                      width: widget.size * 0.09,
+                      color: widget.isHome
+                          ? const Color(0xFFFDE68A)
+                          : Colors.white,
+                      width: widget.size * 0.1,
                     ),
                     gradient: RadialGradient(
-                      center: const Alignment(-0.3, -0.3),
-                      radius: 0.8,
+                      center: const Alignment(-0.34, -0.34),
+                      radius: 0.85,
                       colors: [
+                        Color.lerp(primary, Colors.white, 0.30)!,
                         primary,
                         dark,
                       ],
@@ -126,24 +131,36 @@ class _TokenWidgetState extends State<TokenWidget>
                   height: widget.size * 0.52,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.white.withValues(alpha: 0.9),
+                    color: Colors.white.withValues(alpha: 0.94),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.2),
+                        color: Colors.black.withValues(alpha: 0.25),
                         blurRadius: 2,
                         offset: const Offset(0, 1),
                       ),
                     ],
                   ),
                   child: Center(
-                    child: Container(
-                      width: widget.size * 0.32,
-                      height: widget.size * 0.32,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: primary,
-                      ),
-                    ),
+                    child: widget.isHome
+                        ? Icon(
+                            Icons.star_rounded,
+                            size: widget.size * 0.36,
+                            color: const Color(0xFFD97706),
+                          )
+                        : Container(
+                            width: widget.size * 0.32,
+                            height: widget.size * 0.32,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: RadialGradient(
+                                center: const Alignment(-0.3, -0.3),
+                                colors: [
+                                  Color.lerp(primary, Colors.white, 0.25)!,
+                                  dark,
+                                ],
+                              ),
+                            ),
+                          ),
                   ),
                 ),
                 // Gloss highlight

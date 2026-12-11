@@ -8,7 +8,7 @@ import '../cornhole/ui/cornhole_mode_select_screen.dart';
 import '../dots_and_boxes/dots_and_boxes_screen.dart';
 import '../pen_fight/pen_fight_mode_select_screen.dart';
 import '../screens/ludo_mode_select_screen.dart';
-import '../snl/snl_game_screen.dart';
+import '../snl/snl_mode_select_screen.dart';
 import '../stack/stack_game_screen.dart';
 import '../tug_of_war/tug_of_war_screen.dart';
 import '../ui/app_palette.dart';
@@ -102,7 +102,7 @@ class GameCatalog {
       category: GameCategory.board,
       minPlayers: 2,
       maxPlayers: 4,
-      hasComputerMode: false,
+      hasComputerMode: true,
       accent: AppPalette.snl,
       gradient: AppPalette.snlGradient,
       glow: AppPalette.snlGlow,
@@ -113,7 +113,7 @@ class GameCatalog {
         'First to reach 100 wins.',
       ],
       duration: '5-15 min',
-      launch: () => const SnlGameScreen(),
+      launch: () => const SnlModeSelectScreen(),
       art: 'assets/images/small/snakes.webp',
     ),
     GameInfo(

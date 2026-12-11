@@ -258,6 +258,31 @@ class ApiClient {
     throw _parseError(response.statusCode, response.body);
   }
 
+  /// Public, no sign-in needed: online games supported by the connected server.
+  Future<List<ServerGameInfo>> getOnlineGames() async {
+    final response = await _httpClient.get(
+      Uri.parse('${ApiConfig.baseUrl}/v1/games'),
+    );
+    if (response.statusCode == 200) {
+      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+      final raw = decoded['games'] as List? ?? const [];
+      return raw
+          .whereType<Map>()
+          .map((m) => ServerGameInfo.fromJson(Map<String, dynamic>.from(m)))
+          .toList();
+    }
+    throw _parseError(response.statusCode, response.body);
+  }
+
+  /// Public, no sign-in needed: checks whether backend DB & migrations are ready.
+  Future<ServerReadiness> checkReadiness() async {
+    final response = await _httpClient.get(
+      Uri.parse('${ApiConfig.baseUrl}/health/ready'),
+    );
+    final decoded = jsonDecode(response.body) as Map<String, dynamic>;
+    return ServerReadiness.fromJson(decoded, statusCode: response.statusCode);
+  }
+
   Future<Eligibility> getEligibility() async =>
       Eligibility.fromJson(await _call('GET', '/v1/me/eligibility'));
 
@@ -645,4 +670,54 @@ class Progress {
   double get fraction => nextLevelXp <= levelStartXp
       ? 0
       : ((xp - levelStartXp) / (nextLevelXp - levelStartXp)).clamp(0, 1);
+}
+
+/// Online game capability advertised by `GET /v1/games`.
+class ServerGameInfo {
+  final String id;
+  final int minPlayers;
+  final int maxPlayers;
+  final bool privateOnly;
+
+  const ServerGameInfo({
+    required this.id,
+    required this.minPlayers,
+    required this.maxPlayers,
+    this.privateOnly = false,
+  });
+
+  factory ServerGameInfo.fromJson(Map<String, dynamic> j) => ServerGameInfo(
+    id: '${j['id'] ?? ''}',
+    minPlayers: (j['minPlayers'] as num?)?.toInt() ?? 2,
+    maxPlayers: (j['maxPlayers'] as num?)?.toInt() ?? 4,
+    privateOnly: j['privateOnly'] == true,
+  );
+}
+
+/// Server readiness status reported by `GET /health/ready`.
+class ServerReadiness {
+  final bool ready;
+  final bool dbOk;
+  final bool schemaOk;
+  final String? schemaStatus;
+  final String? message;
+
+  const ServerReadiness({
+    required this.ready,
+    required this.dbOk,
+    required this.schemaOk,
+    this.schemaStatus,
+    this.message,
+  });
+
+  factory ServerReadiness.fromJson(
+    Map<String, dynamic> j, {
+    int statusCode = 200,
+  }) => ServerReadiness(
+    ready: statusCode == 200 && j['status'] == 'ready',
+    dbOk: j['db'] == 'ok',
+    schemaOk: j['schema'] == 'ok',
+    schemaStatus: j['schema'] as String?,
+    message: j['message'] as String?,
+  );
 }

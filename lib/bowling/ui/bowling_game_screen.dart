@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../services/sound_service.dart';
 import '../ai/bowling_ai.dart';
 import '../bowling_config.dart';
 import '../logic/bowling_scoring.dart';
@@ -135,15 +136,17 @@ class _BowlingGameScreenState extends State<BowlingGameScreen>
 
     final frame = _currentPlayer.frames[_currentFrameIndex];
 
-    // Trigger haptics and native sound
+    // Trigger haptics and Kenney SFX
     if (knockedThisRoll == 10 && _currentRollInFrame == 1) {
       HapticFeedback.heavyImpact();
+      SoundService.instance.playWin();
     } else if (knockedThisRoll > 0) {
       HapticFeedback.mediumImpact();
+      SoundService.instance.playDrop();
     } else {
       HapticFeedback.lightImpact();
+      SoundService.instance.playMiss();
     }
-    SystemSound.play(SystemSoundType.click);
 
     // Record roll
     if (_currentRollInFrame == 1) {

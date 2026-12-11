@@ -50,13 +50,21 @@ class BattleshipShipPainter extends CustomPainter {
         : const Color(0xFF475569);
 
     final hullPaint = Paint()
-      ..color = hullColor
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Color.lerp(hullColor, Colors.white, 0.22)!,
+          hullColor,
+          Color.lerp(hullColor, Colors.black, 0.28)!,
+        ],
+      ).createShader(Rect.fromLTWH(0, 0, lengthPx, widthPx))
       ..style = PaintingStyle.fill;
 
     final borderPaint = Paint()
-      ..color = accentColor.withValues(alpha: 0.8)
+      ..color = accentColor.withValues(alpha: 0.9)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0;
+      ..strokeWidth = 1.2;
 
     final detailPaint = Paint()
       ..color = detailColor

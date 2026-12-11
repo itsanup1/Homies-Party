@@ -17,6 +17,43 @@ const gamePhrases = [
   'Oops!',
 ];
 
+/// Compact indicator shown in the top bar only when the real-time socket drops.
+/// Tapping triggers an immediate resync.
+class OnlineConnectionBanner extends StatelessWidget {
+  final OnlineGameSession session;
+  const OnlineConnectionBanner({super.key, required this.session});
+
+  @override
+  Widget build(BuildContext context) {
+    if (session.connected) return const SizedBox.shrink();
+    return GestureDetector(
+      key: const Key('online_reconnecting_pill'),
+      onTap: session.resync,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          color: AppPalette.warning.withValues(alpha: 0.2),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppPalette.warning, width: 1.5),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.wifi_off_rounded, size: 14, color: AppPalette.warning),
+            const SizedBox(width: 5),
+            Text(
+              'Reconnecting',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.caption.copyWith(color: AppPalette.warning),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Reaction buttons plus a short feed of what other players just sent.
 class OnlineReactions extends StatelessWidget {
   final OnlineGameSession session;

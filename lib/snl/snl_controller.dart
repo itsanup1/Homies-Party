@@ -28,29 +28,47 @@ class SnlController extends ChangeNotifier {
   final Duration autoSkipDuration;
 
   bool _isProcessingAction = false;
+  bool _vsComputer = false;
   int _actionSequence = 0;
+
+  // Lightweight match statistics for the end-of-game summary
+  int totalRolls = 0;
+  int laddersClimbed = 0;
+  int snakesHit = 0;
 
   SnlController({
     int playerCount = 4,
+    bool vsComputer = false,
     List<PlayerColor>? customColors,
     Random? random,
     this.enableDelays = true,
-    this.rollDuration = const Duration(milliseconds: 280),
+    this.rollDuration = const Duration(milliseconds: 300),
     this.stepDuration = const Duration(milliseconds: 90),
-    this.slideDelay = const Duration(milliseconds: 350),
-    this.autoSkipDuration = const Duration(milliseconds: 700),
+    this.slideDelay = const Duration(milliseconds: 220),
+    this.autoSkipDuration = const Duration(milliseconds: 650),
   }) : _random = random ?? Random() {
-    initGame(playerCount: playerCount, customColors: customColors);
+    initGame(
+      playerCount: playerCount,
+      vsComputer: vsComputer,
+      customColors: customColors,
+    );
   }
 
   SnlGameState get state => _state;
   bool get isProcessingAction => _isProcessingAction;
+  bool get vsComputer => _vsComputer;
 
   /// Initialises a new game.
   /// 2 players: Red & Yellow.
   /// 3 players: Red, Green, Yellow.
   /// 4 players: Red, Green, Yellow, Blue.
-  void initGame({int playerCount = 4, List<PlayerColor>? customColors}) {
+  /// When [vsComputer] is true, seat 0 is human ("You") and seats 1..n-1 are CPU bots.
+  void initGame({
+    int playerCount = 4,
+    bool vsComputer = false,
+    List<PlayerColor>? customColors,
+  }) {
+    _vsComputer = vsComputer;
     final List<PlayerColor> colors;
     if (customColors != null && customColors.isNotEmpty) {
       colors = customColors;
@@ -72,15 +90,32 @@ class SnlController extends ChangeNotifier {
       }
     }
 
-    final players = colors.map(SnlPlayer.initial).toList();
+    final players = <SnlPlayer>[
+      for (int i = 0; i < colors.length; i++)
+        SnlPlayer.initial(
+          colors[i],
+          isBot: vsComputer && i > 0,
+          name: vsComputer
+              ? (i == 0
+                  ? 'You'
+                  : (colors.length == 2 ? 'CPU' : 'Bot $i'))
+              : null,
+        ),
+    ];
+
     _actionSequence++;
     _isProcessingAction = false;
+    totalRolls = 0;
+    laddersClimbed = 0;
+    snakesHit = 0;
 
     _state = SnlGameState(
       players: players,
       currentPlayerIndex: 0,
       phase: SnlTurnPhase.waitingForRoll,
-      message: "${players[0].name}'s turn. Roll the dice!",
+      message: vsComputer
+          ? 'Your turn — tap the dice to roll!'
+          : "${players[0].name}'s turn. Roll the dice!",
       actionSequenceId: _actionSequence,
     );
 
@@ -100,6 +135,7 @@ class SnlController extends ChangeNotifier {
 
     _isProcessingAction = true;
     final currentSeq = ++_actionSequence;
+    totalRolls++;
 
     _state = _state.copyWith(
       phase: SnlTurnPhase.rollingDice,
@@ -120,7 +156,7 @@ class SnlController extends ChangeNotifier {
     _state = _state.copyWith(
       diceValue: rolled,
       phase: SnlTurnPhase.animatingMove,
-      message: '${_state.currentPlayer.name} rolled a $rolled! Moving...',
+      message: '${_state.currentPlayer.name} rolled $rolled!',
       actionSequenceId: currentSeq,
     );
     notifyListeners();
@@ -134,14 +170,14 @@ class SnlController extends ChangeNotifier {
     final player = _state.players[playerIndex];
     final currentPos = player.position;
 
-    // Calculate raw target
     final rawTarget = currentPos + rolled;
 
     // Overshoot check: if rawTarget > 100, stay in place
     if (rawTarget > 100) {
       _state = _state.copyWith(
-        phase: SnlTurnPhase.animatingMove, // Remain animating so roll button is locked
-        message: 'Rolled ${_state.diceValue}. Overshoot! Need exact roll to reach 100.',
+        phase: SnlTurnPhase.animatingMove,
+        message:
+            'Rolled $rolled — overshot 100! Need exact ${100 - currentPos} to win.',
         actionSequenceId: currentSeq,
       );
       notifyListeners();
@@ -173,7 +209,6 @@ class SnlController extends ChangeNotifier {
       }
     }
 
-    // Resolve landing: snake, ladder, win, or plain cell
     await _resolveLanding(playerIndex, rawTarget, currentSeq);
   }
 
@@ -183,7 +218,6 @@ class SnlController extends ChangeNotifier {
     int currentSeq,
   ) async {
     if (landedCell == 100) {
-      // Player reached cell 100 and wins!
       final updatedPlayers = List<SnlPlayer>.from(_state.players);
       updatedPlayers[playerIndex] =
           updatedPlayers[playerIndex].copyWith(hasWon: true, position: 100);
@@ -192,8 +226,9 @@ class SnlController extends ChangeNotifier {
         players: updatedPlayers,
         winner: updatedPlayers[playerIndex],
         phase: SnlTurnPhase.gameWon,
-        message:
-            '🎉 ${updatedPlayers[playerIndex].name} reached 100 and wins! 🎉',
+        message: updatedPlayers[playerIndex].name == 'You'
+            ? 'You reached 100 and won!'
+            : '${updatedPlayers[playerIndex].name} reached 100 and wins!',
         actionSequenceId: currentSeq,
       );
       _isProcessingAction = false;
@@ -204,9 +239,10 @@ class SnlController extends ChangeNotifier {
     // Check for snake
     final snakeTail = SnlConfig.snakeTail(landedCell);
     if (snakeTail != null) {
+      snakesHit++;
       _state = _state.copyWith(
         phase: SnlTurnPhase.animatingSnake,
-        message: '🐍 Snake! Sliding down from $landedCell to $snakeTail...',
+        message: 'Snake at $landedCell! Sliding down to $snakeTail...',
         actionSequenceId: currentSeq,
       );
       notifyListeners();
@@ -221,15 +257,14 @@ class SnlController extends ChangeNotifier {
           updatedPlayers[playerIndex].copyWith(position: snakeTail);
       _state = _state.copyWith(
         players: updatedPlayers,
-        phase: SnlTurnPhase.animatingSnake, // Remain animating until turn passes
-        message:
-            '🐍 Snake! Slid down to $snakeTail.',
+        phase: SnlTurnPhase.animatingSnake,
+        message: 'Slid down from $landedCell to $snakeTail!',
         actionSequenceId: currentSeq,
       );
       notifyListeners();
 
       if (enableDelays) {
-        await Future<void>.delayed(const Duration(milliseconds: 300));
+        await Future<void>.delayed(const Duration(milliseconds: 580));
         if (currentSeq != _actionSequence) return;
       }
 
@@ -241,9 +276,10 @@ class SnlController extends ChangeNotifier {
     // Check for ladder
     final ladderTop = SnlConfig.ladderTop(landedCell);
     if (ladderTop != null) {
+      laddersClimbed++;
       _state = _state.copyWith(
         phase: SnlTurnPhase.animatingLadder,
-        message: '🪜 Ladder! Climbing up from $landedCell to $ladderTop...',
+        message: 'Ladder at $landedCell! Climbing up to $ladderTop...',
         actionSequenceId: currentSeq,
       );
       notifyListeners();
@@ -258,14 +294,14 @@ class SnlController extends ChangeNotifier {
           updatedPlayers[playerIndex].copyWith(position: ladderTop);
       _state = _state.copyWith(
         players: updatedPlayers,
-        phase: SnlTurnPhase.animatingLadder, // Remain animating until turn passes
-        message: '🪜 Climbed ladder to $ladderTop!',
+        phase: SnlTurnPhase.animatingLadder,
+        message: 'Climbed ladder from $landedCell to $ladderTop!',
         actionSequenceId: currentSeq,
       );
       notifyListeners();
 
       if (enableDelays) {
-        await Future<void>.delayed(const Duration(milliseconds: 300));
+        await Future<void>.delayed(const Duration(milliseconds: 580));
         if (currentSeq != _actionSequence) return;
       }
 
@@ -276,26 +312,29 @@ class SnlController extends ChangeNotifier {
 
     // Normal landing on cell without snake or ladder
     if (enableDelays) {
-      await Future<void>.delayed(const Duration(milliseconds: 250));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
       if (currentSeq != _actionSequence) return;
     }
 
-    // Turn passes deterministically to next player
     _advanceToNextPlayer();
     _isProcessingAction = false;
   }
 
   /// Advances turn strictly in sequence: Player 0 → 1 → 2 → 3 → 0.
   void _advanceToNextPlayer() {
-    final nextIndex =
-        (_state.currentPlayerIndex + 1) % _state.players.length;
+    _isProcessingAction = false;
+    final nextIndex = (_state.currentPlayerIndex + 1) % _state.players.length;
     final nextPlayer = _state.players[nextIndex];
 
     _state = _state.copyWith(
       currentPlayerIndex: nextIndex,
       clearDiceValue: true,
       phase: SnlTurnPhase.waitingForRoll,
-      message: "${nextPlayer.name}'s turn. Roll the dice!",
+      message: nextPlayer.isBot
+          ? '${nextPlayer.name} is getting ready...'
+          : (nextPlayer.name == 'You'
+              ? 'Your turn — tap the dice to roll!'
+              : "${nextPlayer.name}'s turn. Roll the dice!"),
       actionSequenceId: _actionSequence,
     );
     notifyListeners();

@@ -10,8 +10,12 @@ Future<UserProfile> connectOnline({
   AuthService? auth,
   SocketService? socket,
 }) async {
-  final profile = await (api ?? ApiClient()).authenticateGuest();
-  final token = await (auth ?? AuthService()).getIdToken();
-  await (socket ?? SocketService()).connect(token);
+  final authSvc = auth ?? AuthService();
+  final profile = await (api ?? ApiClient(authService: authSvc)).authenticateGuest();
+  final token = await authSvc.getIdToken();
+  await (socket ?? SocketService()).connect(
+    token,
+    tokenProvider: () => authSvc.getIdToken(forceRefresh: true),
+  );
   return profile;
 }

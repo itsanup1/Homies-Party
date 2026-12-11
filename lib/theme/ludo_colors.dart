@@ -8,7 +8,7 @@ class LudoColors {
   static const Color backgroundBottom = Color(0xFF020617);
   static const Color boardBackground = Color(0xFFF8FAFC);
   static const Color boardBorder = Color(0xFF334155);
-  static const Color cellBorder = Color(0xFFE2E8F0);
+  static const Color cellBorder = Color(0xFF94A3B8);
   static const Color cellDefault = Color(0xFFFFFFFF);
 
   // Player Colors - Vibrant Modern Palette

@@ -8,8 +8,10 @@ import 'models/room.dart';
 /// What an online game needs from the real-time connection. [SocketService]
 /// implements it; tests use a fake.
 abstract class GameSocket {
+  bool get isConnected;
   Stream<Map<String, dynamic>> get onGameState;
   Stream<bool> get onConnectionStateChanged;
+  Stream<Room> get onRoomUpdated;
   Future<Room> subscribeToRoom(String code);
   Future<void> rollDice(String code, {int? expectedRevision});
   Future<void> move(
@@ -45,9 +47,11 @@ class OnlineGameSession extends ChangeNotifier {
   Map<String, dynamic> state;
   String? error;
   bool busy = false;
+  bool connected;
 
   StreamSubscription<Map<String, dynamic>>? _stateSub;
   StreamSubscription<bool>? _connSub;
+  StreamSubscription<Room>? _roomSub;
   StreamSubscription<Map<String, dynamic>>? _reactSub;
   Timer? _skipTimer;
   bool _disposed = false;
@@ -64,7 +68,8 @@ class OnlineGameSession extends ChangeNotifier {
     required this.socket,
     this.skipSlack = const Duration(milliseconds: 300),
     this.reactionLife = const Duration(seconds: 3),
-  }) : state = room.gameState! {
+  }) : state = room.gameState!,
+       connected = socket.isConnected {
     _reactSub = socket.onReaction.listen((e) {
       final emoji = e['emoji'];
       final who = e['userId'];
@@ -83,8 +88,18 @@ class OnlineGameSession extends ChangeNotifier {
       if (e['code'] != room.code || e['state'] is! Map) return;
       _apply(Map<String, dynamic>.from(e['state'] as Map));
     });
+    _roomSub = socket.onRoomUpdated.listen((updated) {
+      if (_disposed || updated.code != room.code) return;
+      room = updated;
+      notifyListeners();
+    });
     // A reconnect creates a new socket: re-join the room channel and resync.
     _connSub = socket.onConnectionStateChanged.listen((up) {
+      if (_disposed) return;
+      if (connected != up) {
+        connected = up;
+        notifyListeners();
+      }
       if (up) resync();
     });
     _scheduleSkip();
@@ -114,6 +129,16 @@ class OnlineGameSession extends ChangeNotifier {
 
   /// Everyone plays at once (Word Rush, Bluff & Vote): there is no turn to wait for.
   bool get simultaneous => state['simultaneous'] == true;
+
+  bool get hasTurnTimer => state['turnDeadline'] is num;
+
+  int get secondsLeft {
+    final dl = state['turnDeadline'];
+    if (dl is! num) return 0;
+    return ((dl.toInt() - DateTime.now().millisecondsSinceEpoch) / 1000)
+        .ceil()
+        .clamp(0, 999);
+  }
 
   /// Index of [userId] in the player list, or -1.
   int indexOf(String? userId) =>
@@ -172,9 +197,14 @@ class OnlineGameSession extends ChangeNotifier {
   Future<void> resync() async {
     try {
       final fresh = await socket.subscribeToRoom(room.code);
-      if (!_disposed && fresh.gameState != null) {
+      if (!_disposed) {
         room = fresh;
-        _apply(fresh.gameState!);
+        connected = true;
+        if (fresh.gameState != null) {
+          _apply(fresh.gameState!);
+        } else {
+          notifyListeners();
+        }
       }
     } catch (_) {
       // Offline: keep showing the last known state; the next reconnect resyncs.
@@ -219,6 +249,7 @@ class OnlineGameSession extends ChangeNotifier {
     _disposed = true;
     _stateSub?.cancel();
     _connSub?.cancel();
+    _roomSub?.cancel();
     _reactSub?.cancel();
     _skipTimer?.cancel();
     super.dispose();

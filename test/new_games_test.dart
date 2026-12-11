@@ -1,13 +1,20 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
 import 'package:classic_ludo/catalog/game_catalog.dart';
 import 'package:classic_ludo/dots_and_boxes/dots_and_boxes_logic.dart';
 import 'package:classic_ludo/dots_and_boxes/dots_and_boxes_screen.dart';
 import 'package:classic_ludo/screens/app_shell.dart';
+import 'package:classic_ludo/services/sound_service.dart';
 import 'package:classic_ludo/stack/stack_game_screen.dart';
 import 'package:classic_ludo/stack/stack_logic.dart';
 import 'package:classic_ludo/tug_of_war/tug_of_war_logic.dart';
 import 'package:classic_ludo/tug_of_war/tug_of_war_screen.dart';
+import 'package:classic_ludo/ui/components/game_detail_sheet.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   group('Stack (Tower Builder)', () {
@@ -250,6 +257,102 @@ void main() {
       expect(find.byKey(const Key('games_stack_card')), findsOneWidget);
       expect(find.byKey(const Key('games_dots_and_boxes_card')), findsOneWidget);
       expect(find.byKey(const Key('games_tug_of_war_card')), findsOneWidget);
+      expect(t.takeException(), isNull);
+    });
+  });
+
+  group('Cleanup & Polish', () {
+    test('SoundService persists on/off preference and never throws on playback', () async {
+      SharedPreferences.setMockInitialValues({});
+      await SoundService.instance.setEnabled(false);
+      expect(SoundService.instance.enabled.value, isFalse);
+      SoundService.instance.playClick();
+      SoundService.instance.playWin();
+
+      await SoundService.instance.setEnabled(true);
+      expect(SoundService.instance.enabled.value, isTrue);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool(SoundService.prefKey), isTrue);
+    });
+
+    testWidgets('GameDetailSheet fixes 1 Player grammar and shows Play online for online games', (t) async {
+      final stackGame = GameCatalog.all.firstWhere((g) => g.id == 'stack');
+      final ludoGame = GameCatalog.all.firstWhere((g) => g.id == 'ludo');
+      final tugGame = GameCatalog.all.firstWhere((g) => g.id == 'tug_of_war');
+
+      await t.pumpWidget(MaterialApp(home: Scaffold(body: SingleChildScrollView(child: GameDetailSheet(game: stackGame)))));
+      expect(find.text('1 PLAYER'), findsOneWidget);
+      expect(find.byKey(const Key('sheet_online')), findsNothing);
+
+      await t.pumpWidget(MaterialApp(home: Scaffold(body: SingleChildScrollView(child: GameDetailSheet(game: ludoGame)))));
+      expect(find.byKey(const Key('sheet_online')), findsOneWidget);
+
+      await t.pumpWidget(MaterialApp(home: Scaffold(body: SingleChildScrollView(child: GameDetailSheet(game: tugGame)))));
+      expect(find.byKey(const Key('sheet_online')), findsNothing);
+    });
+
+    testWidgets('Tap Tug-of-War uses Kenney sprites and captures screenshot', (t) async {
+      t.view.physicalSize = const Size(360 * 2, 640 * 2);
+      t.view.devicePixelRatio = 2.0;
+      addTearDown(() => t.view.resetPhysicalSize());
+
+      final boundaryKey = GlobalKey();
+      final game = TugOfWarGame();
+      await t.pumpWidget(
+        MaterialApp(
+          home: RepaintBoundary(
+            key: boundaryKey,
+            child: TugOfWarScreen(game: game, skipCountdown: true),
+          ),
+        ),
+      );
+      await t.pump(const Duration(milliseconds: 50));
+      expect(find.byKey(const Key('tug_p1_sprite')), findsOneWidget);
+      expect(find.byKey(const Key('tug_p2_sprite')), findsOneWidget);
+      await t.tap(find.byKey(const Key('tug_p2_zone')));
+      await t.pump(const Duration(milliseconds: 50));
+      expect(game.p2Taps, 1);
+
+      await t.runAsync(() async {
+        final boundary = boundaryKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
+        final img = await boundary.toImage(pixelRatio: 2.0);
+        final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
+        File('test/screenshots/tug_of_war_360x640.png')
+            .writeAsBytesSync(bytes!.buffer.asUint8List());
+      });
+      expect(t.takeException(), isNull);
+    });
+
+    testWidgets('Crane Tower Rush renders upgraded crane & captures screenshot', (t) async {
+      t.view.physicalSize = const Size(360 * 2, 640 * 2);
+      t.view.devicePixelRatio = 2.0;
+      addTearDown(() => t.view.resetPhysicalSize());
+
+      final boundaryKey = GlobalKey();
+      final game = StackGame();
+      game.activeLeft = game.tower.last.left;
+      game.drop();
+      game.activeLeft = game.tower.last.left + 0.06;
+      game.drop();
+      game.step(0.04);
+
+      await t.pumpWidget(
+        MaterialApp(
+          home: RepaintBoundary(
+            key: boundaryKey,
+            child: StackGameScreen(game: game),
+          ),
+        ),
+      );
+      await t.pump(const Duration(milliseconds: 50));
+
+      await t.runAsync(() async {
+        final boundary = boundaryKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
+        final img = await boundary.toImage(pixelRatio: 2.0);
+        final bytes = await img.toByteData(format: ui.ImageByteFormat.png);
+        File('test/screenshots/crane_tower_rush_360x640.png')
+            .writeAsBytesSync(bytes!.buffer.asUint8List());
+      });
       expect(t.takeException(), isNull);
     });
   });
