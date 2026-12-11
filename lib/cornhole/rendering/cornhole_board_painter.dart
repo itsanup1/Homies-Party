@@ -122,8 +122,25 @@ class CornholeBoardPainter extends CustomPainter {
     for (double y = 0; y < size.height; y += 40.0) {
       canvas.drawRect(Rect.fromLTWH(0, y, size.width, 20.0), stripePaint);
     }
+    // Crisp lawn court boundary accent
+    final courtDot = Paint()..color = Colors.white.withValues(alpha: 0.18);
+    for (double y = 24; y < size.height - 24; y += 28) {
+      canvas.drawCircle(Offset(14, y), 1.4, courtDot);
+      canvas.drawCircle(Offset(size.width - 14, y), 1.4, courtDot);
+    }
 
-    // Soft perimeter vignette
+    // Soft perimeter vignette + warm afternoon sunbeam
+    final sunPaint = Paint()
+      ..shader = RadialGradient(
+        center: const Alignment(-0.4, -0.5),
+        radius: 0.9,
+        colors: [
+          const Color(0xFFFDE047).withValues(alpha: 0.14),
+          Colors.transparent,
+        ],
+      ).createShader(lawnRect);
+    canvas.drawRect(lawnRect, sunPaint);
+
     final vignettePaint = Paint()
       ..shader = RadialGradient(
         center: Alignment.center,

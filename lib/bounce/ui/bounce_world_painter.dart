@@ -84,6 +84,35 @@ class BounceWorldPainter extends CustomPainter {
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
     canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), skyPaint);
 
+    // Atmospheric sun/moon bloom
+    canvas.drawCircle(
+      Offset(size.width * 0.78, size.height * 0.20),
+      size.width * 0.22,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            Colors.white.withValues(alpha: 0.26),
+            Colors.transparent,
+          ],
+        ).createShader(
+          Rect.fromCircle(
+            center: Offset(size.width * 0.78, size.height * 0.20),
+            radius: size.width * 0.22,
+          ),
+        ),
+    );
+    // Soft parallax clouds
+    final cloudPaint = Paint()..color = Colors.white.withValues(alpha: 0.12);
+    final cShift = (cameraOffset.x * 0.08) % (size.width + 160);
+    for (var i = 0; i < 3; i++) {
+      final cx = ((i * 190.0 - cShift) % (size.width + 160)) - 80;
+      final cy = size.height * (0.14 + (i % 2) * 0.09);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx, cy), width: 78, height: 22), const Radius.circular(11)),
+        cloudPaint,
+      );
+    }
+
     // Distant mountain silhouette 1 (moves at 0.15x camera speed)
     final distantPaint = Paint()..color = theme.distantHills.withValues(alpha: 0.85);
     final dX = (cameraOffset.x * 0.15) % size.width;

@@ -151,12 +151,40 @@ class _WyrGameScreenState extends State<WyrGameScreen> {
       padding: const EdgeInsets.all(20),
       child: SizedBox.expand(
         child: Center(
-          child: Text(
-            text,
-            textAlign: TextAlign.center,
-            style: AppTextStyles.title.copyWith(
-              color: AppPalette.ink,
-              fontSize: 25,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 260),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: AppPalette.ink.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      index == 0 ? 'OPTION A' : 'OPTION B',
+                      style: AppTextStyles.caption.copyWith(
+                        color: AppPalette.ink,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 0.8,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    text,
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.title.copyWith(
+                      color: AppPalette.ink,
+                      fontSize: 23,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -265,15 +293,28 @@ class _WyrGameScreenState extends State<WyrGameScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          winners.length == 1
-              ? '${winners.first} wins!'
-              : "It's a tie: ${winners.join(' and ')}",
-          key: const Key('wyr_winner'),
-          style: AppTextStyles.title.copyWith(
-            color: AppPalette.confetti,
-            fontSize: 30,
-          ),
+        Row(
+          children: [
+            Image.asset(
+              'assets/games/objects/custom_3d/trophy_gold.png',
+              width: 44,
+              height: 44,
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                winners.length == 1
+                    ? '${winners.first} wins!'
+                    : "It's a tie: ${winners.join(' and ')}",
+                key: const Key('wyr_winner'),
+                style: AppTextStyles.title.copyWith(
+                  color: AppPalette.confetti,
+                  fontSize: 28,
+                ),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 16),
         Expanded(

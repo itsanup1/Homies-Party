@@ -18,7 +18,7 @@ class GameDetailsScreen extends StatelessWidget {
   bool get _hasOnline => onlineGames.any((g) => g.id == game.id);
 
   String get _players => game.minPlayers == game.maxPlayers
-      ? '${game.maxPlayers} players'
+      ? (game.maxPlayers == 1 ? '1 player' : '${game.maxPlayers} players')
       : '${game.minPlayers}-${game.maxPlayers} players';
 
   List<String> get _modes => [

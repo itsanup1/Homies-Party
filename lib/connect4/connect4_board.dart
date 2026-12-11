@@ -73,11 +73,16 @@ class ConnectFourBoard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: AppPalette.sky,
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF3DB8FF), Color(0xFF0284C7), Color(0xFF0369A1)],
+        ),
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: AppPalette.ink, width: 3),
         boxShadow: const [
           BoxShadow(color: AppPalette.ink, offset: Offset(0, 6)),
+          BoxShadow(color: Colors.black38, blurRadius: 14, offset: Offset(0, 10)),
         ],
       ),
       child: LayoutBuilder(
@@ -157,19 +162,42 @@ class _Cell extends StatelessWidget {
   Widget build(BuildContext context) {
     final hole = Container(
       margin: const EdgeInsets.all(3),
-      decoration: const BoxDecoration(color: c4Hole, shape: BoxShape.circle),
+      decoration: BoxDecoration(
+        gradient: RadialGradient(
+          center: const Alignment(0.15, 0.2),
+          radius: 0.9,
+          colors: [
+            c4Hole,
+            Color.lerp(c4Hole, Colors.black, 0.45)!,
+          ],
+        ),
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.black.withValues(alpha: 0.55), width: 1.8),
+      ),
     );
     if (owner == 0) return hole;
 
+    final base = owner == 1 ? c4Player1 : c4Player2;
     Widget disc = Container(
       margin: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: owner == 1 ? c4Player1 : c4Player2,
+        gradient: RadialGradient(
+          center: const Alignment(-0.35, -0.35),
+          radius: 0.85,
+          colors: [
+            Color.lerp(base, Colors.white, 0.28)!,
+            base,
+            Color.lerp(base, Colors.black, 0.22)!,
+          ],
+        ),
         shape: BoxShape.circle,
         border: Border.all(
           color: highlight ? AppPalette.cream : AppPalette.ink,
           width: highlight ? 4 : 2.5,
         ),
+        boxShadow: highlight
+            ? [BoxShadow(color: AppPalette.cream.withValues(alpha: 0.6), blurRadius: 10)]
+            : null,
       ),
       child: Center(
         child: FractionallySizedBox(

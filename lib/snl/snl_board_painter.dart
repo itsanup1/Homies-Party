@@ -44,6 +44,13 @@ class SnlBoardPainter extends CustomPainter {
             Rect.fromLTWH(col * cellW, row * cellH, cellW, cellH);
         final isLight = (row + col).isEven;
         canvas.drawRect(rect, isLight ? lightPaint : darkPaint);
+        canvas.drawLine(
+          rect.topLeft,
+          rect.topRight,
+          Paint()
+            ..color = Colors.white.withValues(alpha: 0.35)
+            ..strokeWidth = 1.0,
+        );
         canvas.drawRect(rect, borderPaint);
 
         // Cell number
@@ -52,6 +59,17 @@ class SnlBoardPainter extends CustomPainter {
             ? boardRow * 10 + col + 1
             : boardRow * 10 + (9 - col) + 1;
 
+        if (cellNum == 100) {
+          canvas.drawRect(
+            rect.deflate(1.5),
+            Paint()..color = const Color(0xFFF59E0B).withValues(alpha: 0.35),
+          );
+        } else if (cellNum == 1) {
+          canvas.drawRect(
+            rect.deflate(1.5),
+            Paint()..color = const Color(0xFF10B981).withValues(alpha: 0.25),
+          );
+        }
         _drawCellNumber(canvas, cellNum, rect);
       }
     }
@@ -119,11 +137,29 @@ class SnlBoardPainter extends CustomPainter {
     final perpY = dx / len;
     final halfWidth = cellW * 0.12;
 
+    final shadowPaint = Paint()
+      ..color = Colors.black.withValues(alpha: 0.22)
+      ..strokeWidth = cellW * 0.08
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+
     final sidePaint = Paint()
       ..color = SnlColors.ladderSide
       ..strokeWidth = cellW * 0.065
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;
+
+    // Drop shadows for side rails
+    canvas.drawLine(
+      Offset(bCenter.dx + perpX * halfWidth + 1.5, bCenter.dy + perpY * halfWidth + 2),
+      Offset(tCenter.dx + perpX * halfWidth + 1.5, tCenter.dy + perpY * halfWidth + 2),
+      shadowPaint,
+    );
+    canvas.drawLine(
+      Offset(bCenter.dx - perpX * halfWidth + 1.5, bCenter.dy - perpY * halfWidth + 2),
+      Offset(tCenter.dx - perpX * halfWidth + 1.5, tCenter.dy - perpY * halfWidth + 2),
+      shadowPaint,
+    );
 
     // Two side rails
     canvas.drawLine(
@@ -226,23 +262,30 @@ class SnlBoardPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round,
     );
 
-    // Head circle
+    // Head shadow & shaded circle
+    canvas.drawCircle(
+      Offset(hCenter.dx + 1.5, hCenter.dy + 2),
+      cellW * 0.19,
+      Paint()..color = Colors.black.withValues(alpha: 0.25),
+    );
     canvas.drawCircle(
       hCenter,
       cellW * 0.18,
       Paint()..color = SnlColors.snakeHead,
     );
-    // Head eye
-    canvas.drawCircle(
-      Offset(hCenter.dx + cellW * 0.06, hCenter.dy - cellW * 0.06),
-      cellW * 0.05,
-      Paint()..color = Colors.white,
-    );
-    canvas.drawCircle(
-      Offset(hCenter.dx + cellW * 0.06, hCenter.dy - cellW * 0.06),
-      cellW * 0.025,
-      Paint()..color = Colors.black,
-    );
+    // Twin eyes for expressive character
+    for (final ex in [-cellW * 0.065, cellW * 0.065]) {
+      canvas.drawCircle(
+        Offset(hCenter.dx + ex, hCenter.dy - cellW * 0.05),
+        cellW * 0.048,
+        Paint()..color = Colors.white,
+      );
+      canvas.drawCircle(
+        Offset(hCenter.dx + ex, hCenter.dy - cellW * 0.05),
+        cellW * 0.024,
+        Paint()..color = Colors.black,
+      );
+    }
   }
 
   @override

@@ -1,9 +1,9 @@
 # Implementation & Verification Status Report
 ## Homies Party — Complete Social Gaming Universe
 
-> **Verification Timestamp**: December 6, 2026 (Phase 1 Live Backend & Firebase Verified)  
-> **Flutter Static Analysis**: `flutter analyze --no-pub` — **0 issues found**  
-> **Flutter Test Suite**: **519 passed, 1 skipped** (`pen_fight_calibration_test.dart` benchmark), **0 failed**  
+> **Verification Timestamp**: December 9, 2026 (3D/2.5D Visual Polish Across All 13 Games)  
+> **Flutter Static Analysis**: `flutter analyze --no-pub` — **0 issues found** (`13.3s`)  
+> **Flutter Test Suite**: **524 passed, 1 skipped** (`pen_fight_calibration_test.dart` benchmark), **0 failed** (`27s`)  
 > **Backend Unit & Engine Tests**: `typecheck`, `test:snl`, `test:ratelimit`, `test:games`, `test:ludo`, `test:matchmaking`, `test:party`, `test:wordbluff` **PASS**  
 > **Backend PostgreSQL + Socket.IO + Real Firebase Live Tests**: `npm run migrate:up` (24 tables), `test:guest`, `test:rooms`, `test:realtime`, `test:integration`, `test:universe`, and `test:live` **ALL PASSED** — see [PHASE1_REPORT.md](PHASE1_REPORT.md)  
 > **Debug APK**: `build\app\outputs\flutter-apk\app-debug.apk` built cleanly (`53.6s`)  
@@ -33,18 +33,34 @@
 - **Discover & Party (`PlayScreen` + `mystery_room_screen.dart` in `app_shell.dart`)**: Real `QuickMatchScreen`, live `MysteryRoomScreen` (temporary alias, mute, report/block, mutual reveal), live `Gaming Buddies` intent matching, plus Party Invite & Room Code.
 - **Friends (`social_screen.dart` + `direct_message_screen.dart`)**: Friend requests, real online/offline presence, block/report, and real-time 1-on-1 text messaging with persistence and read receipts.
 - **Profile (`account_screen.dart`)**: Avatar presets, display name, bio, gaming interests, Arcade Passport Stamps, XP/progress, data export, and account deletion.
-- **Three Newly Added Games**:
-  - **Crane Tower Rush** (`lib/stack/`, `id: 'stack'`): Upgraded construction-crane shipping-container stacking game with animated tower crane (lattice mast, moving trolley, cable, hook), smooth container drops, rotating/falling sliced offcuts, tower wobble, combo multipliers, height-reactive sky transitions, Start/Pause/Game-Over overlays, and persistent best score.
-  - **Dots & Boxes** (`lib/dots_and_boxes/`): 2-player local pass-and-play with box-completion extra turns and tie detection.
-  - **Tap Tug-of-War** (`lib/tug_of_war/`): 2-player simultaneous multi-touch face-to-face duel with per-pointer zone tracking, countdown, rematch, and exit.
+- **Visual Polish Across All 13 Games + Blender 3D Props**:
+  - **Blender 5.3.0 3D Renders (`assets/games/objects/custom_3d/`)**: Rendered `trophy_gold.png` and `crown_gold.png` (256x256 transparent RGBA PNGs) for win/record overlays.
+  - **Crane Tower Rush**: True 3D isometric-perspective shipping containers (visible top roof ribs, right side locking-bar doors, corrugated front ribs, stencil plate, corner castings, and contact shadows), 3D back-chord crane mast/jib boom, full twin-cable + sheave-hook + spreader clearance (`containerY = jibY + 56`), lit city skyline, and 3D crown/trophy overlays (preserving `_baseSpeed = 0.16` and `jibY = h * 0.225`).
+  - **Tap Tug-of-War**: 2.5D outdoor park/stadium arena with sun bloom, drifting clouds, dual rolling hills, trees, mowed grass stripes, 3D recessed mud pit, chalk center line, shadowed braided rope with center flag, and 2.5D-shaded cartoon pullers (sneakers, gradient jerseys, trailing headbands, expressive eyes/brows, two-handed rope grip, and turf dust kicks).
+  - **Remaining 11 Games**: Upgraded lighting, shadows, and surface depth across Ludo (`TokenWidget` 3D radial jewel shading), Snakes & Ladders (rail drop shadows + twin-eyed snake heads), Carrom (brass corner frame rivets + wood veneer sheen), Battleship (crisper metallic hull rim accents), Pen Fight (walnut frame brass corner pins + radial desk-lamp sheen), Connect Four (radial inner-hole depth shadows + glossy discs), Dots & Boxes (glowing claimed edges + 3D peg dots), Cornhole (court boundary markers + lawn stripes + afternoon sunbeam), Ten-Pin Bowling (polished oil-pattern center lane reflection sheen), Roll Quest (parallax drifting clouds + atmospheric bloom), and Would You Rather (Option A/B pill badges + 3D trophy).
+  - **Crane Tower Rush** (`lib/stack/`, `id: 'stack'`): Upgraded construction-crane shipping-container stacking game with apex warning beacon, striped counterweight, dual-pulley trolley, twin hoist cables, sheave hook + spreader bar, rotating/falling sliced offcuts, tower wobble, combo multipliers, height-reactive sky transitions, Start/Pause/Game-Over overlays, Kenney SFX, and persistent best score.
+  - **Dots & Boxes** (`lib/dots_and_boxes/`): 2-player local pass-and-play with box-completion extra turns, tie detection, and Kenney SFX.
+  - **Tap Tug-of-War** (`lib/tug_of_war/`): 2-player simultaneous multi-touch face-to-face duel with Kenney character sprites (`idle`, `walk_a`/`walk_b`, `hit`, `jump`), braided rope arena, animated tap feedback, Kenney SFX, countdown, rematch, and exit.
+- **Cleanup & Audio (`lib/services/sound_service.dart`)**:
+  - Removed 4 unused `*_redesigned.dart` duplicate screens (`arcade_screen_redesigned.dart`, `discover_screen_redesigned.dart`, `home_screen_redesigned.dart`, `profile_screen_redesigned.dart`).
+  - Fixed `"1 player"` singular grammar across `game_details_screen.dart`, `game_detail_sheet.dart`, `game_tile.dart`, `app_shell.dart`, `lobby_widgets.dart`, and `play_screen.dart`.
+  - Aligned `GameDetailSheet` (Wildcard) to offer `"Play online with friends"` for online-enabled games (`Ludo`, `Snakes & Ladders`, `Connect Four`).
+  - Added `audioplayers` + `SoundService` (`SharedPreferences` `sound_enabled` toggle in `AccountScreen`), wired into `AppButton`, Crane Tower Rush, Tap Tug-of-War, Dots & Boxes, Cornhole, and Bowling.
 
 ---
 
 ### 3. Android Runtime & Release Status
 
-- **Live Android Emulator (`Pixel_4a`, `emulator-5554`)**:
-  - Verified onboarding, all 5 tabs, Wildcard, Rewind filter, Recent Games persistence, Online Lobby, `360x640` @ `1.4x` font scaling, Ludo dice roll, Snakes & Ladders, Battleship, Carrom, Bowling, and Roll Quest with zero `flutter:E` or `AndroidRuntime:E` crashes.
-  - **Crane Tower Rush** (`id: 'stack'`): Installed latest debug APK (`com.example.classic_ludo`), launched from Games tab, verified Start Screen overlay, live crane/container drop gameplay, combo/perfect callouts, falling offcuts, and landing particles with zero runtime errors in `logcat -s flutter`.
+- **Live Android Emulator (`Pixel_4a`, `emulator-5554`, `1080x2340`)**:
+  - Verified all 13 games on the latest debug APK (`build\app\outputs\flutter-apk\app-debug.apk`, `49.1s`) with zero `logcat -s flutter` errors or exceptions:
+    - **Crane Tower Rush** (`id: 'stack'`): Confirmed comfortable medium-slow crane trolley movement (`~35% -> ~58% -> ~68%` across boom over `1.6s`), container drop/slicing/`LOCKED IN!` scoring, and updated `jibY = h * 0.225` so `SCORE`/`BEST` pills sit cleanly above the crane boom with zero overlap.
+    - **Tap Tug-of-War**: Verified countdown, two cartoon characters gripping the shared rope, center flag movement on taps, and rotated Player 1 / Player 2 controls with no clipping.
+    - **Ludo**: Fixed truncated app-bar title (`FittedBox` around `'Ludo Classic'`) and centered all tokens inside `BaseQuadrantWidget` yard circles (`BoardPath.getBaseSlotCoordinates` exact circle centers `2.04`/`3.96` with `-0.36` half-token offset in `LudoBoardWidget`).
+    - **Roll Quest**: Fixed initial camera/level framing (`_cameraInitialized` snap + vertical centering when `level.height < viewportSize.height` in `BounceGameScreen`) so the rolling character, floor platform, and crystal relic are cleanly visible below the HUD/status bar.
+    - **Pen Fight**: Verified pen selection (`Balanced`/`Heavy`/`Slim`) and live tabletop arena with both pens and turn HUD.
+    - **Connect Four**: Verified mode selection, live 7x6 board, column disc drop, and Computer AI response.
+    - **Snakes & Ladders, Carrom, Battleship, Cornhole, Ten-Pin Bowling, Dots & Boxes, Would You Rather**: All verified visually on `Pixel_4a` with clean layouts and zero runtime errors.
+  - **Note**: `Play online` (`Create a Room`) and `Party` (`Start a party`) still display `Word Rush` (`abc`) and `Bluff & Vote` icons/options (flagged during check; untouched per task scope).
   - **Official Android App Icon**: Configured `assets/branding/homies_party_icon.png` (from `homies_party_icon.png.png`) via `flutter_launcher_icons` (`0.14.4`), generated all `mipmap-*` legacy icons (`mdpi`–`xxxhdpi`), `drawable-*` adaptive foregrounds, `mipmap-anydpi-v26/ic_launcher.xml` (`16%` inset), and `values/colors.xml` (`ic_launcher_background: #1B0954`). Verified debug APK build and live adaptive icon rendering in the `Pixel_4a` Android app drawer.
 - **External Release Blockers**:
   1. Windows Smart App Control / WDAC policy on this host blocks `gen_snapshot.EXE` during AOT `bundleRelease`.

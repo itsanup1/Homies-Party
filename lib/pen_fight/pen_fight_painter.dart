@@ -86,27 +86,36 @@ class PenFightPainter extends CustomPainter {
       outerFramePaint,
     );
 
-    // Frame bevel highlight & shadow
+    // Frame bevel highlight & brass corner pins
     final frameHighlightPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.18)
+      ..color = Colors.white.withValues(alpha: 0.20)
       ..strokeWidth = 2.0
       ..style = PaintingStyle.stroke;
     canvas.drawRRect(
       RRect.fromRectAndRadius(tableRect.deflate(1.0), const Radius.circular(15)),
       frameHighlightPaint,
     );
+    final brassPin = Paint()..color = const Color(0xFFF59E0B).withValues(alpha: 0.65);
+    for (final p in [
+      const Offset(8, 8),
+      Offset(PenFightConfig.tableWidth - 8, 8),
+      Offset(8, PenFightConfig.tableHeight - 8),
+      Offset(PenFightConfig.tableWidth - 8, PenFightConfig.tableHeight - 8),
+    ]) {
+      canvas.drawCircle(p, 2.2, brassPin);
+    }
 
     // 3. Inner Tabletop Surface (Varnished wood / tournament felt)
     const frameBorderWidth = 10.0;
     final innerSurfaceRect = tableRect.deflate(frameBorderWidth);
     final surfacePaint = Paint()
-      ..shader = const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
+      ..shader = const RadialGradient(
+        center: Alignment(0.0, -0.15),
+        radius: 0.85,
         colors: [
-          Color(0xFF2A1C15), // Varnished dark oak top
-          Color(0xFF1F140E), // Warm dark center
-          Color(0xFF160E0A), // Rich dark bottom
+          Color(0xFF36241B), // Warm overhead desk-lamp center
+          Color(0xFF231710), // Varnished oak mid
+          Color(0xFF140C08), // Deep wood edge
         ],
       ).createShader(innerSurfaceRect);
     final roundedSurface = RRect.fromRectAndRadius(

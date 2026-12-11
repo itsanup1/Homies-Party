@@ -37,16 +37,21 @@ class LudoBoardWidget extends StatelessWidget {
             height: boardSize,
             decoration: BoxDecoration(
               color: LudoColors.boardBackground,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(18),
               border: Border.all(
                 color: LudoColors.boardBorder,
                 width: borderWidth,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.4),
-                  blurRadius: 16,
-                  offset: const Offset(0, 8),
+                  color: Colors.black.withValues(alpha: 0.48),
+                  blurRadius: 20,
+                  offset: const Offset(0, 10),
+                ),
+                BoxShadow(
+                  color: const Color(0xFFFDE68A).withValues(alpha: 0.16),
+                  blurRadius: 4,
+                  spreadRadius: 1,
                 ),
               ],
             ),

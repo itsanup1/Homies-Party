@@ -344,7 +344,9 @@ class _PlayScreenState extends State<PlayScreen> {
                         title: Text(g.title, style: AppTextStyles.heading),
                         subtitle: Text(
                           g.minPlayers == g.maxPlayers
-                              ? '${g.maxPlayers} players'
+                              ? (g.maxPlayers == 1
+                                    ? '1 player'
+                                    : '${g.maxPlayers} players')
                               : '${g.minPlayers}-${g.maxPlayers} players',
                           style: AppTextStyles.caption,
                         ),

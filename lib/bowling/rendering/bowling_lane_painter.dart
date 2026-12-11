@@ -63,18 +63,22 @@ class BowlingLanePainter extends CustomPainter {
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
     canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), bgPaint);
 
-    // Subtle alley floor lighting glow
+    // Subtle alley floor lighting glow + twin overhead lane spotlights
     final glowPaint = Paint()
       ..shader = RadialGradient(
         center: const Alignment(0.0, -0.45),
         radius: 0.75,
         colors: [
-          const Color(0x354A90E2),
-          const Color(0x153A4D80),
+          const Color(0x454A90E2),
+          const Color(0x203A4D80),
           Colors.transparent,
         ],
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
     canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), glowPaint);
+
+    final spotPaint = Paint()..color = const Color(0xFFFBBF24).withValues(alpha: 0.18);
+    canvas.drawCircle(Offset(size.width * 0.32, size.height * 0.14), 26, spotPaint);
+    canvas.drawCircle(Offset(size.width * 0.68, size.height * 0.14), 26, spotPaint);
   }
 
   void _drawWoodenLane(Canvas canvas, _CameraProjection cam) {
@@ -127,6 +131,30 @@ class BowlingLanePainter extends CustomPainter {
       final end = cam.project(Vector3(px, laneY1, 0.0));
       canvas.drawLine(start, end, plankLinePaint);
     }
+
+    // Polished oil-pattern center sheen along the maple lane
+    final sheenFL = cam.project(Vector3(-halfW * 0.45, laneY0, 0.0));
+    final sheenFR = cam.project(Vector3(halfW * 0.45, laneY0, 0.0));
+    final sheenBL = cam.project(Vector3(-halfW * 0.45, laneY1, 0.0));
+    final sheenBR = cam.project(Vector3(halfW * 0.45, laneY1, 0.0));
+    final sheenPath = Path()
+      ..moveTo(sheenFL.dx, sheenFL.dy)
+      ..lineTo(sheenFR.dx, sheenFR.dy)
+      ..lineTo(sheenBR.dx, sheenBR.dy)
+      ..lineTo(sheenBL.dx, sheenBL.dy)
+      ..close();
+    canvas.drawPath(
+      sheenPath,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.bottomCenter,
+          end: Alignment.topCenter,
+          colors: [
+            Colors.white.withValues(alpha: 0.14),
+            Colors.white.withValues(alpha: 0.02),
+          ],
+        ).createShader(Rect.fromLTWH(0, 0, cam.size.width, cam.size.height)),
+    );
 
     // Target Range Finder Arrows (inverted chevrons at Y = 450 cm)
     _drawTargetArrows(canvas, cam, 460.0);

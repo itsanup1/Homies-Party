@@ -115,10 +115,10 @@ class _TokenWidgetState extends State<TokenWidget>
                       width: widget.size * 0.1,
                     ),
                     gradient: RadialGradient(
-                      center: const Alignment(-0.32, -0.32),
+                      center: const Alignment(-0.34, -0.34),
                       radius: 0.85,
                       colors: [
-                        Color.lerp(primary, Colors.white, 0.18)!,
+                        Color.lerp(primary, Colors.white, 0.30)!,
                         primary,
                         dark,
                       ],

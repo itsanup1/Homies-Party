@@ -316,17 +316,20 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
                     size: 18,
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 6),
                 const Flexible(
-                  child: Text(
-                    'Ludo Classic',
-                    style: TextStyle(
-                      color: LudoColors.textPrimary,
-                      fontSize: 17,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.3,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'Ludo Classic',
+                      style: TextStyle(
+                        color: LudoColors.textPrimary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.2,
+                      ),
                     ),
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],

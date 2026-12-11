@@ -26,7 +26,7 @@ class GameTile extends StatelessWidget {
   });
 
   String get _players => game.minPlayers == game.maxPlayers
-      ? '${game.maxPlayers} players'
+      ? (game.maxPlayers == 1 ? '1 player' : '${game.maxPlayers} players')
       : '${game.minPlayers}-${game.maxPlayers} players';
 
   bool get _online => onlineGames.any((g) => g.id == game.id);
