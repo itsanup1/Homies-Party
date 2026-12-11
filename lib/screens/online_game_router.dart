@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../network/network.dart';
 import 'online_battleship_screen.dart';
+import 'online_carrom_screen.dart';
 import 'online_connect4_screen.dart';
 import 'online_bluff_screen.dart';
 import 'online_dots_and_boxes_screen.dart';
@@ -37,6 +38,7 @@ const onlineGames = [
   OnlineGame('snl', 'Snakes & Ladders', 2, 4, emoji: '🐍'),
   OnlineGame('connect4', 'Connect Four', 2, 2, emoji: '🔴'),
   OnlineGame('battleship', 'Battleship', 2, 2, emoji: '🚢'),
+  OnlineGame('carrom', 'Classic Carrom', 2, 2, emoji: '🎯'),
   OnlineGame('dots_and_boxes', 'Dots & Boxes', 2, 2, emoji: '🔲'),
   OnlineGame('wyr', 'Would You Rather', 2, 8, emoji: '🤔'),
   OnlineGame('wordrush', 'Word Rush', 2, 4, emoji: '🔤'),
@@ -61,6 +63,8 @@ Widget? onlineRoundScreen(Room room, String myUserId) {
       return OnlineConnectFourScreen(room: room, myUserId: myUserId);
     case 'battleship':
       return OnlineBattleshipScreen(room: room, myUserId: myUserId);
+    case 'carrom':
+      return OnlineCarromScreen(room: room, myUserId: myUserId);
     case 'dots_and_boxes':
       return OnlineDotsAndBoxesScreen(room: room, myUserId: myUserId);
     case 'wyr':

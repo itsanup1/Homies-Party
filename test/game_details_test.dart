@@ -55,7 +55,7 @@ void main() {
   });
 
   testWidgets('a game with no online mode offers only local play', (t) async {
-    await open(t, game('carrom'));
+    await open(t, game('pen_fight'));
     expect(find.byKey(const Key('details_online')), findsNothing);
     expect(find.textContaining('Online with friends'), findsNothing);
     expect(find.text('2 players'), findsOneWidget);
@@ -113,10 +113,10 @@ void onlineBadgeTests() {
     await t.pumpWidget(const MaterialApp(home: Scaffold(body: SingleChildScrollView(child: GameGrid(games: [], keyPrefix: 'x')))));
     await t.pumpWidget(MaterialApp(home: Scaffold(body: SingleChildScrollView(child: GameGrid(games: GameCatalog.all, keyPrefix: 'x')))));
     await t.pump(const Duration(milliseconds: 300));
-    for (final id in ['ludo', 'snl', 'connect4', 'battleship', 'dots_and_boxes', 'wyr']) {
+    for (final id in ['ludo', 'snl', 'connect4', 'battleship', 'carrom', 'dots_and_boxes', 'wyr']) {
       expect(find.byKey(Key('online_badge_$id')), findsOneWidget, reason: id);
     }
-    for (final id in ['carrom', 'pen_fight', 'bounce']) {
+    for (final id in ['pen_fight', 'bounce']) {
       expect(find.byKey(Key('online_badge_$id')), findsNothing, reason: id);
     }
   });

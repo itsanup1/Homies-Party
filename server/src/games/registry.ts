@@ -1,5 +1,6 @@
 import { BaseState, GameModule } from './types';
 import { battleship } from './battleship';
+import { carrom } from './carrom';
 import { connect4 } from './connect4';
 import { dotsAndBoxes } from './dotsAndBoxes';
 import { ludo } from './ludo';
@@ -30,6 +31,7 @@ export const GAMES: Record<string, GameModule<any>> = {
   battleship,
   dots_and_boxes: dotsAndBoxes,
   wyr,
+  carrom,
 };
 
 export const GAME_IDS = Object.keys(GAMES);

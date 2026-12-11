@@ -4,7 +4,7 @@ import { pickGame, scoreRound, newParty } from '../src/party';
 // 2 players: every game that takes two can come up; 3-4 players: never 2-player-only games.
 const seen2 = new Set<string>();
 for (let i = 0; i < 400; i++) seen2.add(pickGame(2, null)!);
-assert.deepEqual([...seen2].sort(), ['battleship', 'connect4', 'dots_and_boxes', 'ludo', 'snl', 'wordrush', 'wyr']);
+assert.deepEqual([...seen2].sort(), ['battleship', 'carrom', 'connect4', 'dots_and_boxes', 'ludo', 'snl', 'wordrush', 'wyr']);
 const seen3 = new Set<string>();
 for (let i = 0; i < 400; i++) seen3.add(pickGame(3, null)!);
 assert.deepEqual([...seen3].sort(), ['bluff', 'ludo', 'snl', 'wordrush', 'wyr'], 'Bluff needs 3+ players');
@@ -12,6 +12,8 @@ for (let i = 0; i < 200; i++) assert.notEqual(pickGame(3, null), 'connect4');
 for (let i = 0; i < 200; i++) assert.notEqual(pickGame(4, null), 'connect4');
 for (let i = 0; i < 200; i++) assert.notEqual(pickGame(3, null), 'battleship');
 for (let i = 0; i < 200; i++) assert.notEqual(pickGame(4, null), 'battleship');
+for (let i = 0; i < 200; i++) assert.notEqual(pickGame(3, null), 'carrom');
+for (let i = 0; i < 200; i++) assert.notEqual(pickGame(4, null), 'carrom');
 for (let i = 0; i < 200; i++) assert.notEqual(pickGame(3, null), 'dots_and_boxes');
 for (let i = 0; i < 200; i++) assert.notEqual(pickGame(4, null), 'dots_and_boxes');
 assert.equal(pickGame(1, null), null, 'one player: nothing fits');
