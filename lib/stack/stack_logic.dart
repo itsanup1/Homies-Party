@@ -35,6 +35,32 @@ class FallingSlice {
   double angularVelocity;
 }
 
+/// An individual apartment section breaking away and tumbling during tower collapse.
+class CollapsedSection {
+  CollapsedSection({
+    required this.left,
+    required this.width,
+    required this.level,
+    required this.colorIndex,
+    required this.delay,
+    required this.vx,
+    required this.vy,
+    required this.angularVelocity,
+  });
+
+  double left;
+  final double width;
+  final int level;
+  final int colorIndex;
+  double delay;
+  double dy = 0.0; // downward displacement in floor units
+  double vx;
+  double vy;
+  double angle = 0.0;
+  double angularVelocity;
+  bool settled = false;
+}
+
 /// Dust/spark particle emitted when a shipping container lands on the tower.
 class LandingParticle {
   LandingParticle({
@@ -70,7 +96,9 @@ class StackGame {
   final math.Random _rng = math.Random();
   final List<StackBlock> tower = [];
   final List<FallingSlice> falling = [];
+  final List<CollapsedSection> collapsedSections = [];
   final List<LandingParticle> particles = [];
+  double collapseTimer = 0.0;
 
   double activeLeft = 0.0;
   double activeWidth = initialWidth;
@@ -127,7 +155,9 @@ class StackGame {
       ..clear()
       ..add(StackBlock((1.0 - initialWidth) / 2, initialWidth, 0));
     falling.clear();
+    collapsedSections.clear();
     particles.clear();
+    collapseTimer = 0.0;
     activeWidth = initialWidth;
     activeLeft = 0.0;
     speed = _baseSpeed;
@@ -176,6 +206,40 @@ class StackGame {
       f.angle += f.angularVelocity * dt;
       if (f.dy > 4.2) {
         falling.removeAt(i);
+      }
+    }
+
+    // Update progressive chain-reaction building collapse sections.
+    if (isOver && collapsedSections.isNotEmpty) {
+      collapseTimer += dt;
+      for (final cs in collapsedSections) {
+        if (cs.settled) continue;
+        if (cs.delay > 0) {
+          cs.delay -= dt;
+          // Initial lean/tilt before breaking free
+          cs.angle += cs.angularVelocity * 0.16 * dt;
+          continue;
+        }
+        cs.vy += 4.6 * dt;
+        cs.dy += cs.vy * dt;
+        cs.left += cs.vx * dt;
+        cs.angle += cs.angularVelocity * dt;
+
+        // Ground collision & bounce at level 0 (dy >= cs.level)
+        final maxDrop = cs.level.toDouble();
+        if (cs.dy >= maxDrop) {
+          cs.dy = maxDrop;
+          if (cs.vy.abs() > 0.6) {
+            cs.vy = -cs.vy * 0.25;
+            cs.vx *= 0.45;
+            cs.angularVelocity *= 0.35;
+          } else {
+            cs.vy = 0.0;
+            cs.vx = 0.0;
+            cs.angularVelocity = 0.0;
+            cs.settled = true;
+          }
+        }
       }
     }
 
@@ -265,6 +329,7 @@ class StackGame {
           angularVelocity: delta >= 0 ? 2.4 : -2.4,
         ),
       );
+      _triggerBuildingCollapse(tiltSign: delta >= 0 ? 1.0 : -1.0);
       isOver = true;
       perfectStreak = 0;
       lastDropBonus = 0;
@@ -317,6 +382,31 @@ class StackGame {
     _spawnParticles(overlapLeft, overlapWidth, level, isPerfect: false);
     _advanceCrane(overlapLeft, overlapWidth);
     return StackDropOutcome.placed;
+  }
+
+  void _triggerBuildingCollapse({required double tiltSign}) {
+    collapsedSections.clear();
+    collapseTimer = 0.0;
+    // Top-down chain reaction: upper floors break away first, lower floors follow.
+    for (var i = 1; i < tower.length; i++) {
+      final b = tower[i];
+      final fromTop = (tower.length - 1 - i);
+      final spread = (i.isEven ? 1.0 : 0.72) * tiltSign;
+      collapsedSections.add(
+        CollapsedSection(
+          left: b.left,
+          width: b.width,
+          level: i,
+          colorIndex: b.colorIndex,
+          delay: fromTop * 0.065,
+          vx: spread * (0.14 + (i % 3) * 0.07),
+          vy: 0.15 + fromTop * 0.08,
+          angularVelocity: spread * (1.8 + (i % 3) * 0.55),
+        ),
+      );
+    }
+    wobbleAmplitude = 0.04;
+    wobblePhase = 0.0;
   }
 
   void _advanceCrane(double placedLeft, double placedWidth) {
