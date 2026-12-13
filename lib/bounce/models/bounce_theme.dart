@@ -1,26 +1,16 @@
 import 'package:flutter/material.dart';
 
-import '../../ui/app_palette.dart';
-
-/// The 5 thematic biomes corresponding to each campaign level.
+/// Thematic tags retained for level metadata compatibility.
+/// All levels share one unified 2D cartoon jungle-platformer visual identity.
 enum BounceThemeType {
-  /// Level 1: Lush green hills and clear daylight sky.
   meadow,
-
-  /// Level 2: Golden sunset heights with vibrant springboards and cloud silhouettes.
   heights,
-
-  /// Level 3: Dark underground cavern with bioluminescent crystals and stalactites.
   cavern,
-
-  /// Level 4: Ancient terracotta desert ruins with sandstone pillars and patrolling mechanisms.
   ruins,
-
-  /// Level 5: Gothic midnight citadel with dark iron battlements and crimson bramble thorns.
   fortress,
 }
 
-/// Declarative visual styling configuration for a level's environment.
+/// Unified 2D cartoon platformer visual styling shared across all 20 levels.
 class BounceLevelTheme {
   final BounceThemeType type;
   final String name;
@@ -54,99 +44,40 @@ class BounceLevelTheme {
     required this.dangerCueColor,
   });
 
-  /// Factory providing distinct, finely tuned visual identities for all 5 stages.
+  /// Unified Ancient Jungle-Temple palette matching the two reference images.
+  static const BounceLevelTheme _unified = BounceLevelTheme(
+    type: BounceThemeType.meadow,
+    name: 'Ancient Jungle Temple',
+    skyTop: Color(0xFF34BEFF),
+    skyBottom: Color(0xFFA8ECFF),
+    distantHills: Color(0xFFC5F3FF),
+    midHills: Color(0xFF47BC3B),
+    platformFill: Color(0xFFA88958), // Carved sandstone brick
+    platformBorder: Color(0xFF1F1810), // Crisp dark cartoon ink
+    platformTrim: Color(0xFF4CD93B), // Jungle moss/grass
+    platformTrimAccent: Color(0xFFE5CE9E),
+    spikeColor: Color(0xFFCBB07E),
+    spikeBorder: Color(0xFF1F1810),
+    hazardAccent: Color(0xFFFFCA28),
+    dangerCueColor: Color(0xFFFF5252),
+  );
+
   static BounceLevelTheme forType(BounceThemeType type) {
-    switch (type) {
-      case BounceThemeType.meadow:
-        return const BounceLevelTheme(
-          type: BounceThemeType.meadow,
-          name: 'Meadow & Nature',
-          skyTop: Color(0xFF160E36),
-          skyBottom: Color(0xFF331B69),
-          distantHills: Color(0xFF14243B),
-          midHills: Color(0xFF1B3D4A),
-          platformFill: Color(0xFF281F4D),
-          platformBorder: AppPalette.ink,
-          platformTrim: Color(0xFF05FFA1), // Vibrant mint grass
-          platformTrimAccent: Color(0xFF64FFDA),
-          spikeColor: Color(0xFFEF4444),
-          spikeBorder: AppPalette.ink,
-          hazardAccent: AppPalette.confetti,
-          dangerCueColor: Color(0xFFFF5252),
-        );
-
-      case BounceThemeType.heights:
-        return const BounceLevelTheme(
-          type: BounceThemeType.heights,
-          name: 'Springboard Heights',
-          skyTop: Color(0xFF2E1342),
-          skyBottom: Color(0xFF6B2656),
-          distantHills: Color(0xFF451952),
-          midHills: Color(0xFF662549),
-          platformFill: Color(0xFF3B1E45),
-          platformBorder: AppPalette.ink,
-          platformTrim: Color(0xFFFFD166), // Golden sunset crest
-          platformTrimAccent: Color(0xFFFF9F1C),
-          spikeColor: Color(0xFFFF4D6D),
-          spikeBorder: AppPalette.ink,
-          hazardAccent: Color(0xFFFF2A6D),
-          dangerCueColor: Color(0xFFFF9F1C),
-        );
-
-      case BounceThemeType.cavern:
-        return const BounceLevelTheme(
-          type: BounceThemeType.cavern,
-          name: 'Dark Spike Cavern',
-          skyTop: Color(0xFF0A0717),
-          skyBottom: Color(0xFF191230),
-          distantHills: Color(0xFF130E26),
-          midHills: Color(0xFF20173D),
-          platformFill: Color(0xFF1C182B),
-          platformBorder: AppPalette.ink,
-          platformTrim: Color(0xFFBD68EE), // Luminescent purple crystal
-          platformTrimAccent: Color(0xFFE0AAFF),
-          spikeColor: Color(0xFFFF2E63),
-          spikeBorder: Color(0xFF590925),
-          hazardAccent: Color(0xFF08D9D6),
-          dangerCueColor: Color(0xFFFF2E63),
-        );
-
-      case BounceThemeType.ruins:
-        return const BounceLevelTheme(
-          type: BounceThemeType.ruins,
-          name: 'Ancient Hazard Ruins',
-          skyTop: Color(0xFF1F101A),
-          skyBottom: Color(0xFF422123),
-          distantHills: Color(0xFF2E181F),
-          midHills: Color(0xFF4A2528),
-          platformFill: Color(0xFF382422),
-          platformBorder: AppPalette.ink,
-          platformTrim: Color(0xFFE2B714), // Weathered sandstone gold
-          platformTrimAccent: Color(0xFFE76F51),
-          spikeColor: Color(0xFFE63946),
-          spikeBorder: AppPalette.ink,
-          hazardAccent: Color(0xFFE76F51),
-          dangerCueColor: Color(0xFFE63946),
-        );
-
-      case BounceThemeType.fortress:
-        return const BounceLevelTheme(
-          type: BounceThemeType.fortress,
-          name: 'Citadel of Brambles',
-          skyTop: Color(0xFF12030A),
-          skyBottom: Color(0xFF2E0917),
-          distantHills: Color(0xFF1F0611),
-          midHills: Color(0xFF3B0B1E),
-          platformFill: Color(0xFF1F131C),
-          platformBorder: AppPalette.ink,
-          platformTrim: Color(0xFFFF2A6D), // Menacing bramble thorn crimson
-          platformTrimAccent: Color(0xFFFF758F),
-          spikeColor: Color(0xFFFF0055),
-          spikeBorder: Color(0xFF3A0012),
-          hazardAccent: Color(0xFFFFB703),
-          dangerCueColor: Color(0xFFFF0055),
-        );
-    }
+    return BounceLevelTheme(
+      type: type,
+      name: _unified.name,
+      skyTop: _unified.skyTop,
+      skyBottom: _unified.skyBottom,
+      distantHills: _unified.distantHills,
+      midHills: _unified.midHills,
+      platformFill: _unified.platformFill,
+      platformBorder: _unified.platformBorder,
+      platformTrim: _unified.platformTrim,
+      platformTrimAccent: _unified.platformTrimAccent,
+      spikeColor: _unified.spikeColor,
+      spikeBorder: _unified.spikeBorder,
+      hazardAccent: _unified.hazardAccent,
+      dangerCueColor: _unified.dangerCueColor,
+    );
   }
 }
-

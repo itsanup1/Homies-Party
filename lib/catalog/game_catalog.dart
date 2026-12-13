@@ -227,7 +227,7 @@ class GameCatalog {
       title: 'Roll Quest',
       emoji: '🔴',
       badge: 'PLATFORMER',
-      subtitle: '1 player · 5 levels\nRoll, leap & solve physics trials',
+      subtitle: '1 player · 20 levels\nRoll, leap & solve physics trials',
       category: GameCategory.board,
       minPlayers: 1,
       maxPlayers: 1,

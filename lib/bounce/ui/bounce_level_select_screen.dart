@@ -10,7 +10,7 @@ import '../models/level_data.dart';
 import '../services/bounce_progress_service.dart';
 import 'bounce_game_screen.dart';
 
-/// Screen allowing players to browse all 5 campaign levels,
+/// Screen allowing players to browse all 20 campaign levels,
 /// inspect their star ratings and best times, and select any unlocked level to play.
 class BounceLevelSelectScreen extends StatefulWidget {
   const BounceLevelSelectScreen({super.key});
@@ -109,7 +109,7 @@ class _BounceLevelSelectScreenState extends State<BounceLevelSelectScreen> {
 
                   // Total Stars Badge
                   Semantics(
-                    label: 'Total relics collected: $_totalStars of 20',
+                    label: 'Total stars collected: $_totalStars of ${LevelCatalog.totalLevels * 4}',
                     excludeSemantics: true,
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 6.0),
@@ -124,7 +124,7 @@ class _BounceLevelSelectScreenState extends State<BounceLevelSelectScreen> {
                           const Icon(Icons.star_rounded, color: AppPalette.confetti, size: 22.0),
                           const SizedBox(width: 4.0),
                           Text(
-                            '$_totalStars / 20',
+                            '$_totalStars / ${LevelCatalog.totalLevels * 4}',
                             style: AppTextStyles.bodyBold.copyWith(color: AppPalette.confetti),
                           ),
                         ],

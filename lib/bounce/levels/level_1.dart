@@ -53,9 +53,24 @@ BounceLevelData createLevel1() {
       BounceCollectible(id: 'c_1_1', position: BounceVec2(360.0, 390.0)),
       BounceCollectible(id: 'c_1_2', position: BounceVec2(585.0, 355.0)),
       BounceCollectible(id: 'c_1_3', position: BounceVec2(1275.0, 375.0)),
-      BounceCollectible(id: 'c_1_bonus', position: BounceVec2(1275.0, 310.0)), // High secret bonus star
+      BounceCollectible(id: 'c_1_bonus', position: BounceVec2(1275.0, 310.0)),
+      BounceCollectible(id: 'coin_1_1', position: BounceVec2(550.0, 355.0), type: CollectibleType.coin),
+      BounceCollectible(id: 'coin_1_2', position: BounceVec2(620.0, 355.0), type: CollectibleType.coin),
+      BounceCollectible(id: 'coin_1_3', position: BounceVec2(880.0, 410.0), type: CollectibleType.coin),
     ],
     hazards: const [],
+    enemies: const [
+      BounceEnemy(
+        id: 'en_1_crate',
+        kind: BounceEnemyKind.angryCrate,
+        start: BounceVec2(240.0, 456.0),
+        end: BounceVec2(390.0, 456.0),
+        speed: 45.0,
+      ),
+    ],
+    crates: const [
+      PushableCrate(id: 'crate_1_1', position: BounceVec2(960.0, 412.0)),
+    ],
   );
 }
 

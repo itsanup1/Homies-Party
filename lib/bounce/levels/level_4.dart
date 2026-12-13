@@ -94,7 +94,27 @@ BounceLevelData createLevel4() {
       BounceCollectible(id: 'c_4_1', position: BounceVec2(575.0, 540.0)),
       BounceCollectible(id: 'c_4_2', position: BounceVec2(1635.0, 340.0)),
       BounceCollectible(id: 'c_4_3', position: BounceVec2(2375.0, 390.0)),
-      BounceCollectible(id: 'c_4_bonus', position: BounceVec2(1650.0, 270.0)), // High ruins terrace secret star
+      BounceCollectible(id: 'c_4_bonus', position: BounceVec2(1650.0, 270.0)),
+      BounceCollectible(id: 'coin_4_1', position: BounceVec2(920.0, 430.0), type: CollectibleType.coin),
+      BounceCollectible(id: 'coin_4_2', position: BounceVec2(1820.0, 420.0), type: CollectibleType.coin),
+    ],
+    spinners: const [
+      RotatingSpinner(id: 'spin_4_1', center: BounceVec2(1290.0, 430.0), armLength: 56.0, angularSpeed: 1.5),
+    ],
+    fallingBlocks: const [
+      FallingBlock(id: 'fb_4_1', left: 1760.0, startTop: 260.0, maxFallDistance: 170.0),
+    ],
+    crates: const [
+      PushableCrate(id: 'crate_4_1', position: BounceVec2(840.0, 440.0)),
+    ],
+    enemies: const [
+      BounceEnemy(
+        id: 'en_4_tiki',
+        kind: BounceEnemyKind.tiki,
+        start: BounceVec2(2100.0, 465.0),
+        end: BounceVec2(2260.0, 465.0),
+        speed: 68.0,
+      ),
     ],
   );
 }

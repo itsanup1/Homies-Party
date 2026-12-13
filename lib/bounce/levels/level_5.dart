@@ -113,7 +113,32 @@ BounceLevelData createLevel5() {
       BounceCollectible(id: 'c_5_1', position: BounceVec2(610.0, 510.0)),
       BounceCollectible(id: 'c_5_2', position: BounceVec2(1625.0, 480.0)),
       BounceCollectible(id: 'c_5_3', position: BounceVec2(2680.0, 410.0)),
-      BounceCollectible(id: 'c_5_bonus', position: BounceVec2(2680.0, 310.0)), // High abyss secret star
+      BounceCollectible(id: 'c_5_bonus', position: BounceVec2(2680.0, 310.0)),
+      BounceCollectible(id: 'coin_5_1', position: BounceVec2(950.0, 430.0), type: CollectibleType.coin),
+      BounceCollectible(id: 'coin_5_2', position: BounceVec2(1890.0, 410.0), type: CollectibleType.coin),
+    ],
+    hasWaterfalls: true,
+    movingPlatforms: const [
+      MovingPlatform(id: 'mp_5_1', start: BounceVec2(880.0, 490.0), end: BounceVec2(1040.0, 490.0), width: 92.0, speed: 64.0),
+    ],
+    crushers: const [
+      CrusherTrap(id: 'cr_5_1', x: 1420.0, topY: 180.0, bottomY: 440.0, cycleSeconds: 2.3),
+    ],
+    seesaws: const [
+      SeesawPlatform(id: 'sw_5_1', pivot: BounceVec2(1900.0, 470.0), halfLength: 74.0),
+    ],
+    spinners: const [
+      RotatingSpinner(id: 'spin_5_1', center: BounceVec2(2410.0, 400.0), armLength: 54.0, angularSpeed: -1.8),
+    ],
+    enemies: const [
+      BounceEnemy(
+        id: 'en_5_bee',
+        kind: BounceEnemyKind.bee,
+        start: BounceVec2(1150.0, 400.0),
+        end: BounceVec2(1310.0, 400.0),
+        size: 30.0,
+        speed: 74.0,
+      ),
     ],
   );
 }

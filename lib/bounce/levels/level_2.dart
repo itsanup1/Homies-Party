@@ -68,8 +68,29 @@ BounceLevelData createLevel2() {
       BounceCollectible(id: 'c_2_1', position: BounceVec2(450.0, 480.0)),
       BounceCollectible(id: 'c_2_2', position: BounceVec2(1000.0, 350.0)),
       BounceCollectible(id: 'c_2_3', position: BounceVec2(1740.0, 290.0)),
-      BounceCollectible(id: 'c_2_bonus', position: BounceVec2(1100.0, 210.0)), // High vault secret star
+      BounceCollectible(id: 'c_2_bonus', position: BounceVec2(1100.0, 210.0)),
+      BounceCollectible(id: 'coin_2_1', position: BounceVec2(720.0, 390.0), type: CollectibleType.coin),
+      BounceCollectible(id: 'coin_2_2', position: BounceVec2(1380.0, 320.0), type: CollectibleType.coin),
     ],
     hazards: const [],
+    seesaws: const [
+      SeesawPlatform(id: 'sw_2_1', pivot: BounceVec2(720.0, 440.0), halfLength: 74.0),
+    ],
+    swingingPlatforms: const [
+      SwingingPlatform(id: 'swing_2_1', anchor: BounceVec2(1380.0, 210.0), ropeLength: 135.0),
+    ],
+    crates: const [
+      PushableCrate(id: 'crate_2_1', position: BounceVec2(1540.0, 280.0)),
+    ],
+    enemies: const [
+      BounceEnemy(
+        id: 'en_2_bee',
+        kind: BounceEnemyKind.bee,
+        start: BounceVec2(820.0, 350.0),
+        end: BounceVec2(960.0, 350.0),
+        size: 30.0,
+        speed: 62.0,
+      ),
+    ],
   );
 }

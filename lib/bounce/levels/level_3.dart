@@ -95,7 +95,16 @@ BounceLevelData createLevel3() {
       BounceCollectible(id: 'c_3_1', position: BounceVec2(520.0, 500.0)),
       BounceCollectible(id: 'c_3_2', position: BounceVec2(1080.0, 510.0)),
       BounceCollectible(id: 'c_3_3', position: BounceVec2(1640.0, 400.0)),
-      BounceCollectible(id: 'c_3_bonus', position: BounceVec2(360.0, 370.0)), // Cavern roof secret star
+      BounceCollectible(id: 'c_3_bonus', position: BounceVec2(360.0, 370.0)),
+      BounceCollectible(id: 'coin_3_1', position: BounceVec2(760.0, 480.0), type: CollectibleType.coin),
+      BounceCollectible(id: 'coin_3_2', position: BounceVec2(1320.0, 460.0), type: CollectibleType.coin),
+    ],
+    crushers: const [
+      CrusherTrap(id: 'cr_3_1', x: 640.0, topY: 220.0, bottomY: 465.0, cycleSeconds: 2.8),
+      CrusherTrap(id: 'cr_3_2', x: 1380.0, topY: 190.0, bottomY: 435.0, cycleSeconds: 2.4, phaseOffset: 1.1),
+    ],
+    collapsingPlatforms: const [
+      CollapsingPlatform(id: 'col_3_1', left: 840.0, top: 530.0, width: 92.0),
     ],
   );
 }
