@@ -1,0 +1,3189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Homies Party — SFX Audition Deck</title>
+  <style>
+    :root {
+      --bg: #120933; --card: #1d1248; --accent: #ffb400; --pink: #ff5c8a;
+      --text: #f7f5ff; --muted: #a69fd1; --border: rgba(255,255,255,0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 28px; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+    }
+    header { max-width: 1200px; margin: 0 auto 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    h1 { margin: 0; font-size: 24px; color: var(--accent); }
+    p.sub { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+    section { max-width: 1200px; margin: 0 auto 32px; }
+    h2 { border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 14px; font-size: 18px; }
+    .cnt { color: var(--muted); font-weight: 400; font-size: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 12px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .sid { font-family: ui-monospace, Consolas, monospace; font-weight: 700; font-size: 13px; color: #fff; }
+    .recipe { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .play-btn {
+      background: var(--accent); color: #120933; border: none; border-radius: 8px;
+      padding: 7px 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .play-btn:hover { filter: brightness(1.08); }
+    .play-btn.playing { background: var(--pink); color: #fff; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 11px; color: var(--muted); }
+    .meta span { background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 6px; }
+    .note {
+      width: 100%; background: rgba(0,0,0,0.25); border: 1px solid var(--border);
+      border-radius: 6px; padding: 6px 8px; color: var(--text); font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Homies Party — Original SFX Audition Deck</h1>
+      <p class="sub">44.1 kHz 16-bit WAV &middot; Offline audition &middot; Notes saved locally in your browser</p>
+    </div>
+  </header>
+  
+            <section>
+              <h2>App <span class="cnt">(9 sounds)</span></h2>
+              <div class="grid">
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">app_click_v1</div>
+                      <div class="recipe">Crisp wooden/pop UI click v1</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/app_click_v1.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>112 ms</span>
+                    <span>RMS -18.5 dB</span>
+                    <span>Peak -2.3 dBFS</span>
+                    <span>Centroid 557 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="app_click_v1" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">app_click_v2</div>
+                      <div class="recipe">Crisp wooden/pop UI click v2</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/app_click_v2.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>111 ms</span>
+                    <span>RMS -18.5 dB</span>
+                    <span>Peak -1.8 dBFS</span>
+                    <span>Centroid 616 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="app_click_v2" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">app_click_v3</div>
+                      <div class="recipe">Crisp wooden/pop UI click v3</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/app_click_v3.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>102 ms</span>
+                    <span>RMS -18.5 dB</span>
+                    <span>Peak -2.9 dBFS</span>
+                    <span>Centroid 630 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="app_click_v3" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">app_click_v4</div>
+                      <div class="recipe">Crisp wooden/pop UI click v4</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/app_click_v4.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>102 ms</span>
+                    <span>RMS -18.5 dB</span>
+                    <span>Peak -3.4 dBFS</span>
+                    <span>Centroid 650 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="app_click_v4" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">app_tab_v1</div>
+                      <div class="recipe">Soft marimba tab switch v1</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/app_tab_v1.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>115 ms</span>
+                    <span>RMS -18.5 dB</span>
+                    <span>Peak -2.1 dBFS</span>
+                    <span>Centroid 582 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="app_tab_v1" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">app_tab_v2</div>
+                      <div class="recipe">Soft marimba tab switch v2</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/app_tab_v2.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>113 ms</span>
+                    <span>RMS -18.5 dB</span>
+                    <span>Peak -2.6 dBFS</span>
+                    <span>Centroid 667 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="app_tab_v2" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">app_start</div>
+                      <div class="recipe">4-note Homies start motif on warm kalimba &amp; marimba</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/app_start.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>444 ms</span>
+                    <span>RMS -15.5 dB</span>
+                    <span>Peak -3.8 dBFS</span>
+                    <span>Centroid 970 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="app_start" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">app_win</div>
+                      <div class="recipe">5-note Homies win fanfare on warm kalimba &amp; marimba</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/app_win.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>712 ms</span>
+                    <span>RMS -14.2 dB</span>
+                    <span>Peak -2.5 dBFS</span>
+                    <span>Centroid 1026 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="app_win" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">app_lose</div>
+                      <div class="recipe">3-note descending lose motif on warm kalimba &amp; marimba</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/app_lose.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>518 ms</span>
+                    <span>RMS -16.0 dB</span>
+                    <span>Peak -3.2 dBFS</span>
+                    <span>Centroid 293 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="app_lose" placeholder="Your listening note..." />
+                </div>
+                </div>
+            </section>
+            
+            <section>
+              <h2>Ludo <span class="cnt">(13 sounds)</span></h2>
+              <div class="grid">
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">ludo_step_v1</div>
+                      <div class="recipe">Warm marimba wooden token step v1</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/ludo_step_v1.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>131 ms</span>
+                    <span>RMS -18.0 dB</span>
+                    <span>Peak -4.0 dBFS</span>
+                    <span>Centroid 330 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="ludo_step_v1" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">ludo_step_v2</div>
+                      <div class="recipe">Warm marimba wooden token step v2</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/ludo_step_v2.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>135 ms</span>
+                    <span>RMS -18.0 dB</span>
+                    <span>Peak -3.9 dBFS</span>
+                    <span>Centroid 359 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="ludo_step_v2" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">ludo_step_v3</div>
+                      <div class="recipe">Warm marimba wooden token step v3</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/ludo_step_v3.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>143 ms</span>
+                    <span>RMS -18.0 dB</span>
+                    <span>Peak -3.4 dBFS</span>
+                    <span>Centroid 335 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="ludo_step_v3" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">ludo_step_v4</div>
+                      <div class="recipe">Warm marimba wooden token step v4</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/ludo_step_v4.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>134 ms</span>
+                    <span>RMS -18.0 dB</span>
+                    <span>Peak -3.6 dBFS</span>
+                    <span>Centroid 411 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="ludo_step_v4" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">ludo_dice_v1</div>
+                      <div class="recipe">Ceramic dice rattle in wooden cup v1</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/ludo_dice_v1.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>400 ms</span>
+                    <span>RMS -18.0 dB</span>
+                    <span>Peak -1.1 dBFS</span>
+                    <span>Centroid 1322 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="ludo_dice_v1" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">ludo_dice_v2</div>
+                      <div class="recipe">Ceramic dice rattle in wooden cup v2</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/ludo_dice_v2.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>317 ms</span>
+                    <span>RMS -18.0 dB</span>
+                    <span>Peak -2.1 dBFS</span>
+                    <span>Centroid 1391 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="ludo_dice_v2" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">ludo_dice_v3</div>
+                      <div class="recipe">Ceramic dice rattle in wooden cup v3</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/ludo_dice_v3.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>391 ms</span>
+                    <span>RMS -18.0 dB</span>
+                    <span>Peak -1.5 dBFS</span>
+                    <span>Centroid 1440 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="ludo_dice_v3" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">ludo_dice_v4</div>
+                      <div class="recipe">Ceramic dice rattle in wooden cup v4</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/ludo_dice_v4.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>313 ms</span>
+                    <span>RMS -18.0 dB</span>
+                    <span>Peak -1.5 dBFS</span>
+                    <span>Centroid 1306 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="ludo_dice_v4" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">ludo_capture</div>
+                      <div class="recipe">Cheeky ceramic knock + descending slide capture</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/ludo_capture.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>407 ms</span>
+                    <span>RMS -17.2 dB</span>
+                    <span>Peak -4.8 dBFS</span>
+                    <span>Centroid 347 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="ludo_capture" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">ludo_home</div>
+                      <div class="recipe">Proud 3-note ceramic home entry chime</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/ludo_home.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>463 ms</span>
+                    <span>RMS -16.8 dB</span>
+                    <span>Peak -5.1 dBFS</span>
+                    <span>Centroid 1162 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="ludo_home" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">ludo_start</div>
+                      <div class="recipe">4-note Homies start motif on warm marimba &amp; ceramic</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/ludo_start.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>487 ms</span>
+                    <span>RMS -15.5 dB</span>
+                    <span>Peak -3.3 dBFS</span>
+                    <span>Centroid 1076 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="ludo_start" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">ludo_win</div>
+                      <div class="recipe">5-note Homies win fanfare on warm marimba &amp; ceramic</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/ludo_win.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>842 ms</span>
+                    <span>RMS -14.2 dB</span>
+                    <span>Peak -1.4 dBFS</span>
+                    <span>Centroid 1045 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="ludo_win" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">ludo_lose</div>
+                      <div class="recipe">3-note descending lose motif on warm marimba &amp; ceramic</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/ludo_lose.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>572 ms</span>
+                    <span>RMS -16.0 dB</span>
+                    <span>Peak -2.1 dBFS</span>
+                    <span>Centroid 296 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="ludo_lose" placeholder="Your listening note..." />
+                </div>
+                </div>
+            </section>
+            
+            <section>
+              <h2>Snl <span class="cnt">(18 sounds)</span></h2>
+              <div class="grid">
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">snl_step_v1</div>
+                      <div class="recipe">Playful hollow woodblock step v1</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/snl_step_v1.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>126 ms</span>
+                    <span>RMS -18.0 dB</span>
+                    <span>Peak -2.3 dBFS</span>
+                    <span>Centroid 613 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="snl_step_v1" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">snl_step_v2</div>
+                      <div class="recipe">Playful hollow woodblock step v2</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/snl_step_v2.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>129 ms</span>
+                    <span>RMS -18.0 dB</span>
+                    <span>Peak -2.3 dBFS</span>
+                    <span>Centroid 658 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="snl_step_v2" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">snl_step_v3</div>
+                      <div class="recipe">Playful hollow woodblock step v3</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/snl_step_v3.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>126 ms</span>
+                    <span>RMS -18.0 dB</span>
+                    <span>Peak -3.5 dBFS</span>
+                    <span>Centroid 702 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="snl_step_v3" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">snl_step_v4</div>
+                      <div class="recipe">Playful hollow woodblock step v4</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/snl_step_v4.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>128 ms</span>
+                    <span>RMS -18.0 dB</span>
+                    <span>Peak -3.1 dBFS</span>
+                    <span>Centroid 746 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="snl_step_v4" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">snl_dice_v1</div>
+                      <div class="recipe">Wooden dice tumble v1</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/snl_dice_v1.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>232 ms</span>
+                    <span>RMS -18.0 dB</span>
+                    <span>Peak -1.8 dBFS</span>
+                    <span>Centroid 930 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="snl_dice_v1" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">snl_dice_v2</div>
+                      <div class="recipe">Wooden dice tumble v2</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/snl_dice_v2.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>241 ms</span>
+                    <span>RMS -18.0 dB</span>
+                    <span>Peak -1.1 dBFS</span>
+                    <span>Centroid 968 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="snl_dice_v2" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">snl_dice_v3</div>
+                      <div class="recipe">Wooden dice tumble v3</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/snl_dice_v3.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>260 ms</span>
+                    <span>RMS -18.0 dB</span>
+                    <span>Peak -1.3 dBFS</span>
+                    <span>Centroid 979 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="snl_dice_v3" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">snl_dice_v4</div>
+                      <div class="recipe">Wooden dice tumble v4</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/snl_dice_v4.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>264 ms</span>
+                    <span>RMS -18.0 dB</span>
+                    <span>Peak -1.0 dBFS</span>
+                    <span>Centroid 976 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="snl_dice_v4" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">snl_snake</div>
+                      <div class="recipe">Sibilant snake hiss + slithering slide</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/snl_snake.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>663 ms</span>
+                    <span>RMS -17.5 dB</span>
+                    <span>Peak -4.5 dBFS</span>
+                    <span>Centroid 542 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="snl_snake" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">snl_ladder_1</div>
+                      <div class="recipe">Rising wooden ladder rung note 1/6</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/snl_ladder_1.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>140 ms</span>
+                    <span>RMS -17.5 dB</span>
+                    <span>Peak -1.6 dBFS</span>
+                    <span>Centroid 557 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="snl_ladder_1" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">snl_ladder_2</div>
+                      <div class="recipe">Rising wooden ladder rung note 2/6</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/snl_ladder_2.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>164 ms</span>
+                    <span>RMS -17.5 dB</span>
+                    <span>Peak -3.7 dBFS</span>
+                    <span>Centroid 602 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="snl_ladder_2" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">snl_ladder_3</div>
+                      <div class="recipe">Rising wooden ladder rung note 3/6</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/snl_ladder_3.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>152 ms</span>
+                    <span>RMS -17.5 dB</span>
+                    <span>Peak -1.2 dBFS</span>
+                    <span>Centroid 705 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="snl_ladder_3" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">snl_ladder_4</div>
+                      <div class="recipe">Rising wooden ladder rung note 4/6</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/snl_ladder_4.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>152 ms</span>
+                    <span>RMS -17.5 dB</span>
+                    <span>Peak -2.8 dBFS</span>
+                    <span>Centroid 795 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="snl_ladder_4" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">snl_ladder_5</div>
+                      <div class="recipe">Rising wooden ladder rung note 5/6</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/snl_ladder_5.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>152 ms</span>
+                    <span>RMS -17.5 dB</span>
+                    <span>Peak -2.7 dBFS</span>
+                    <span>Centroid 910 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="snl_ladder_5" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">snl_ladder_6</div>
+                      <div class="recipe">Rising wooden ladder rung note 6/6</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/snl_ladder_6.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>150 ms</span>
+                    <span>RMS -17.5 dB</span>
+                    <span>Peak -4.3 dBFS</span>
+                    <span>Centroid 1076 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="snl_ladder_6" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">snl_start</div>
+                      <div class="recipe">4-note Homies start motif on playful woodblock &amp; xylophone</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/snl_start.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>487 ms</span>
+                    <span>RMS -15.5 dB</span>
+                    <span>Peak -3.7 dBFS</span>
+                    <span>Centroid 1084 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="snl_start" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">snl_win</div>
+                      <div class="recipe">5-note Homies win fanfare on playful woodblock &amp; xylophone</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/snl_win.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>830 ms</span>
+                    <span>RMS -14.2 dB</span>
+                    <span>Peak -3.7 dBFS</span>
+                    <span>Centroid 1024 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="snl_win" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">snl_lose</div>
+                      <div class="recipe">3-note descending lose motif on playful woodblock &amp; xylophone</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/snl_lose.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>572 ms</span>
+                    <span>RMS -16.0 dB</span>
+                    <span>Peak -3.3 dBFS</span>
+                    <span>Centroid 317 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="snl_lose" placeholder="Your listening note..." />
+                </div>
+                </div>
+            </section>
+            
+            <section>
+              <h2>Carrom <span class="cnt">(21 sounds)</span></h2>
+              <div class="grid">
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">carrom_flick_soft</div>
+                      <div class="recipe">Acrylic striker flick (soft)</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/carrom_flick_soft.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>130 ms</span>
+                    <span>RMS -19.5 dB</span>
+                    <span>Peak -5.2 dBFS</span>
+                    <span>Centroid 1362 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="carrom_flick_soft" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">carrom_flick_med</div>
+                      <div class="recipe">Acrylic striker flick (med)</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/carrom_flick_med.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>132 ms</span>
+                    <span>RMS -17.8 dB</span>
+                    <span>Peak -3.5 dBFS</span>
+                    <span>Centroid 1535 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="carrom_flick_med" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">carrom_flick_hard</div>
+                      <div class="recipe">Acrylic striker flick (hard)</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/carrom_flick_hard.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>125 ms</span>
+                    <span>RMS -16.2 dB</span>
+                    <span>Peak -1.7 dBFS</span>
+                    <span>Centroid 1769 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="carrom_flick_hard" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">carrom_clack_soft_v1</div>
+                      <div class="recipe">Glass/acrylic coin clack (soft) v1</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/carrom_clack_soft_v1.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>116 ms</span>
+                    <span>RMS -19.8 dB</span>
+                    <span>Peak -2.7 dBFS</span>
+                    <span>Centroid 2291 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="carrom_clack_soft_v1" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">carrom_clack_soft_v2</div>
+                      <div class="recipe">Glass/acrylic coin clack (soft) v2</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/carrom_clack_soft_v2.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>102 ms</span>
+                    <span>RMS -19.8 dB</span>
+                    <span>Peak -3.5 dBFS</span>
+                    <span>Centroid 2090 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="carrom_clack_soft_v2" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">carrom_clack_soft_v3</div>
+                      <div class="recipe">Glass/acrylic coin clack (soft) v3</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/carrom_clack_soft_v3.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>111 ms</span>
+                    <span>RMS -19.8 dB</span>
+                    <span>Peak -2.6 dBFS</span>
+                    <span>Centroid 2890 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="carrom_clack_soft_v3" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">carrom_clack_soft_v4</div>
+                      <div class="recipe">Glass/acrylic coin clack (soft) v4</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/carrom_clack_soft_v4.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>104 ms</span>
+                    <span>RMS -19.8 dB</span>
+                    <span>Peak -3.3 dBFS</span>
+                    <span>Centroid 2495 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="carrom_clack_soft_v4" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">carrom_clack_med_v1</div>
+                      <div class="recipe">Glass/acrylic coin clack (med) v1</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/carrom_clack_med_v1.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>122 ms</span>
+                    <span>RMS -17.8 dB</span>
+                    <span>Peak -2.5 dBFS</span>
+                    <span>Centroid 2550 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="carrom_clack_med_v1" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">carrom_clack_med_v2</div>
+                      <div class="recipe">Glass/acrylic coin clack (med) v2</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/carrom_clack_med_v2.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>110 ms</span>
+                    <span>RMS -17.8 dB</span>
+                    <span>Peak -2.1 dBFS</span>
+                    <span>Centroid 3147 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="carrom_clack_med_v2" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">carrom_clack_med_v3</div>
+                      <div class="recipe">Glass/acrylic coin clack (med) v3</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/carrom_clack_med_v3.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>102 ms</span>
+                    <span>RMS -17.8 dB</span>
+                    <span>Peak -2.6 dBFS</span>
+                    <span>Centroid 2827 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="carrom_clack_med_v3" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">carrom_clack_med_v4</div>
+                      <div class="recipe">Glass/acrylic coin clack (med) v4</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/carrom_clack_med_v4.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>127 ms</span>
+                    <span>RMS -17.8 dB</span>
+                    <span>Peak -2.2 dBFS</span>
+                    <span>Centroid 2703 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="carrom_clack_med_v4" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">carrom_clack_hard_v1</div>
+                      <div class="recipe">Glass/acrylic coin clack (hard) v1</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/carrom_clack_hard_v1.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>128 ms</span>
+                    <span>RMS -14.7 dB</span>
+                    <span>Peak -1.0 dBFS</span>
+                    <span>Centroid 2809 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="carrom_clack_hard_v1" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">carrom_clack_hard_v2</div>
+                      <div class="recipe">Glass/acrylic coin clack (hard) v2</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/carrom_clack_hard_v2.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>126 ms</span>
+                    <span>RMS -16.0 dB</span>
+                    <span>Peak -1.1 dBFS</span>
+                    <span>Centroid 2793 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="carrom_clack_hard_v2" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">carrom_clack_hard_v3</div>
+                      <div class="recipe">Glass/acrylic coin clack (hard) v3</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/carrom_clack_hard_v3.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>126 ms</span>
+                    <span>RMS -14.8 dB</span>
+                    <span>Peak -1.0 dBFS</span>
+                    <span>Centroid 3043 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="carrom_clack_hard_v3" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">carrom_clack_hard_v4</div>
+                      <div class="recipe">Glass/acrylic coin clack (hard) v4</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/carrom_clack_hard_v4.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>113 ms</span>
+                    <span>RMS -16.0 dB</span>
+                    <span>Peak -1.9 dBFS</span>
+                    <span>Centroid 3182 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="carrom_clack_hard_v4" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">carrom_pocket</div>
+                      <div class="recipe">Deep wooden pocket drop thump</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/carrom_pocket.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>270 ms</span>
+                    <span>RMS -17.2 dB</span>
+                    <span>Peak -3.8 dBFS</span>
+                    <span>Centroid 95 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="carrom_pocket" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">carrom_queen</div>
+                      <div class="recipe">Shimmering glass-bell Queen pocket chime</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/carrom_queen.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>470 ms</span>
+                    <span>RMS -16.5 dB</span>
+                    <span>Peak -5.6 dBFS</span>
+                    <span>Centroid 2400 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="carrom_queen" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">carrom_foul</div>
+                      <div class="recipe">Dull wooden/saw foul buzz</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/carrom_foul.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>292 ms</span>
+                    <span>RMS -17.8 dB</span>
+                    <span>Peak -6.4 dBFS</span>
+                    <span>Centroid 148 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="carrom_foul" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">carrom_start</div>
+                      <div class="recipe">4-note Homies start motif on polished glass &amp; wood</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/carrom_start.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>487 ms</span>
+                    <span>RMS -15.5 dB</span>
+                    <span>Peak -4.1 dBFS</span>
+                    <span>Centroid 1259 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="carrom_start" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">carrom_win</div>
+                      <div class="recipe">5-note Homies win fanfare on polished glass &amp; wood</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/carrom_win.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>842 ms</span>
+                    <span>RMS -14.2 dB</span>
+                    <span>Peak -3.1 dBFS</span>
+                    <span>Centroid 1268 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="carrom_win" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">carrom_lose</div>
+                      <div class="recipe">3-note descending lose motif on polished glass &amp; wood</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/carrom_lose.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>572 ms</span>
+                    <span>RMS -16.0 dB</span>
+                    <span>Peak -3.5 dBFS</span>
+                    <span>Centroid 361 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="carrom_lose" placeholder="Your listening note..." />
+                </div>
+                </div>
+            </section>
+            
+            <section>
+              <h2>Battleship <span class="cnt">(8 sounds)</span></h2>
+              <div class="grid">
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">battleship_sonar</div>
+                      <div class="recipe">Metallic submarine sonar ping</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/battleship_sonar.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>518 ms</span>
+                    <span>RMS -17.5 dB</span>
+                    <span>Peak -2.2 dBFS</span>
+                    <span>Centroid 1335 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="battleship_sonar" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">battleship_cannon</div>
+                      <div class="recipe">Heavy naval cannon boom</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/battleship_cannon.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>410 ms</span>
+                    <span>RMS -16.2 dB</span>
+                    <span>Peak -3.6 dBFS</span>
+                    <span>Centroid 80 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="battleship_cannon" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">battleship_miss</div>
+                      <div class="recipe">Water splash + bubbles for miss</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/battleship_miss.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>452 ms</span>
+                    <span>RMS -18.0 dB</span>
+                    <span>Peak -2.0 dBFS</span>
+                    <span>Centroid 1569 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="battleship_miss" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">battleship_hit</div>
+                      <div class="recipe">Heavy metallic hull explosion</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/battleship_hit.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>567 ms</span>
+                    <span>RMS -15.8 dB</span>
+                    <span>Peak -3.5 dBFS</span>
+                    <span>Centroid 328 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="battleship_hit" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">battleship_sink</div>
+                      <div class="recipe">Long metallic groan + bubbles sinking</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/battleship_sink.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>1012 ms</span>
+                    <span>RMS -16.5 dB</span>
+                    <span>Peak -2.9 dBFS</span>
+                    <span>Centroid 195 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="battleship_sink" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">battleship_start</div>
+                      <div class="recipe">4-note Homies start motif on naval metallic brass</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/battleship_start.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>504 ms</span>
+                    <span>RMS -15.5 dB</span>
+                    <span>Peak -6.1 dBFS</span>
+                    <span>Centroid 1071 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="battleship_start" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">battleship_win</div>
+                      <div class="recipe">5-note Homies win fanfare on naval metallic brass</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/battleship_win.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>858 ms</span>
+                    <span>RMS -14.2 dB</span>
+                    <span>Peak -4.6 dBFS</span>
+                    <span>Centroid 1120 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="battleship_win" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">battleship_lose</div>
+                      <div class="recipe">3-note descending lose motif on naval metallic brass</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/battleship_lose.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>583 ms</span>
+                    <span>RMS -16.0 dB</span>
+                    <span>Peak -5.2 dBFS</span>
+                    <span>Centroid 409 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="battleship_lose" placeholder="Your listening note..." />
+                </div>
+                </div>
+            </section>
+            
+            <section>
+              <h2>Pen Fight <span class="cnt">(12 sounds)</span></h2>
+              <div class="grid">
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">pen_flick_soft</div>
+                      <div class="recipe">Plastic pen-cap flick snap (soft)</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/pen_flick_soft.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>129 ms</span>
+                    <span>RMS -19.2 dB</span>
+                    <span>Peak -3.4 dBFS</span>
+                    <span>Centroid 855 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="pen_flick_soft" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">pen_flick_med</div>
+                      <div class="recipe">Plastic pen-cap flick snap (med)</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/pen_flick_med.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>117 ms</span>
+                    <span>RMS -17.6 dB</span>
+                    <span>Peak -2.8 dBFS</span>
+                    <span>Centroid 1097 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="pen_flick_med" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">pen_flick_hard</div>
+                      <div class="recipe">Plastic pen-cap flick snap (hard)</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/pen_flick_hard.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>129 ms</span>
+                    <span>RMS -14.5 dB</span>
+                    <span>Peak -1.0 dBFS</span>
+                    <span>Centroid 1373 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="pen_flick_hard" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">pen_clatter_v1</div>
+                      <div class="recipe">Plastic pen-on-desk clatter v1</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/pen_clatter_v1.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>175 ms</span>
+                    <span>RMS -17.8 dB</span>
+                    <span>Peak -2.3 dBFS</span>
+                    <span>Centroid 1434 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="pen_clatter_v1" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">pen_clatter_v2</div>
+                      <div class="recipe">Plastic pen-on-desk clatter v2</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/pen_clatter_v2.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>176 ms</span>
+                    <span>RMS -17.8 dB</span>
+                    <span>Peak -1.6 dBFS</span>
+                    <span>Centroid 1560 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="pen_clatter_v2" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">pen_clatter_v3</div>
+                      <div class="recipe">Plastic pen-on-desk clatter v3</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/pen_clatter_v3.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>184 ms</span>
+                    <span>RMS -17.8 dB</span>
+                    <span>Peak -2.7 dBFS</span>
+                    <span>Centroid 1593 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="pen_clatter_v3" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">pen_clatter_v4</div>
+                      <div class="recipe">Plastic pen-on-desk clatter v4</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/pen_clatter_v4.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>190 ms</span>
+                    <span>RMS -17.8 dB</span>
+                    <span>Peak -1.6 dBFS</span>
+                    <span>Centroid 1587 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="pen_clatter_v4" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">pen_fall</div>
+                      <div class="recipe">Comic slide-off-table whistle + floor clatter</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/pen_fall.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>511 ms</span>
+                    <span>RMS -17.2 dB</span>
+                    <span>Peak -1.7 dBFS</span>
+                    <span>Centroid 937 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="pen_fall" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">pen_round_win</div>
+                      <div class="recipe">Snappy comic desk-xylophone round win</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/pen_round_win.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>395 ms</span>
+                    <span>RMS -15.5 dB</span>
+                    <span>Peak -4.1 dBFS</span>
+                    <span>Centroid 1056 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="pen_round_win" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">pen_start</div>
+                      <div class="recipe">4-note Homies start motif on crisp plastic &amp; desk xylophone</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/pen_start.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>487 ms</span>
+                    <span>RMS -15.5 dB</span>
+                    <span>Peak -3.2 dBFS</span>
+                    <span>Centroid 1015 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="pen_start" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">pen_win</div>
+                      <div class="recipe">5-note Homies win fanfare on crisp plastic &amp; desk xylophone</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/pen_win.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>829 ms</span>
+                    <span>RMS -14.2 dB</span>
+                    <span>Peak -2.8 dBFS</span>
+                    <span>Centroid 973 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="pen_win" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">pen_lose</div>
+                      <div class="recipe">3-note descending lose motif on crisp plastic &amp; desk xylophone</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/pen_lose.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>572 ms</span>
+                    <span>RMS -16.0 dB</span>
+                    <span>Peak -2.4 dBFS</span>
+                    <span>Centroid 305 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="pen_lose" placeholder="Your listening note..." />
+                </div>
+                </div>
+            </section>
+            
+            <section>
+              <h2>Connect4 <span class="cnt">(9 sounds)</span></h2>
+              <div class="grid">
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">connect4_drop_v1</div>
+                      <div class="recipe">Hard plastic disc drop + 2 bounces v1</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/connect4_drop_v1.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>253 ms</span>
+                    <span>RMS -16.0 dB</span>
+                    <span>Peak -1.0 dBFS</span>
+                    <span>Centroid 984 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="connect4_drop_v1" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">connect4_drop_v2</div>
+                      <div class="recipe">Hard plastic disc drop + 2 bounces v2</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/connect4_drop_v2.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>267 ms</span>
+                    <span>RMS -16.2 dB</span>
+                    <span>Peak -1.0 dBFS</span>
+                    <span>Centroid 1063 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="connect4_drop_v2" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">connect4_drop_v3</div>
+                      <div class="recipe">Hard plastic disc drop + 2 bounces v3</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/connect4_drop_v3.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>265 ms</span>
+                    <span>RMS -16.1 dB</span>
+                    <span>Peak -1.0 dBFS</span>
+                    <span>Centroid 996 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="connect4_drop_v3" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">connect4_drop_v4</div>
+                      <div class="recipe">Hard plastic disc drop + 2 bounces v4</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/connect4_drop_v4.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>274 ms</span>
+                    <span>RMS -16.2 dB</span>
+                    <span>Peak -1.0 dBFS</span>
+                    <span>Centroid 1063 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="connect4_drop_v4" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">connect4_settle_v1</div>
+                      <div class="recipe">Plastic rack-settle click v1</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/connect4_settle_v1.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>103 ms</span>
+                    <span>RMS -16.6 dB</span>
+                    <span>Peak -1.0 dBFS</span>
+                    <span>Centroid 1303 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="connect4_settle_v1" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">connect4_settle_v2</div>
+                      <div class="recipe">Plastic rack-settle click v2</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/connect4_settle_v2.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>93 ms</span>
+                    <span>RMS -18.5 dB</span>
+                    <span>Peak -1.4 dBFS</span>
+                    <span>Centroid 1460 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="connect4_settle_v2" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">connect4_start</div>
+                      <div class="recipe">4-note Homies start motif on bright plastic chime</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/connect4_start.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>487 ms</span>
+                    <span>RMS -15.5 dB</span>
+                    <span>Peak -3.8 dBFS</span>
+                    <span>Centroid 959 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="connect4_start" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">connect4_win</div>
+                      <div class="recipe">5-note Homies win fanfare on bright plastic chime</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/connect4_win.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>840 ms</span>
+                    <span>RMS -14.2 dB</span>
+                    <span>Peak -2.2 dBFS</span>
+                    <span>Centroid 996 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="connect4_win" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">connect4_lose</div>
+                      <div class="recipe">3-note descending lose motif on bright plastic chime</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/connect4_lose.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>572 ms</span>
+                    <span>RMS -16.0 dB</span>
+                    <span>Peak -3.4 dBFS</span>
+                    <span>Centroid 309 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="connect4_lose" placeholder="Your listening note..." />
+                </div>
+                </div>
+            </section>
+            
+            <section>
+              <h2>Party <span class="cnt">(13 sounds)</span></h2>
+              <div class="grid">
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">party_pop_v1</div>
+                      <div class="recipe">Modern bubbly pop vote/tap v1</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/party_pop_v1.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>127 ms</span>
+                    <span>RMS -18.0 dB</span>
+                    <span>Peak -3.9 dBFS</span>
+                    <span>Centroid 888 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="party_pop_v1" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">party_pop_v2</div>
+                      <div class="recipe">Modern bubbly pop vote/tap v2</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/party_pop_v2.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>123 ms</span>
+                    <span>RMS -18.0 dB</span>
+                    <span>Peak -3.8 dBFS</span>
+                    <span>Centroid 956 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="party_pop_v2" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">party_pop_v3</div>
+                      <div class="recipe">Modern bubbly pop vote/tap v3</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/party_pop_v3.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>127 ms</span>
+                    <span>RMS -18.0 dB</span>
+                    <span>Peak -3.6 dBFS</span>
+                    <span>Centroid 1049 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="party_pop_v3" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">party_pop_v4</div>
+                      <div class="recipe">Modern bubbly pop vote/tap v4</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/party_pop_v4.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>116 ms</span>
+                    <span>RMS -18.0 dB</span>
+                    <span>Peak -3.7 dBFS</span>
+                    <span>Centroid 1119 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="party_pop_v4" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">party_swoosh</div>
+                      <div class="recipe">Airy filtered reveal swoosh</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/party_swoosh.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>360 ms</span>
+                    <span>RMS -18.0 dB</span>
+                    <span>Peak -5.4 dBFS</span>
+                    <span>Centroid 2371 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="party_swoosh" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">party_tick_slow</div>
+                      <div class="recipe">Pop timer tick (slow)</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/party_tick_slow.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>95 ms</span>
+                    <span>RMS -18.2 dB</span>
+                    <span>Peak -1.7 dBFS</span>
+                    <span>Centroid 1139 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="party_tick_slow" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">party_tick_fast</div>
+                      <div class="recipe">Pop timer tick (fast)</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/party_tick_fast.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>101 ms</span>
+                    <span>RMS -16.5 dB</span>
+                    <span>Peak -1.0 dBFS</span>
+                    <span>Centroid 1520 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="party_tick_fast" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">party_tick_urgent</div>
+                      <div class="recipe">Pop timer tick (urgent)</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/party_tick_urgent.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>97 ms</span>
+                    <span>RMS -18.2 dB</span>
+                    <span>Peak -1.5 dBFS</span>
+                    <span>Centroid 1971 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="party_tick_urgent" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">party_correct</div>
+                      <div class="recipe">Bright 2-note pop correct ding</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/party_correct.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>351 ms</span>
+                    <span>RMS -16.5 dB</span>
+                    <span>Peak -4.4 dBFS</span>
+                    <span>Centroid 1440 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="party_correct" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">party_wrong</div>
+                      <div class="recipe">Soft comic wrong buzz</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/party_wrong.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>312 ms</span>
+                    <span>RMS -17.8 dB</span>
+                    <span>Peak -5.5 dBFS</span>
+                    <span>Centroid 175 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="party_wrong" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">party_start</div>
+                      <div class="recipe">4-note Homies start motif on modern pop synth-bell</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/party_start.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>487 ms</span>
+                    <span>RMS -15.5 dB</span>
+                    <span>Peak -6.2 dBFS</span>
+                    <span>Centroid 1086 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="party_start" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">party_win</div>
+                      <div class="recipe">5-note Homies win fanfare on modern pop synth-bell</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/party_win.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>845 ms</span>
+                    <span>RMS -14.2 dB</span>
+                    <span>Peak -5.1 dBFS</span>
+                    <span>Centroid 1091 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="party_win" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">party_lose</div>
+                      <div class="recipe">3-note descending lose motif on modern pop synth-bell</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/party_lose.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>573 ms</span>
+                    <span>RMS -16.0 dB</span>
+                    <span>Peak -5.9 dBFS</span>
+                    <span>Centroid 317 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="party_lose" placeholder="Your listening note..." />
+                </div>
+                </div>
+            </section>
+            
+            <section>
+              <h2>Bounce <span class="cnt">(13 sounds)</span></h2>
+              <div class="grid">
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">bounce_boing_low</div>
+                      <div class="recipe">Rubbery boing (low height)</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/bounce_boing_low.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>192 ms</span>
+                    <span>RMS -17.8 dB</span>
+                    <span>Peak -5.5 dBFS</span>
+                    <span>Centroid 284 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="bounce_boing_low" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">bounce_boing_med</div>
+                      <div class="recipe">Rubbery boing (med height)</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/bounce_boing_med.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>192 ms</span>
+                    <span>RMS -17.8 dB</span>
+                    <span>Peak -5.5 dBFS</span>
+                    <span>Centroid 396 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="bounce_boing_med" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">bounce_boing_high</div>
+                      <div class="recipe">Rubbery boing (high height)</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/bounce_boing_high.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>192 ms</span>
+                    <span>RMS -17.8 dB</span>
+                    <span>Peak -5.4 dBFS</span>
+                    <span>Centroid 515 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="bounce_boing_high" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">bounce_pickup_1</div>
+                      <div class="recipe">Sparkly crystal pickup chime 1/5</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/bounce_pickup_1.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>212 ms</span>
+                    <span>RMS -17.2 dB</span>
+                    <span>Peak -3.0 dBFS</span>
+                    <span>Centroid 853 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="bounce_pickup_1" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">bounce_pickup_2</div>
+                      <div class="recipe">Sparkly crystal pickup chime 2/5</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/bounce_pickup_2.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>224 ms</span>
+                    <span>RMS -17.2 dB</span>
+                    <span>Peak -3.3 dBFS</span>
+                    <span>Centroid 912 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="bounce_pickup_2" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">bounce_pickup_3</div>
+                      <div class="recipe">Sparkly crystal pickup chime 3/5</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/bounce_pickup_3.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>216 ms</span>
+                    <span>RMS -17.2 dB</span>
+                    <span>Peak -2.5 dBFS</span>
+                    <span>Centroid 1398 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="bounce_pickup_3" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">bounce_pickup_4</div>
+                      <div class="recipe">Sparkly crystal pickup chime 4/5</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/bounce_pickup_4.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>226 ms</span>
+                    <span>RMS -17.2 dB</span>
+                    <span>Peak -2.3 dBFS</span>
+                    <span>Centroid 1313 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="bounce_pickup_4" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">bounce_pickup_5</div>
+                      <div class="recipe">Sparkly crystal pickup chime 5/5</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/bounce_pickup_5.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>212 ms</span>
+                    <span>RMS -17.2 dB</span>
+                    <span>Peak -4.4 dBFS</span>
+                    <span>Centroid 1636 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="bounce_pickup_5" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">bounce_hazard</div>
+                      <div class="recipe">Spiky hazard zap + rubbery thud</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/bounce_hazard.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>288 ms</span>
+                    <span>RMS -16.8 dB</span>
+                    <span>Peak -4.4 dBFS</span>
+                    <span>Centroid 118 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="bounce_hazard" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">bounce_checkpoint</div>
+                      <div class="recipe">Warm 3-note checkpoint chime</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/bounce_checkpoint.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>402 ms</span>
+                    <span>RMS -16.5 dB</span>
+                    <span>Peak -5.7 dBFS</span>
+                    <span>Centroid 1155 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="bounce_checkpoint" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">bounce_start</div>
+                      <div class="recipe">4-note Homies start motif on sparkly arcade synth-bell</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/bounce_start.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>487 ms</span>
+                    <span>RMS -15.5 dB</span>
+                    <span>Peak -4.3 dBFS</span>
+                    <span>Centroid 1264 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="bounce_start" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">bounce_win</div>
+                      <div class="recipe">5-note Homies win fanfare on sparkly arcade synth-bell</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/bounce_win.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>845 ms</span>
+                    <span>RMS -14.2 dB</span>
+                    <span>Peak -3.1 dBFS</span>
+                    <span>Centroid 1141 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="bounce_win" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">bounce_lose</div>
+                      <div class="recipe">3-note descending lose motif on sparkly arcade synth-bell</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/bounce_lose.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>573 ms</span>
+                    <span>RMS -16.0 dB</span>
+                    <span>Peak -3.8 dBFS</span>
+                    <span>Centroid 360 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="bounce_lose" placeholder="Your listening note..." />
+                </div>
+                </div>
+            </section>
+            
+            <section>
+              <h2>Cornhole <span class="cnt">(14 sounds)</span></h2>
+              <div class="grid">
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">cornhole_whoosh_soft</div>
+                      <div class="recipe">Soft cloth bag air whoosh (soft)</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/cornhole_whoosh_soft.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>251 ms</span>
+                    <span>RMS -20.0 dB</span>
+                    <span>Peak -5.8 dBFS</span>
+                    <span>Centroid 1658 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="cornhole_whoosh_soft" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">cornhole_whoosh_med</div>
+                      <div class="recipe">Soft cloth bag air whoosh (med)</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/cornhole_whoosh_med.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>283 ms</span>
+                    <span>RMS -18.5 dB</span>
+                    <span>Peak -4.6 dBFS</span>
+                    <span>Centroid 1953 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="cornhole_whoosh_med" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">cornhole_whoosh_hard</div>
+                      <div class="recipe">Soft cloth bag air whoosh (hard)</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/cornhole_whoosh_hard.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>294 ms</span>
+                    <span>RMS -17.0 dB</span>
+                    <span>Peak -3.5 dBFS</span>
+                    <span>Centroid 2352 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="cornhole_whoosh_hard" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">cornhole_thud_v1</div>
+                      <div class="recipe">Heavy beanbag-on-plywood thud v1</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/cornhole_thud_v1.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>192 ms</span>
+                    <span>RMS -17.0 dB</span>
+                    <span>Peak -3.8 dBFS</span>
+                    <span>Centroid 93 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="cornhole_thud_v1" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">cornhole_thud_v2</div>
+                      <div class="recipe">Heavy beanbag-on-plywood thud v2</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/cornhole_thud_v2.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>198 ms</span>
+                    <span>RMS -17.0 dB</span>
+                    <span>Peak -3.5 dBFS</span>
+                    <span>Centroid 93 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="cornhole_thud_v2" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">cornhole_thud_v3</div>
+                      <div class="recipe">Heavy beanbag-on-plywood thud v3</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/cornhole_thud_v3.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>196 ms</span>
+                    <span>RMS -17.0 dB</span>
+                    <span>Peak -3.3 dBFS</span>
+                    <span>Centroid 100 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="cornhole_thud_v3" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">cornhole_thud_v4</div>
+                      <div class="recipe">Heavy beanbag-on-plywood thud v4</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/cornhole_thud_v4.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>191 ms</span>
+                    <span>RMS -17.0 dB</span>
+                    <span>Peak -4.0 dBFS</span>
+                    <span>Centroid 112 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="cornhole_thud_v4" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">cornhole_hole</div>
+                      <div class="recipe">Soft deep hole-drop whump</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/cornhole_hole.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>291 ms</span>
+                    <span>RMS -17.2 dB</span>
+                    <span>Peak -4.3 dBFS</span>
+                    <span>Centroid 67 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="cornhole_hole" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">cornhole_bump_v1</div>
+                      <div class="recipe">Soft bag-on-bag bump v1</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/cornhole_bump_v1.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>160 ms</span>
+                    <span>RMS -18.0 dB</span>
+                    <span>Peak -4.4 dBFS</span>
+                    <span>Centroid 112 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="cornhole_bump_v1" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">cornhole_bump_v2</div>
+                      <div class="recipe">Soft bag-on-bag bump v2</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/cornhole_bump_v2.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>162 ms</span>
+                    <span>RMS -18.0 dB</span>
+                    <span>Peak -3.6 dBFS</span>
+                    <span>Centroid 116 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="cornhole_bump_v2" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">cornhole_slide</div>
+                      <div class="recipe">Canvas-on-wood knock-off slide</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/cornhole_slide.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>251 ms</span>
+                    <span>RMS -18.2 dB</span>
+                    <span>Peak -2.0 dBFS</span>
+                    <span>Centroid 1697 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="cornhole_slide" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">cornhole_start</div>
+                      <div class="recipe">4-note Homies start motif on warm plucked acoustic string</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/cornhole_start.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>505 ms</span>
+                    <span>RMS -15.5 dB</span>
+                    <span>Peak -2.9 dBFS</span>
+                    <span>Centroid 1760 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="cornhole_start" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">cornhole_win</div>
+                      <div class="recipe">5-note Homies win fanfare on warm plucked acoustic string</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/cornhole_win.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>857 ms</span>
+                    <span>RMS -13.2 dB</span>
+                    <span>Peak -1.0 dBFS</span>
+                    <span>Centroid 1820 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="cornhole_win" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">cornhole_lose</div>
+                      <div class="recipe">3-note descending lose motif on warm plucked acoustic string</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/cornhole_lose.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>640 ms</span>
+                    <span>RMS -16.0 dB</span>
+                    <span>Peak -2.7 dBFS</span>
+                    <span>Centroid 2064 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="cornhole_lose" placeholder="Your listening note..." />
+                </div>
+                </div>
+            </section>
+            
+            <section>
+              <h2>Bowling <span class="cnt">(11 sounds)</span></h2>
+              <div class="grid">
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">bowling_roll_soft</div>
+                      <div class="recipe">Alley lane rumble swell &amp; fade (soft)</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/bowling_roll_soft.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>675 ms</span>
+                    <span>RMS -19.2 dB</span>
+                    <span>Peak -5.9 dBFS</span>
+                    <span>Centroid 211 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="bowling_roll_soft" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">bowling_roll_med</div>
+                      <div class="recipe">Alley lane rumble swell &amp; fade (med)</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/bowling_roll_med.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>668 ms</span>
+                    <span>RMS -17.6 dB</span>
+                    <span>Peak -5.0 dBFS</span>
+                    <span>Centroid 256 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="bowling_roll_med" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">bowling_roll_hard</div>
+                      <div class="recipe">Alley lane rumble swell &amp; fade (hard)</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/bowling_roll_hard.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>668 ms</span>
+                    <span>RMS -16.2 dB</span>
+                    <span>Peak -3.8 dBFS</span>
+                    <span>Centroid 333 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="bowling_roll_hard" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">bowling_strike</div>
+                      <div class="recipe">Massive layered 10-pin hardwood strike crash</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/bowling_strike.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>462 ms</span>
+                    <span>RMS -15.5 dB</span>
+                    <span>Peak -6.6 dBFS</span>
+                    <span>Centroid 1176 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="bowling_strike" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">bowling_pins_few_v1</div>
+                      <div class="recipe">Few wooden pins clack v1</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/bowling_pins_few_v1.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>237 ms</span>
+                    <span>RMS -17.5 dB</span>
+                    <span>Peak -3.5 dBFS</span>
+                    <span>Centroid 1391 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="bowling_pins_few_v1" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">bowling_pins_few_v2</div>
+                      <div class="recipe">Few wooden pins clack v2</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/bowling_pins_few_v2.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>239 ms</span>
+                    <span>RMS -17.5 dB</span>
+                    <span>Peak -4.3 dBFS</span>
+                    <span>Centroid 1270 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="bowling_pins_few_v2" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">bowling_gutter</div>
+                      <div class="recipe">Hollow gutter rattle &amp; rumble</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/bowling_gutter.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>489 ms</span>
+                    <span>RMS -17.8 dB</span>
+                    <span>Peak -1.2 dBFS</span>
+                    <span>Centroid 435 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="bowling_gutter" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">bowling_spare</div>
+                      <div class="recipe">Bright 2-note brassy spare bell ding</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/bowling_spare.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>392 ms</span>
+                    <span>RMS -16.5 dB</span>
+                    <span>Peak -5.5 dBFS</span>
+                    <span>Centroid 1310 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="bowling_spare" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">bowling_start</div>
+                      <div class="recipe">4-note Homies start motif on arcade alley organ &amp; chime</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/bowling_start.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>467 ms</span>
+                    <span>RMS -15.5 dB</span>
+                    <span>Peak -2.5 dBFS</span>
+                    <span>Centroid 863 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="bowling_start" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">bowling_win</div>
+                      <div class="recipe">5-note Homies win fanfare on arcade alley organ &amp; chime</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/bowling_win.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>790 ms</span>
+                    <span>RMS -14.2 dB</span>
+                    <span>Peak -1.8 dBFS</span>
+                    <span>Centroid 872 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="bowling_win" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">bowling_lose</div>
+                      <div class="recipe">3-note descending lose motif on arcade alley organ &amp; chime</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/bowling_lose.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>560 ms</span>
+                    <span>RMS -16.0 dB</span>
+                    <span>Peak -2.1 dBFS</span>
+                    <span>Centroid 251 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="bowling_lose" placeholder="Your listening note..." />
+                </div>
+                </div>
+            </section>
+            
+            <section>
+              <h2>Stack <span class="cnt">(16 sounds)</span></h2>
+              <div class="grid">
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">stack_thunk_v1</div>
+                      <div class="recipe">Heavy steel container thunk v1</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/stack_thunk_v1.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>242 ms</span>
+                    <span>RMS -16.8 dB</span>
+                    <span>Peak -4.6 dBFS</span>
+                    <span>Centroid 167 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="stack_thunk_v1" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">stack_thunk_v2</div>
+                      <div class="recipe">Heavy steel container thunk v2</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/stack_thunk_v2.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>252 ms</span>
+                    <span>RMS -16.8 dB</span>
+                    <span>Peak -4.6 dBFS</span>
+                    <span>Centroid 186 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="stack_thunk_v2" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">stack_thunk_v3</div>
+                      <div class="recipe">Heavy steel container thunk v3</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/stack_thunk_v3.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>261 ms</span>
+                    <span>RMS -16.8 dB</span>
+                    <span>Peak -4.2 dBFS</span>
+                    <span>Centroid 171 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="stack_thunk_v3" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">stack_thunk_v4</div>
+                      <div class="recipe">Heavy steel container thunk v4</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/stack_thunk_v4.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>267 ms</span>
+                    <span>RMS -16.8 dB</span>
+                    <span>Peak -4.5 dBFS</span>
+                    <span>Centroid 181 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="stack_thunk_v4" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">stack_perfect_1</div>
+                      <div class="recipe">Escalating steel-bell perfect chime 1/6</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/stack_perfect_1.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>275 ms</span>
+                    <span>RMS -16.5 dB</span>
+                    <span>Peak -2.6 dBFS</span>
+                    <span>Centroid 657 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="stack_perfect_1" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">stack_perfect_2</div>
+                      <div class="recipe">Escalating steel-bell perfect chime 2/6</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/stack_perfect_2.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>288 ms</span>
+                    <span>RMS -16.5 dB</span>
+                    <span>Peak -2.3 dBFS</span>
+                    <span>Centroid 645 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="stack_perfect_2" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">stack_perfect_3</div>
+                      <div class="recipe">Escalating steel-bell perfect chime 3/6</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/stack_perfect_3.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>274 ms</span>
+                    <span>RMS -16.5 dB</span>
+                    <span>Peak -2.2 dBFS</span>
+                    <span>Centroid 693 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="stack_perfect_3" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">stack_perfect_4</div>
+                      <div class="recipe">Escalating steel-bell perfect chime 4/6</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/stack_perfect_4.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>284 ms</span>
+                    <span>RMS -16.5 dB</span>
+                    <span>Peak -2.7 dBFS</span>
+                    <span>Centroid 904 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="stack_perfect_4" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">stack_perfect_5</div>
+                      <div class="recipe">Escalating steel-bell perfect chime 5/6</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/stack_perfect_5.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>272 ms</span>
+                    <span>RMS -16.5 dB</span>
+                    <span>Peak -3.3 dBFS</span>
+                    <span>Centroid 984 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="stack_perfect_5" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">stack_perfect_6</div>
+                      <div class="recipe">Escalating steel-bell perfect chime 6/6</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/stack_perfect_6.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>272 ms</span>
+                    <span>RMS -16.5 dB</span>
+                    <span>Peak -3.3 dBFS</span>
+                    <span>Centroid 1160 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="stack_perfect_6" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">stack_creak_v1</div>
+                      <div class="recipe">Creaking steel crane cable v1</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/stack_creak_v1.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>365 ms</span>
+                    <span>RMS -18.5 dB</span>
+                    <span>Peak -6.1 dBFS</span>
+                    <span>Centroid 1221 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="stack_creak_v1" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">stack_creak_v2</div>
+                      <div class="recipe">Creaking steel crane cable v2</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/stack_creak_v2.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>363 ms</span>
+                    <span>RMS -18.5 dB</span>
+                    <span>Peak -5.8 dBFS</span>
+                    <span>Centroid 1272 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="stack_creak_v2" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">stack_collapse</div>
+                      <div class="recipe">Crashing steel container collapse</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/stack_collapse.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>772 ms</span>
+                    <span>RMS -15.8 dB</span>
+                    <span>Peak -6.4 dBFS</span>
+                    <span>Centroid 451 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="stack_collapse" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">stack_start</div>
+                      <div class="recipe">4-note Homies start motif on industrial metallic vibraphone</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/stack_start.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>487 ms</span>
+                    <span>RMS -15.5 dB</span>
+                    <span>Peak -4.1 dBFS</span>
+                    <span>Centroid 1275 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="stack_start" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">stack_win</div>
+                      <div class="recipe">5-note Homies win fanfare on industrial metallic vibraphone</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/stack_win.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>842 ms</span>
+                    <span>RMS -14.2 dB</span>
+                    <span>Peak -3.2 dBFS</span>
+                    <span>Centroid 1180 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="stack_win" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">stack_lose</div>
+                      <div class="recipe">3-note descending lose motif on industrial metallic vibraphone</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/stack_lose.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>572 ms</span>
+                    <span>RMS -16.0 dB</span>
+                    <span>Peak -3.5 dBFS</span>
+                    <span>Centroid 424 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="stack_lose" placeholder="Your listening note..." />
+                </div>
+                </div>
+            </section>
+            
+            <section>
+              <h2>Tug Of War <span class="cnt">(13 sounds)</span></h2>
+              <div class="grid">
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">tug_creak_v1</div>
+                      <div class="recipe">Hemp rope tension creak v1</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/tug_creak_v1.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>162 ms</span>
+                    <span>RMS -18.2 dB</span>
+                    <span>Peak -3.9 dBFS</span>
+                    <span>Centroid 422 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="tug_creak_v1" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">tug_creak_v2</div>
+                      <div class="recipe">Hemp rope tension creak v2</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/tug_creak_v2.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>159 ms</span>
+                    <span>RMS -18.2 dB</span>
+                    <span>Peak -4.1 dBFS</span>
+                    <span>Centroid 472 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="tug_creak_v2" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">tug_creak_v3</div>
+                      <div class="recipe">Hemp rope tension creak v3</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/tug_creak_v3.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>162 ms</span>
+                    <span>RMS -18.2 dB</span>
+                    <span>Peak -4.4 dBFS</span>
+                    <span>Centroid 535 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="tug_creak_v3" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">tug_creak_v4</div>
+                      <div class="recipe">Hemp rope tension creak v4</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/tug_creak_v4.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>157 ms</span>
+                    <span>RMS -18.2 dB</span>
+                    <span>Peak -2.9 dBFS</span>
+                    <span>Centroid 625 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="tug_creak_v4" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">tug_effort_v1</div>
+                      <div class="recipe">Playful tap grunt/puff of effort v1</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/tug_effort_v1.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>118 ms</span>
+                    <span>RMS -16.1 dB</span>
+                    <span>Peak -1.0 dBFS</span>
+                    <span>Centroid 604 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="tug_effort_v1" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">tug_effort_v2</div>
+                      <div class="recipe">Playful tap grunt/puff of effort v2</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/tug_effort_v2.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>115 ms</span>
+                    <span>RMS -16.5 dB</span>
+                    <span>Peak -1.0 dBFS</span>
+                    <span>Centroid 650 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="tug_effort_v2" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">tug_effort_v3</div>
+                      <div class="recipe">Playful tap grunt/puff of effort v3</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/tug_effort_v3.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>116 ms</span>
+                    <span>RMS -16.1 dB</span>
+                    <span>Peak -1.0 dBFS</span>
+                    <span>Centroid 732 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="tug_effort_v3" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">tug_effort_v4</div>
+                      <div class="recipe">Playful tap grunt/puff of effort v4</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/tug_effort_v4.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>116 ms</span>
+                    <span>RMS -16.0 dB</span>
+                    <span>Peak -1.0 dBFS</span>
+                    <span>Centroid 719 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="tug_effort_v4" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">tug_cheer</div>
+                      <div class="recipe">Formant crowd cheer + warm triad swell</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/tug_cheer.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>829 ms</span>
+                    <span>RMS -15.5 dB</span>
+                    <span>Peak -4.6 dBFS</span>
+                    <span>Centroid 1945 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="tug_cheer" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">tug_round_win</div>
+                      <div class="recipe">Energetic stadium round win</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/tug_round_win.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>392 ms</span>
+                    <span>RMS -15.2 dB</span>
+                    <span>Peak -2.2 dBFS</span>
+                    <span>Centroid 862 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="tug_round_win" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">tug_start</div>
+                      <div class="recipe">4-note Homies start motif on stadium brass &amp; marimba</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/tug_start.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>437 ms</span>
+                    <span>RMS -15.5 dB</span>
+                    <span>Peak -2.4 dBFS</span>
+                    <span>Centroid 845 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="tug_start" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">tug_win</div>
+                      <div class="recipe">5-note Homies win fanfare on stadium brass &amp; marimba</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/tug_win.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>731 ms</span>
+                    <span>RMS -14.2 dB</span>
+                    <span>Peak -1.7 dBFS</span>
+                    <span>Centroid 818 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="tug_win" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">tug_lose</div>
+                      <div class="recipe">3-note descending lose motif on stadium brass &amp; marimba</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/tug_lose.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>526 ms</span>
+                    <span>RMS -16.0 dB</span>
+                    <span>Peak -2.2 dBFS</span>
+                    <span>Centroid 266 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="tug_lose" placeholder="Your listening note..." />
+                </div>
+                </div>
+            </section>
+            
+            <section>
+              <h2>Dots And Boxes <span class="cnt">(9 sounds)</span></h2>
+              <div class="grid">
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">dots_pop_v1</div>
+                      <div class="recipe">Satisfying felt-pen pop v1</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/dots_pop_v1.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>114 ms</span>
+                    <span>RMS -18.0 dB</span>
+                    <span>Peak -3.9 dBFS</span>
+                    <span>Centroid 1280 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="dots_pop_v1" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">dots_pop_v2</div>
+                      <div class="recipe">Satisfying felt-pen pop v2</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/dots_pop_v2.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>116 ms</span>
+                    <span>RMS -18.0 dB</span>
+                    <span>Peak -3.6 dBFS</span>
+                    <span>Centroid 1412 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="dots_pop_v2" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">dots_pop_v3</div>
+                      <div class="recipe">Satisfying felt-pen pop v3</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/dots_pop_v3.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>113 ms</span>
+                    <span>RMS -18.0 dB</span>
+                    <span>Peak -3.8 dBFS</span>
+                    <span>Centroid 1523 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="dots_pop_v3" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">dots_pop_v4</div>
+                      <div class="recipe">Satisfying felt-pen pop v4</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/dots_pop_v4.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>130 ms</span>
+                    <span>RMS -18.0 dB</span>
+                    <span>Peak -3.4 dBFS</span>
+                    <span>Centroid 1695 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="dots_pop_v4" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">dots_box_p1</div>
+                      <div class="recipe">Player 1 box claim chime (C5-G5)</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/dots_box_p1.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>289 ms</span>
+                    <span>RMS -16.8 dB</span>
+                    <span>Peak -4.5 dBFS</span>
+                    <span>Centroid 1101 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="dots_box_p1" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">dots_box_p2</div>
+                      <div class="recipe">Player 2 box claim chime (E5-B5)</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/dots_box_p2.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>282 ms</span>
+                    <span>RMS -16.8 dB</span>
+                    <span>Peak -4.0 dBFS</span>
+                    <span>Centroid 1334 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="dots_box_p2" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">dots_start</div>
+                      <div class="recipe">4-note Homies start motif on plucked string &amp; chime</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/dots_start.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>499 ms</span>
+                    <span>RMS -15.5 dB</span>
+                    <span>Peak -1.4 dBFS</span>
+                    <span>Centroid 1967 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="dots_start" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">dots_win</div>
+                      <div class="recipe">5-note Homies win fanfare on plucked string &amp; chime</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/dots_win.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>858 ms</span>
+                    <span>RMS -13.4 dB</span>
+                    <span>Peak -1.0 dBFS</span>
+                    <span>Centroid 1503 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="dots_win" placeholder="Your listening note..." />
+                </div>
+                
+                <div class="card">
+                  <div class="row">
+                    <div>
+                      <div class="sid">dots_lose</div>
+                      <div class="recipe">3-note descending lose motif on plucked string &amp; chime</div>
+                    </div>
+                    <button class="play-btn" onclick="playSound('../../../assets/games/audio/sfx/dots_lose.wav', this)">&#9654; Play</button>
+                  </div>
+                  <div class="meta">
+                    <span>642 ms</span>
+                    <span>RMS -16.0 dB</span>
+                    <span>Peak -2.4 dBFS</span>
+                    <span>Centroid 1895 Hz</span>
+                  </div>
+                  <input class="note" type="text" data-id="dots_lose" placeholder="Your listening note..." />
+                </div>
+                </div>
+            </section>
+            
+  <script>
+    let currentAudio = null;
+    let currentBtn = null;
+    function playSound(src, btn) {
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+        if (currentBtn) currentBtn.classList.remove('playing');
+      }
+      const audio = new Audio(src);
+      currentAudio = audio;
+      currentBtn = btn;
+      btn.classList.add('playing');
+      audio.onended = () => btn.classList.remove('playing');
+      audio.play();
+    }
+    document.querySelectorAll('.note').forEach(el => {
+      const k = 'hp_sfx_note_' + el.dataset.id;
+      el.value = localStorage.getItem(k) || '';
+      el.addEventListener('input', () => localStorage.setItem(k, el.value));
+    });
+  </script>
+</body>
+</html>

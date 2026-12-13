@@ -6,6 +6,7 @@ import '../models/game_state.dart';
 import '../models/player.dart';
 import '../models/player_color.dart';
 import '../models/token.dart';
+import '../services/sound_service.dart';
 
 class LudoController extends ChangeNotifier {
   late GameState _state;
@@ -123,6 +124,7 @@ class LudoController extends ChangeNotifier {
       message: '${_state.currentPlayer.name} is rolling...',
       actionSequenceId: currentSeq,
     );
+    SoundService.instance.playVariant('ludo_dice', 4);
     notifyListeners();
 
     if (enableDelays && rollDuration > Duration.zero) {
@@ -218,12 +220,14 @@ class LudoController extends ChangeNotifier {
       message: 'Moving token...',
       actionSequenceId: currentSeq,
     );
+    SoundService.instance.playVariant('ludo_dice', 4);
     notifyListeners();
 
     if (token.isInBase) {
       // Leaving base on a 6: directly moves to step 0
       final updatedToken = token.copyWith(stepCount: 0);
       _updateTokenInState(player.color, updatedToken);
+      SoundService.instance.playVariant('ludo_step', 4);
 
       if (enableDelays && stepDuration > Duration.zero) {
         await Future<void>.delayed(stepDuration);
@@ -237,6 +241,7 @@ class LudoController extends ChangeNotifier {
       for (int step = startStep + 1; step <= targetStep; step++) {
         final updatedToken = token.copyWith(stepCount: step);
         _updateTokenInState(player.color, updatedToken);
+        SoundService.instance.playVariant('ludo_step', 4);
 
         if (enableDelays && stepDuration > Duration.zero) {
           await Future<void>.delayed(stepDuration);
@@ -296,10 +301,12 @@ class LudoController extends ChangeNotifier {
           actionSequenceId: currentSeq,
         );
         _isProcessingAction = false;
+        SoundService.instance.play('ludo_win');
         notifyListeners();
         return;
       } else {
         earnedBonusTurn = true;
+        SoundService.instance.play('ludo_home');
         completionMessage = 'Token reached HOME! Bonus roll!';
       }
     }
@@ -341,6 +348,7 @@ class LudoController extends ChangeNotifier {
 
         if (capturedAny) {
           earnedBonusTurn = true;
+          SoundService.instance.play('ludo_capture');
           completionMessage = 'Captured opponent token! Bonus roll!';
           _state = _state.copyWith(players: updatedPlayers);
           notifyListeners();

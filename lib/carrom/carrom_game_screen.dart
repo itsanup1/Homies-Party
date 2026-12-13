@@ -8,6 +8,7 @@ import 'carrom_config.dart';
 import 'carrom_controller.dart';
 import 'carrom_models.dart';
 import 'carrom_player_card.dart';
+import '../services/sound_service.dart';
 import '../widgets/winner_banner.dart';
 
 /// Mobile-first responsive game screen for Classic Carrom.
@@ -38,13 +39,23 @@ class _CarromGameScreenState extends State<CarromGameScreen>
 
   CarromComputerPlayer? _cpu;
 
+  CarromTurnPhase? _prevPhase;
+  int _prevPocketedCount = 0;
+  QueenStatus? _prevQueenStatus;
+  double _prevStrikerSpeed = 0.0;
+
   @override
   void initState() {
     super.initState();
+    SoundService.instance.preloadGame('carrom');
+    SoundService.instance.play('carrom_start');
     _controller = widget.controller ??
         CarromController(
           player2Name: widget.vsComputer ? 'CPU' : 'Player 2',
         );
+    _prevPhase = _controller.state.phase;
+    _prevPocketedCount = _controller.state.coins.where((c) => c.isPocketed).length;
+    _prevQueenStatus = _controller.state.queenStatus;
 
     if (widget.vsComputer) {
       _cpu = CarromComputerPlayer(controller: _controller);
@@ -60,7 +71,16 @@ class _CarromGameScreenState extends State<CarromGameScreen>
 
   void _onControllerUpdate() {
     if (mounted) {
-      if (_controller.state.phase == CarromTurnPhase.simulating) {
+      final st = _controller.state;
+      if (_prevPhase != CarromTurnPhase.simulating &&
+          st.phase == CarromTurnPhase.simulating) {
+        final power = (st.striker.velocity.length / CarromConfig.maxShotSpeed)
+            .clamp(0.0, 1.0);
+        SoundService.instance.playIntensity('carrom_flick', power);
+        _prevStrikerSpeed = st.striker.velocity.length;
+      }
+
+      if (st.phase == CarromTurnPhase.simulating) {
         if (!_ticker.isActive) {
           _lastTickTime = Duration.zero;
           _ticker.start();
@@ -69,9 +89,26 @@ class _CarromGameScreenState extends State<CarromGameScreen>
         if (_ticker.isActive) {
           _ticker.stop();
         }
+        if (_prevPhase == CarromTurnPhase.simulating) {
+          if (st.statusMessage.toLowerCase().contains('foul')) {
+            SoundService.instance.play('carrom_foul');
+          }
+          if (st.queenStatus != _prevQueenStatus &&
+              (st.queenStatus == QueenStatus.pendingCover ||
+                  st.queenStatus == QueenStatus.covered)) {
+            SoundService.instance.play('carrom_queen');
+          }
+        }
+        if (_prevPhase != CarromTurnPhase.gameOver &&
+            st.phase == CarromTurnPhase.gameOver) {
+          final isCpuWin = widget.vsComputer && st.winner == CarromPlayerId.player2;
+          SoundService.instance.play(isCpuWin ? 'carrom_lose' : 'carrom_win');
+        }
         // After simulation ends, trigger CPU turn if applicable.
         _maybeTriggerCpuTurn();
       }
+      _prevPhase = st.phase;
+      _prevQueenStatus = st.queenStatus;
       setState(() {});
     }
   }
@@ -99,6 +136,20 @@ class _CarromGameScreenState extends State<CarromGameScreen>
 
     if (_controller.state.phase == CarromTurnPhase.simulating) {
       _controller.tick(clampedDt);
+      final st = _controller.state;
+      final pocketedNow = st.coins.where((c) => c.isPocketed).length;
+      if (pocketedNow > _prevPocketedCount) {
+        SoundService.instance.play('carrom_pocket');
+      }
+      _prevPocketedCount = pocketedNow;
+
+      final strikerSpeed = st.striker.velocity.length;
+      final speedDrop = _prevStrikerSpeed - strikerSpeed;
+      if (speedDrop > 85.0) {
+        final intensity = (speedDrop / CarromConfig.maxShotSpeed).clamp(0.0, 1.0);
+        SoundService.instance.playIntensity('carrom_clack', intensity, variants: 4);
+      }
+      _prevStrikerSpeed = strikerSpeed;
     }
   }
 
@@ -107,6 +158,7 @@ class _CarromGameScreenState extends State<CarromGameScreen>
     _cpu?.dispose();
     _ticker.dispose();
     _controller.removeListener(_onControllerUpdate);
+    SoundService.instance.stopAll();
     super.dispose();
   }
 

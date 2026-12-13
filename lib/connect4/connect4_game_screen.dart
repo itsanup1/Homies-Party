@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../services/sound_service.dart';
 import '../ui/app_back_button.dart';
 import '../ui/app_button.dart';
 import '../ui/app_palette.dart';
@@ -38,11 +39,14 @@ class _ConnectFourGameScreenState extends State<ConnectFourGameScreen> {
   void initState() {
     super.initState();
     _game = ConnectFourGame();
+    SoundService.instance.preloadGame('connect4');
+    SoundService.instance.play('connect4_start');
   }
 
   @override
   void dispose() {
     _cpuTimer?.cancel();
+    SoundService.instance.stopAll();
     super.dispose();
   }
 
@@ -66,7 +70,16 @@ class _ConnectFourGameScreenState extends State<ConnectFourGameScreen> {
   void _drop(int col) {
     if (_cpuTurn) return; // input is locked while the computer plays
     if (_game.drop(col) == -1) return;
+    SoundService.instance.playVariant('connect4_drop', 4);
     setState(() => _moves++);
+    if (_game.winner != 0) {
+      final isCpuWin = widget.vsComputer && _game.winner == 2;
+      SoundService.instance.play(isCpuWin ? 'connect4_lose' : 'connect4_win');
+    } else if (_game.isDraw) {
+      SoundService.instance.play('connect4_lose');
+    } else {
+      SoundService.instance.playVariant('connect4_settle', 2, volume: 0.65);
+    }
     _maybePlayComputer();
   }
 
@@ -76,12 +89,19 @@ class _ConnectFourGameScreenState extends State<ConnectFourGameScreen> {
     _cpuTimer = Timer(widget.computerDelay, () {
       if (!mounted || !_cpuTurn) return;
       _game.drop(_ai.pickColumn(_game));
+      SoundService.instance.playVariant('connect4_drop', 4);
       setState(() => _moves++);
+      if (_game.winner != 0) {
+        SoundService.instance.play('connect4_lose');
+      } else if (_game.isDraw) {
+        SoundService.instance.play('connect4_lose');
+      }
     });
   }
 
   void _restart() {
     _cpuTimer?.cancel();
+    SoundService.instance.play('connect4_start');
     setState(() {
       _game = ConnectFourGame();
       _moves = 0;

@@ -59,6 +59,8 @@ class _CornholeGameScreenState extends State<CornholeGameScreen>
   @override
   void initState() {
     super.initState();
+    SoundService.instance.preloadGame('cornhole');
+    SoundService.instance.play('cornhole_start');
     _ai = CornholeAi();
     _initMatch();
   }
@@ -95,6 +97,7 @@ class _CornholeGameScreenState extends State<CornholeGameScreen>
     _ticker?.dispose();
     _bannerTimer?.cancel();
     _aiTimer?.cancel();
+    SoundService.instance.stopAll();
     super.dispose();
   }
 
@@ -145,32 +148,32 @@ class _CornholeGameScreenState extends State<CornholeGameScreen>
     switch (event) {
       case CornholePhysicsEvent.airmailSink:
         HapticFeedback.heavyImpact();
-        SoundService.instance.playPerfect();
+        SoundService.instance.play('cornhole_hole');
         _showBanner('Airmail! ✈️ +3', AppPalette.confetti);
         break;
       case CornholePhysicsEvent.holeSink:
         HapticFeedback.heavyImpact();
-        SoundService.instance.playPerfect();
+        SoundService.instance.play('cornhole_hole');
         _showBanner('Hole! 🎯 +3', AppPalette.confetti);
         break;
       case CornholePhysicsEvent.boardImpact:
         HapticFeedback.lightImpact();
-        SoundService.instance.playDrop();
+        SoundService.instance.playVariant('cornhole_thud', 4);
         _showBanner('On the board! 🪵 +1', AppPalette.sky);
         break;
       case CornholePhysicsEvent.grassLanding:
         HapticFeedback.lightImpact();
-        SoundService.instance.playMiss();
+        SoundService.instance.playVariant('cornhole_thud', 4, volume: 0.65);
         _showBanner('Off the board 🌱', AppPalette.cream);
         break;
       case CornholePhysicsEvent.bagCollision:
         HapticFeedback.mediumImpact();
-        SoundService.instance.playDrop();
+        SoundService.instance.playVariant('cornhole_bump', 2);
         _showBanner('Bag Bump! 💥', AppPalette.sky);
         break;
       case CornholePhysicsEvent.bagKnockedOff:
         HapticFeedback.heavyImpact();
-        SoundService.instance.playMiss();
+        SoundService.instance.play('cornhole_slide');
         _showBanner('Knocked off! ❌', AppPalette.candy);
         break;
     }
@@ -294,7 +297,10 @@ class _CornholeGameScreenState extends State<CornholeGameScreen>
 
   void _launchBag(Vector3 launchVelocity) {
     HapticFeedback.mediumImpact();
-    SystemSound.play(SystemSoundType.click);
+    SoundService.instance.playIntensity(
+      'cornhole_whoosh',
+      (launchVelocity.length / 18.0).clamp(0.0, 1.0),
+    );
 
     final player = _matchState.activePlayer;
     final bagId = _matchState.activeBags.length + 1;

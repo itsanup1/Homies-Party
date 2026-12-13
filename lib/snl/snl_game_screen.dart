@@ -7,6 +7,7 @@ import 'snl_dice_widget.dart';
 import 'snl_game_state.dart';
 import 'snl_player.dart';
 import 'snl_player_card.dart';
+import '../services/sound_service.dart';
 import '../widgets/winner_banner.dart';
 
 
@@ -33,6 +34,8 @@ class _SnlGameScreenState extends State<SnlGameScreen> {
   @override
   void initState() {
     super.initState();
+    SoundService.instance.preloadGame('snl');
+    SoundService.instance.play('snl_start');
     _playerCount = widget.initialPlayerCount;
     _controller =
         widget.controller ?? SnlController(playerCount: _playerCount);
@@ -57,6 +60,7 @@ class _SnlGameScreenState extends State<SnlGameScreen> {
   void dispose() {
     _controller.removeListener(_onStateChanged);
     if (widget.controller == null) _controller.dispose();
+    SoundService.instance.stopAll();
     super.dispose();
   }
 
