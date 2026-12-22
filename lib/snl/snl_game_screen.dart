@@ -40,6 +40,8 @@ class _SnlGameScreenState extends State<SnlGameScreen> {
   @override
   void initState() {
     super.initState();
+    SoundService.instance.preloadGame('snl');
+    SoundService.instance.play('snl_start');
     _playerCount = widget.initialPlayerCount;
     _vsComputer = widget.vsComputer;
     _controller = widget.controller ??
@@ -128,6 +130,7 @@ class _SnlGameScreenState extends State<SnlGameScreen> {
     _botRunner?.cancel();
     _controller.removeListener(_onStateChanged);
     if (widget.controller == null) _controller.dispose();
+    SoundService.instance.stopAll();
     super.dispose();
   }
 

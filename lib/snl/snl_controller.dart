@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/foundation.dart';
 import '../models/player_color.dart';
+import '../services/sound_service.dart';
 import 'snl_config.dart';
 import 'snl_game_state.dart';
 import 'snl_player.dart';
@@ -143,6 +144,7 @@ class SnlController extends ChangeNotifier {
       message: '${_state.currentPlayer.name} is rolling...',
       actionSequenceId: currentSeq,
     );
+    SoundService.instance.playVariant('snl_dice', 4);
     notifyListeners();
 
     if (enableDelays) {
@@ -159,6 +161,7 @@ class SnlController extends ChangeNotifier {
       message: '${_state.currentPlayer.name} rolled $rolled!',
       actionSequenceId: currentSeq,
     );
+    SoundService.instance.playVariant('snl_dice', 4);
     notifyListeners();
 
     await _executeMove(rolled, currentSeq);
@@ -201,6 +204,7 @@ class SnlController extends ChangeNotifier {
         phase: SnlTurnPhase.animatingMove,
         actionSequenceId: currentSeq,
       );
+      SoundService.instance.playVariant('snl_step', 4);
       notifyListeners();
 
       if (enableDelays) {
@@ -232,6 +236,7 @@ class SnlController extends ChangeNotifier {
         actionSequenceId: currentSeq,
       );
       _isProcessingAction = false;
+      SoundService.instance.play('snl_win');
       notifyListeners();
       return;
     }
@@ -245,6 +250,7 @@ class SnlController extends ChangeNotifier {
         message: 'Snake at $landedCell! Sliding down to $snakeTail...',
         actionSequenceId: currentSeq,
       );
+      SoundService.instance.play('snl_snake');
       notifyListeners();
 
       if (enableDelays) {
@@ -283,6 +289,13 @@ class SnlController extends ChangeNotifier {
         actionSequenceId: currentSeq,
       );
       notifyListeners();
+      for (int rung = 1; rung <= 6; rung++) {
+        SoundService.instance.playEscalating('snl_ladder', rung, 6);
+        if (enableDelays) {
+          await Future<void>.delayed(const Duration(milliseconds: 55));
+          if (currentSeq != _actionSequence) return;
+        }
+      }
 
       if (enableDelays) {
         await Future<void>.delayed(slideDelay);

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../network/network.dart';
+import '../services/sound_service.dart';
 import '../ui/app_button.dart';
 import '../ui/app_palette.dart';
 import '../ui/app_text_styles.dart';
@@ -39,17 +40,28 @@ class _OnlineBluffScreenState extends State<OnlineBluffScreen> {
   final _answer = TextEditingController();
   int _round = 0;
   String? _myAnswer; // what I wrote this round, so I do not vote for it
+  String? _lastPhase;
+  bool _playedOver = false;
+
+  @override
+  void initState() {
+    super.initState();
+    SoundService.instance.preloadGame('party');
+    SoundService.instance.play('party_start');
+  }
 
   @override
   void dispose() {
     _session.dispose();
     _answer.dispose();
+    SoundService.instance.stopAll();
     super.dispose();
   }
 
   Future<void> _submit() async {
     final text = _answer.text.trim();
     if (text.isEmpty) return;
+    SoundService.instance.playVariant('party_pop', 4);
     await _session.act({'answer': text});
     if (_session.error == null) _myAnswer = text;
   }
@@ -157,7 +169,17 @@ class _OnlineBluffScreenState extends State<OnlineBluffScreen> {
         ),
       );
     }
+    if (s.isOver && !_playedOver) {
+      _playedOver = true;
+      SoundService.instance.play('party_win');
+    }
     final phase = '${s.state['phase']}';
+    if (phase != _lastPhase) {
+      _lastPhase = phase;
+      if (phase == 'reveal') {
+        SoundService.instance.play('party_swoosh');
+      }
+    }
     final submitted = ((s.state['submitted'] as List?) ?? const []).cast<String>();
     final voted = ((s.state['voted'] as List?) ?? const []).cast<String>();
     final options = ((s.state['options'] as List?) ?? const []).cast<Map>();

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import '../services/sound_service.dart';
 import '../ui/app_back_button.dart';
 import '../ui/app_button.dart';
 import '../ui/app_dialog.dart';
@@ -52,9 +53,15 @@ class _PenFightGameScreenState extends State<PenFightGameScreen>
   bool _dialogOpen = false;
   bool _showTableIntro = true;
 
+  PenFightPhase? _prevPhase;
+  double _prevP1Speed = 0.0;
+  double _prevP2Speed = 0.0;
+
   @override
   void initState() {
     super.initState();
+    SoundService.instance.preloadGame('pen');
+    SoundService.instance.play('pen_start');
     _controller = widget.controller ??
         PenFightController(
           vsComputer: widget.vsComputer,
@@ -62,6 +69,7 @@ class _PenFightGameScreenState extends State<PenFightGameScreen>
           p2Type: widget.p2PenType,
           random: widget.random,
         );
+    _prevPhase = _controller.phase;
 
     _triggerTableIntro();
 
@@ -78,6 +86,7 @@ class _PenFightGameScreenState extends State<PenFightGameScreen>
   void dispose() {
     _cancelTimers();
     _ticker.dispose();
+    SoundService.instance.stopAll();
     super.dispose();
   }
 
@@ -107,6 +116,14 @@ class _PenFightGameScreenState extends State<PenFightGameScreen>
 
   void _startSimulation() {
     _lastElapsed = Duration.zero;
+    final shooterPen = _controller.lastShooter == PenFightPlayerId.player2
+        ? _controller.pen2
+        : _controller.pen1;
+    final speed01 = (shooterPen.velocity.length / PenFightConfig.maxSpeed).clamp(0.0, 1.0);
+    SoundService.instance.playIntensity('pen_flick', speed01);
+    _prevP1Speed = _controller.pen1.velocity.length;
+    _prevP2Speed = _controller.pen2.velocity.length;
+    _prevPhase = _controller.phase;
     if (!_ticker.isActive) {
       _ticker.start();
     }
@@ -126,13 +143,31 @@ class _PenFightGameScreenState extends State<PenFightGameScreen>
     if (_controller.phase == PenFightPhase.moving ||
         _controller.phase == PenFightPhase.falling) {
       _controller.step(safeDt);
+      final p1s = _controller.pen1.velocity.length;
+      final p2s = _controller.pen2.velocity.length;
+      if ((_prevP1Speed - p1s).abs() > 75.0 || (_prevP2Speed - p2s).abs() > 75.0) {
+        SoundService.instance.playVariant('pen_clatter', 4);
+      }
+      _prevP1Speed = p1s;
+      _prevP2Speed = p2s;
+
+      if (_prevPhase != PenFightPhase.falling &&
+          _controller.phase == PenFightPhase.falling) {
+        SoundService.instance.play('pen_fall');
+      }
+      _prevPhase = _controller.phase;
+
       setState(() {});
 
       if (_controller.phase == PenFightPhase.gameOver) {
         if (_ticker.isActive) _ticker.stop();
+        final cpuWon = widget.vsComputer &&
+            _controller.matchWinner == PenFightPlayerId.player2;
+        SoundService.instance.play(cpuWon ? 'pen_lose' : 'pen_win');
         _handleMatchEnd();
       } else if (_controller.phase == PenFightPhase.roundOver) {
         if (_ticker.isActive) _ticker.stop();
+        SoundService.instance.play('pen_round_win');
         _handleRoundOver();
       } else if (_controller.phase == PenFightPhase.aiming) {
         if (_ticker.isActive) _ticker.stop();

@@ -22,6 +22,18 @@ class DotsAndBoxesScreen extends StatefulWidget {
 class _DotsAndBoxesScreenState extends State<DotsAndBoxesScreen> {
   late final DotsAndBoxesGame _game = widget.game ?? DotsAndBoxesGame();
 
+  @override
+  void initState() {
+    super.initState();
+    SoundService.instance.preloadGame('dots');
+  }
+
+  @override
+  void dispose() {
+    SoundService.instance.stopAll();
+    super.dispose();
+  }
+
   String get _status {
     if (_game.isOver) {
       if (_game.isTie) return "It's a tie!";
@@ -78,21 +90,27 @@ class _DotsAndBoxesScreenState extends State<DotsAndBoxesScreen> {
 
     if (bestH != null) {
       HapticFeedback.selectionClick();
-      final prevTotal = _game.p1Score + _game.p2Score;
+      final prevP1 = _game.p1Score;
+      final prevP2 = _game.p2Score;
       setState(() {
         _game.claimEdge(horizontal: bestH!, row: bestR, col: bestC);
       });
       if (_game.isOver) {
-        SoundService.instance.playWin();
-      } else if (_game.p1Score + _game.p2Score > prevTotal) {
-        SoundService.instance.playPerfect();
+        SoundService.instance.play(_game.isTie ? 'dots_lose' : 'dots_win');
+      } else if (_game.p1Score > prevP1) {
+        SoundService.instance.play('dots_box_p1');
+      } else if (_game.p2Score > prevP2) {
+        SoundService.instance.play('dots_box_p2');
       } else {
-        SoundService.instance.playTap();
+        SoundService.instance.playVariant('dots_pop', 4);
       }
     }
   }
 
-  void _restart() => setState(() => _game.restart());
+  void _restart() {
+    SoundService.instance.play('dots_start');
+    setState(() => _game.restart());
+  }
 
   @override
   Widget build(BuildContext context) {

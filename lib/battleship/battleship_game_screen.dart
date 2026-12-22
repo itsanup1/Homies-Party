@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../services/sound_service.dart';
 import 'battleship_board_widget.dart';
 import 'battleship_colors.dart';
 import 'battleship_config.dart';
@@ -29,16 +30,23 @@ class _BattleshipGameScreenState extends State<BattleshipGameScreen> {
   late final BattleshipController _controller;
   bool _ownsController = false;
   bool _dialogOpen = false;
+  Coordinate? _prevMissileTarget;
+  ShotResult? _prevShotResult;
+  BattleshipPhase? _prevPhase;
 
   @override
   void initState() {
     super.initState();
+    SoundService.instance.preloadGame('battleship');
+    SoundService.instance.play('battleship_start');
     if (widget.controller != null) {
       _controller = widget.controller!;
     } else {
       _controller = BattleshipController(gameMode: widget.gameMode);
       _ownsController = true;
     }
+    _prevPhase = _controller.phase;
+    _prevShotResult = _controller.lastShotResult;
     _controller.addListener(_onControllerUpdate);
   }
 
@@ -48,11 +56,42 @@ class _BattleshipGameScreenState extends State<BattleshipGameScreen> {
     if (_ownsController) {
       _controller.dispose();
     }
+    SoundService.instance.stopAll();
     super.dispose();
   }
 
   void _onControllerUpdate() {
     if (!mounted) return;
+    final missile = _controller.animatingMissileTarget;
+    if (missile != null && missile != _prevMissileTarget) {
+      SoundService.instance.play('battleship_cannon');
+    }
+    _prevMissileTarget = missile;
+
+    final shot = _controller.lastShotResult;
+    if (shot != null && !identical(shot, _prevShotResult)) {
+      if (shot.isSunk) {
+        SoundService.instance.play('battleship_sink');
+      } else if (shot.isHit) {
+        SoundService.instance.play('battleship_hit');
+      } else {
+        SoundService.instance.play('battleship_miss');
+      }
+    }
+    _prevShotResult = shot;
+
+    if (_prevPhase != BattleshipPhase.battle &&
+        _controller.phase == BattleshipPhase.battle) {
+      SoundService.instance.play('battleship_sonar');
+    }
+    if (_prevPhase != BattleshipPhase.gameOver &&
+        _controller.phase == BattleshipPhase.gameOver) {
+      final isCpuWin = _controller.gameMode == BattleshipGameMode.vsComputer &&
+          _controller.winner == BattleshipPlayerId.player2;
+      SoundService.instance.play(isCpuWin ? 'battleship_lose' : 'battleship_win');
+    }
+    _prevPhase = _controller.phase;
+
     setState(() {});
 
     if (_controller.phase == BattleshipPhase.gameOver && !_dialogOpen) {

@@ -6,6 +6,7 @@ import '../ui/app_palette.dart';
 import '../ui/app_text_styles.dart';
 import '../ui/app_transitions.dart';
 import '../network/network.dart';
+import '../services/sound_service.dart';
 import '../theme/universe_tokens.dart';
 import '../ui/components/universe_components.dart';
 import 'consent_sheet.dart';
@@ -48,7 +49,12 @@ class _AppShellState extends State<AppShell> {
       bottomNavigationBar: NavigationBar(
         key: const Key('app_nav_bar'),
         selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
+        onDestinationSelected: (i) {
+          if (i != _index) {
+            SoundService.instance.playSwitch();
+            setState(() => _index = i);
+          }
+        },
         destinations: const [
           NavigationDestination(icon: Icon(Icons.home_rounded), label: 'Home'),
           NavigationDestination(

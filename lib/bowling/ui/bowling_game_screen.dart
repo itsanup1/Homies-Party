@@ -77,6 +77,8 @@ class _BowlingGameScreenState extends State<BowlingGameScreen>
   @override
   void initState() {
     super.initState();
+    SoundService.instance.preloadGame('bowling');
+    SoundService.instance.play('bowling_start');
     _ai = BowlingAI();
     _players = widget.initialPlayers ??
         [
@@ -104,6 +106,7 @@ class _BowlingGameScreenState extends State<BowlingGameScreen>
   @override
   void dispose() {
     _simTimer?.cancel();
+    SoundService.instance.stopAll();
     super.dispose();
   }
 
@@ -136,16 +139,19 @@ class _BowlingGameScreenState extends State<BowlingGameScreen>
 
     final frame = _currentPlayer.frames[_currentFrameIndex];
 
-    // Trigger haptics and Kenney SFX
-    if (knockedThisRoll == 10 && _currentRollInFrame == 1) {
+    // Trigger haptics and bowling SFX
+    if (knockedThisRoll == 10 && (_currentRollInFrame == 1 || _currentFrameIndex == 3)) {
       HapticFeedback.heavyImpact();
-      SoundService.instance.playWin();
+      SoundService.instance.play('bowling_strike');
+    } else if (_currentRollInFrame >= 2 && standingNow == 0) {
+      HapticFeedback.mediumImpact();
+      SoundService.instance.play('bowling_spare');
     } else if (knockedThisRoll > 0) {
       HapticFeedback.mediumImpact();
-      SoundService.instance.playDrop();
+      SoundService.instance.playVariant('bowling_pins_few', 2);
     } else {
       HapticFeedback.lightImpact();
-      SoundService.instance.playMiss();
+      SoundService.instance.play('bowling_gutter');
     }
 
     // Record roll
@@ -338,7 +344,10 @@ class _BowlingGameScreenState extends State<BowlingGameScreen>
     _isAiming = false;
 
     HapticFeedback.lightImpact();
-    SystemSound.play(SystemSoundType.click);
+    SoundService.instance.playIntensity(
+      'bowling_roll',
+      (speed / 22.0).clamp(0.0, 1.0),
+    );
 
     if (mounted) setState(() {});
   }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../network/network.dart';
+import '../services/sound_service.dart';
 import '../ui/app_button.dart';
 import '../ui/app_palette.dart';
 import '../ui/app_text_styles.dart';
@@ -36,18 +37,29 @@ class _OnlineWordRushScreenState extends State<OnlineWordRushScreen> {
   final _guess = TextEditingController();
   final _focus = FocusNode();
   int _lastRound = 0;
+  Object? _lastSeenResult;
+  bool _playedOver = false;
+
+  @override
+  void initState() {
+    super.initState();
+    SoundService.instance.preloadGame('party');
+    SoundService.instance.play('party_start');
+  }
 
   @override
   void dispose() {
     _session.dispose();
     _guess.dispose();
     _focus.dispose();
+    SoundService.instance.stopAll();
     super.dispose();
   }
 
   Future<void> _send() async {
     final text = _guess.text.trim();
     if (text.length < 2) return;
+    SoundService.instance.playVariant('party_pop', 4);
     _guess.clear();
     await _session.act({'guess': text});
     if (mounted) _focus.requestFocus();
@@ -78,6 +90,20 @@ class _OnlineWordRushScreenState extends State<OnlineWordRushScreen> {
                         ?.toInt() ??
                     0;
                 final last = s.state['last'] as Map?;
+                if (last != null && !identical(last, _lastSeenResult)) {
+                  _lastSeenResult = last;
+                  if (last['winnerId'] == s.myUserId) {
+                    SoundService.instance.play('party_correct');
+                  } else if (last['winnerId'] == null) {
+                    SoundService.instance.play('party_wrong');
+                  } else {
+                    SoundService.instance.play('party_swoosh');
+                  }
+                }
+                if (s.isOver && !_playedOver) {
+                  _playedOver = true;
+                  SoundService.instance.play('party_win');
+                }
                 return Column(
                   children: [
                     RoundGameHeader(session: s),

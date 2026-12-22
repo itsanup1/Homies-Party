@@ -3,18 +3,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
+import '../../services/sound_service.dart';
 import '../../ui/app_palette.dart';
 import '../../ui/app_text_styles.dart';
 import '../bounce_config.dart';
 import '../bounce_vec2.dart';
+import '../levels/level_catalog.dart';
 import '../models/bounce_particle.dart';
 import '../physics/bounce_controller.dart';
 import '../services/bounce_progress_service.dart';
+import 'bounce_art_atlas.dart';
 import 'bounce_controls_widget.dart';
 import 'bounce_dialogs.dart';
 import 'bounce_hud_widget.dart';
 import 'bounce_level_select_screen.dart';
-import 'bounce_world_painter.dart';
+import 'bounce_sprite_world_painter.dart';
 
 /// The master playable game screen for the Bounce platformer.
 /// Houses the Ticker physics loop, smooth camera lerping with vertical dead-zone,
@@ -49,10 +52,16 @@ class _BounceGameScreenState extends State<BounceGameScreen>
   bool _cameraInitialized = false;
   int? _campaignTotalStars;
   double? _campaignTotalTime;
+  String? _prevCheckpointId;
+  bool _prevGameOver = false;
+  int _pickupCombo = 0;
 
   @override
   void initState() {
     super.initState();
+    BounceArtAtlas.instance.preload();
+    SoundService.instance.preloadGame('bounce');
+    SoundService.instance.play('bounce_start');
     WidgetsBinding.instance.addObserver(this);
 
     if (widget.controller != null) {
@@ -66,18 +75,29 @@ class _BounceGameScreenState extends State<BounceGameScreen>
     _controller.addListener(_onControllerChanged);
     _controller.onJump = () {
       HapticFeedback.lightImpact();
+      final levelH = _controller.currentLevel.height.clamp(1.0, 10000.0);
+      final heightRatio = 1.0 - (_controller.ballState.position.y / levelH).clamp(0.0, 1.0);
+      final boingId = heightRatio < 0.36
+          ? 'bounce_boing_low'
+          : (heightRatio < 0.72 ? 'bounce_boing_med' : 'bounce_boing_high');
+      SoundService.instance.play(boingId);
       _particleSystem.spawnJumpPuff(_controller.ballState.position);
     };
     _controller.onSpringboard = () {
       HapticFeedback.mediumImpact();
+      SoundService.instance.play('bounce_boing_high');
       _particleSystem.spawnSpringboardSparks(_controller.ballState.position);
     };
     _controller.onCollectibleCollected = () {
       HapticFeedback.selectionClick();
+      _pickupCombo = (_pickupCombo % 5) + 1;
+      SoundService.instance.playEscalating('bounce_pickup', _pickupCombo, 5);
       _particleSystem.spawnStarSparkles(_controller.ballState.position);
     };
     _controller.onDamage = () {
       HapticFeedback.heavyImpact();
+      _pickupCombo = 0;
+      SoundService.instance.play('bounce_hazard');
       _particleSystem.spawnDeathBurst(_controller.ballState.position);
     };
     _controller.onLanding = (pos, impactSpeed) {
@@ -85,12 +105,13 @@ class _BounceGameScreenState extends State<BounceGameScreen>
     };
     _controller.onLevelCompleted = () async {
       HapticFeedback.mediumImpact();
+      SoundService.instance.play('bounce_win');
       await BounceProgressService.recordLevelCompletion(
         levelNumber: _controller.currentLevel.levelNumber,
         starsEarned: _controller.collectedStarsCount,
         elapsedTimeSeconds: _controller.elapsedTime,
       );
-      if (_controller.currentLevel.levelNumber >= 5) {
+      if (_controller.currentLevel.levelNumber >= LevelCatalog.totalLevels) {
         final totalStars = await BounceProgressService.getTotalStarsEarned();
         final totalTime = await BounceProgressService.getTotalBestTime();
         if (mounted) {
@@ -117,6 +138,15 @@ class _BounceGameScreenState extends State<BounceGameScreen>
   }
 
   void _onControllerChanged() {
+    final cpId = _controller.activeCheckpoint?.id;
+    if (cpId != null && cpId != _prevCheckpointId) {
+      _prevCheckpointId = cpId;
+      SoundService.instance.play('bounce_checkpoint');
+    }
+    if (_controller.isGameOver && !_prevGameOver) {
+      SoundService.instance.play('bounce_lose');
+    }
+    _prevGameOver = _controller.isGameOver;
     if (mounted) setState(() {});
   }
 
@@ -138,6 +168,7 @@ class _BounceGameScreenState extends State<BounceGameScreen>
     if (_internalController) {
       _controller.dispose();
     }
+    SoundService.instance.stopAll();
     super.dispose();
   }
 
@@ -284,13 +315,15 @@ class _BounceGameScreenState extends State<BounceGameScreen>
                 Positioned.fill(
                   child: RepaintBoundary(
                     child: CustomPaint(
-                      painter: BounceWorldPainter(
+                      painter: BounceSpriteWorldPainter(
                         level: _controller.currentLevel,
                         ball: _controller.ballState,
                         cameraOffset: _cameraOffset,
                         elapsedTime: _controller.elapsedTime,
                         isInvulnerable: _controller.isInvulnerable,
                         particles: _particleSystem.particles,
+                        isDamaged: _controller.isDead || _controller.isGameOver,
+                        isCelebrating: _controller.isCompleted,
                       ),
                     ),
                   ),

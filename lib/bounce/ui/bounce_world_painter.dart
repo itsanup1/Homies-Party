@@ -8,6 +8,7 @@ import '../models/bounce_particle.dart';
 import '../models/bounce_theme.dart';
 import '../models/level_data.dart';
 import 'bounce_ball_painter.dart';
+import 'bounce_temple_art.dart';
 
 /// Master CustomPainter that renders the side-scrolling platformer world:
 /// distinct environmental themes (meadow, heights, cavern, ruins, fortress),
@@ -23,6 +24,9 @@ class BounceWorldPainter extends CustomPainter {
   final bool isInvulnerable;
   final List<BounceParticle> particles;
   final BounceBallPainter ballPainter;
+  final bool isDamaged;
+  final bool isCelebrating;
+  final bool isCollecting;
 
   BounceWorldPainter({
     required this.level,
@@ -32,6 +36,9 @@ class BounceWorldPainter extends CustomPainter {
     this.isInvulnerable = false,
     this.particles = const [],
     this.ballPainter = const BounceBallPainter(),
+    this.isDamaged = false,
+    this.isCelebrating = false,
+    this.isCollecting = false,
   });
 
   @override
@@ -54,8 +61,14 @@ class BounceWorldPainter extends CustomPainter {
     canvas.translate(-cameraOffset.x, -cameraOffset.y);
 
     // 4. Draw Level Elements (with viewport culling & biome styling)
+    _drawWorldProps(canvas, visibleRect, theme);
     _drawPlatforms(canvas, visibleRect, theme);
+    _drawMovingAndDynamicPlatforms(canvas, visibleRect, theme);
+    _drawSeesawsAndSwings(canvas, visibleRect, theme);
+    _drawSpinnersAndCrates(canvas, visibleRect);
+    _drawCrushersAndFallingBlocks(canvas, visibleRect, theme);
     _drawHazards(canvas, visibleRect, theme);
+    _drawEnemies(canvas, visibleRect);
     _drawCheckpoints(canvas, visibleRect, theme);
     _drawCollectibles(canvas, visibleRect);
     _drawExitPortal(canvas, visibleRect);
@@ -69,6 +82,9 @@ class BounceWorldPainter extends CustomPainter {
       ball,
       isInvulnerable: isInvulnerable,
       elapsedTime: elapsedTime,
+      isDamaged: isDamaged,
+      isCelebrating: isCelebrating,
+      isCollecting: isCollecting,
     );
 
     canvas.restore();
@@ -101,56 +117,33 @@ class BounceWorldPainter extends CustomPainter {
           ),
         ),
     );
-    // Soft parallax clouds
-    final cloudPaint = Paint()..color = Colors.white.withValues(alpha: 0.12);
-    final cShift = (cameraOffset.x * 0.08) % (size.width + 160);
-    for (var i = 0; i < 3; i++) {
-      final cx = ((i * 190.0 - cShift) % (size.width + 160)) - 80;
-      final cy = size.height * (0.14 + (i % 2) * 0.09);
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(cx, cy), width: 78, height: 22), const Radius.circular(11)),
-        cloudPaint,
-      );
+    // Soft fluffy layered cartoon clouds (matching References 1 & 2)
+    final cloudPaint = Paint()..color = Colors.white.withValues(alpha: 0.78);
+    final cShift = (cameraOffset.x * 0.08) % (size.width + 240);
+    for (var i = 0; i < 4; i++) {
+      final cx = ((i * 210.0 - cShift) % (size.width + 240)) - 100;
+      final cy = size.height * (0.20 + (i % 2) * 0.14);
+      canvas.drawCircle(Offset(cx, cy), 34, cloudPaint);
+      canvas.drawCircle(Offset(cx - 28, cy + 10), 24, cloudPaint);
+      canvas.drawCircle(Offset(cx + 28, cy + 10), 26, cloudPaint);
+      canvas.drawCircle(Offset(cx + 52, cy + 16), 18, cloudPaint);
     }
 
-    // Distant mountain silhouette 1 (moves at 0.15x camera speed)
-    final distantPaint = Paint()..color = theme.distantHills.withValues(alpha: 0.85);
-    final dX = (cameraOffset.x * 0.15) % size.width;
-
-    final path1 = Path();
-    path1.moveTo(0, size.height);
-    for (double x = -size.width; x <= size.width * 2; x += 120) {
-      final hillX = x - dX;
-      final hillY = size.height * 0.65 + math.sin((x + 100) * 0.008) * 45;
-      path1.lineTo(hillX, hillY);
+    // Distant soft cloud-bank horizon (from Reference 1 & 2)
+    final distantPaint = Paint()..color = theme.distantHills.withValues(alpha: 0.72);
+    final dX = (cameraOffset.x * 0.12) % size.width;
+    for (double x = -size.width; x <= size.width * 2; x += 110) {
+      final hx = x - dX;
+      final hy = size.height * 0.66 + math.sin((x + 60) * 0.01) * 28;
+      canvas.drawCircle(Offset(hx, hy), 52, distantPaint);
     }
-    path1.lineTo(size.width * 2, size.height);
-    path1.close();
-    canvas.drawPath(path1, distantPaint);
-
-    // Mid hill silhouette 2 (moves at 0.35x camera speed)
-    final midPaint = Paint()..color = theme.midHills.withValues(alpha: 0.9);
-    final mX = (cameraOffset.x * 0.35) % size.width;
-
-    final path2 = Path();
-    path2.moveTo(0, size.height);
-    for (double x = -size.width; x <= size.width * 2; x += 80) {
-      final hillX = x - mX;
-      final hillY = size.height * 0.78 + math.sin((x + 50) * 0.015) * 35;
-      path2.lineTo(hillX, hillY);
-    }
-    path2.lineTo(size.width * 2, size.height);
-    path2.close();
-    canvas.drawPath(path2, midPaint);
   }
 
   void _drawPlatforms(Canvas canvas, Rect visibleRect, BounceLevelTheme theme) {
-    final platformFill = Paint()..color = theme.platformFill;
     final platformBorder = Paint()
       ..color = theme.platformBorder
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.5;
-    final topTrim = Paint()..color = theme.platformTrim;
 
     final springboardBase = Paint()..color = const Color(0xFF4A1525);
     final springboardTop = Paint()..color = AppPalette.candy;
@@ -207,23 +200,11 @@ class BounceWorldPainter extends CustomPainter {
         final topBar = Rect.fromLTWH(p.left + 2, p.top + 1, p.width - 4, 3.5);
         canvas.drawRect(topBar, Paint()..color = theme.platformTrimAccent);
       } else {
-        // Standard platform body with rounded corners
-        final rrect = RRect.fromRectAndRadius(
+        // Detailed carved sandstone-brick temple platform (from References 1 & 2)
+        BounceTempleArt.drawTemplePlatform(
+          canvas,
           Rect.fromLTWH(p.left, p.top, p.width, p.height),
-          const Radius.circular(8.0),
         );
-        canvas.drawRRect(rrect, platformFill);
-        canvas.drawRRect(rrect, platformBorder);
-
-        // Top surface biome highlight strip (grass, crystals, sandstone gold, thorns)
-        if (p.height >= 12.0) {
-          final grassRect = RRect.fromRectAndCorners(
-            Rect.fromLTWH(p.left + 2, p.top + 2, p.width - 4, 6.0),
-            topLeft: const Radius.circular(6.0),
-            topRight: const Radius.circular(6.0),
-          );
-          canvas.drawRRect(grassRect, topTrim);
-        }
       }
     }
   }
@@ -410,96 +391,70 @@ class BounceWorldPainter extends CustomPainter {
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10.0);
       canvas.drawCircle(center, item.radius * 1.4, glowPaint);
 
-      // Original Crystal Relic Prism (octahedral faceted gem)
-      _drawCrystalRelic(canvas, center, item.radius);
+      // Gold Coin or 5-point Star matching the 5 reference images
+      if (item.type == CollectibleType.coin) {
+        _drawGoldCoin(canvas, center, item.radius);
+      } else {
+        _drawGoldStar(canvas, center, item.radius);
+      }
     }
   }
 
-  void _drawCrystalRelic(Canvas canvas, Offset center, double radius) {
+  void _drawGoldCoin(Canvas canvas, Offset center, double radius) {
+    final outline = Paint()
+      ..color = const Color(0xFF7A4B00)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.0;
+    canvas.drawCircle(center, radius, Paint()..color = const Color(0xFFFFD426));
+    canvas.drawCircle(center, radius * 0.74, Paint()..color = const Color(0xFFFFB703));
+    canvas.drawCircle(center, radius, outline);
+    // Cute smiley face inside coin (Reference 1)
+    canvas.drawCircle(center + Offset(-radius * 0.25, -radius * 0.15), 1.6, Paint()..color = const Color(0xFF7A4B00));
+    canvas.drawCircle(center + Offset(radius * 0.25, -radius * 0.15), 1.6, Paint()..color = const Color(0xFF7A4B00));
+    final sm = Path()
+      ..moveTo(center.dx - radius * 0.28, center.dy + radius * 0.12)
+      ..quadraticBezierTo(center.dx, center.dy + radius * 0.42, center.dx + radius * 0.28, center.dy + radius * 0.12);
+    canvas.drawPath(sm, outline..strokeWidth = 1.6);
+  }
+
+  void _drawGoldStar(Canvas canvas, Offset center, double radius) {
     final tilt = math.sin(elapsedTime * 2.5 + center.dx * 0.01) * 0.12;
     canvas.save();
     canvas.translate(center.dx, center.dy);
     canvas.rotate(tilt);
 
-    final r = radius * 1.05;
-    final w = r * 0.72;
+    final path = Path();
+    const spikes = 5;
+    final outerR = radius * 1.15;
+    final innerR = radius * 0.52;
+    for (int i = 0; i < spikes * 2; i++) {
+      final r = i.isEven ? outerR : innerR;
+      final a = -math.pi / 2 + (i * math.pi / spikes);
+      final pt = Offset(math.cos(a) * r, math.sin(a) * r);
+      if (i == 0) {
+        path.moveTo(pt.dx, pt.dy);
+      } else {
+        path.lineTo(pt.dx, pt.dy);
+      }
+    }
+    path.close();
 
-    // Outer border paint
-    final borderPaint = Paint()
-      ..color = AppPalette.ink
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0
-      ..strokeJoin = StrokeJoin.round;
-
-    final topPt = Offset(0, -r);
-    final bottomPt = Offset(0, r);
-    final leftPt = Offset(-w, 0);
-    final rightPt = Offset(w, 0);
-    final midLeftPt = Offset(-w * 0.45, -r * 0.15);
-    final midRightPt = Offset(w * 0.45, -r * 0.15);
-
-    // Facet 1: Top-Left (Bright sunlight face)
-    final pathTL = Path()
-      ..moveTo(topPt.dx, topPt.dy)
-      ..lineTo(leftPt.dx, leftPt.dy)
-      ..lineTo(midLeftPt.dx, midLeftPt.dy)
-      ..close();
-    canvas.drawPath(pathTL, Paint()..color = const Color(0xFFFFF6D6));
-    canvas.drawPath(pathTL, borderPaint);
-
-    // Facet 2: Top-Right (Golden sparkle face)
-    final pathTR = Path()
-      ..moveTo(topPt.dx, topPt.dy)
-      ..lineTo(midRightPt.dx, midRightPt.dy)
-      ..lineTo(rightPt.dx, rightPt.dy)
-      ..close();
-    canvas.drawPath(pathTR, Paint()..color = const Color(0xFFFFD166));
-    canvas.drawPath(pathTR, borderPaint);
-
-    // Facet 3: Center Upper Crest
-    final pathCenterUpper = Path()
-      ..moveTo(topPt.dx, topPt.dy)
-      ..lineTo(midLeftPt.dx, midLeftPt.dy)
-      ..lineTo(midRightPt.dx, midRightPt.dy)
-      ..close();
-    canvas.drawPath(pathCenterUpper, Paint()..color = const Color(0xFFFFE699));
-    canvas.drawPath(pathCenterUpper, borderPaint);
-
-    // Facet 4: Bottom-Left (Amber reflective face)
-    final pathBL = Path()
-      ..moveTo(leftPt.dx, leftPt.dy)
-      ..lineTo(bottomPt.dx, bottomPt.dy)
-      ..lineTo(midLeftPt.dx, midLeftPt.dy)
-      ..close();
-    canvas.drawPath(pathBL, Paint()..color = const Color(0xFFFF9F1C));
-    canvas.drawPath(pathBL, borderPaint);
-
-    // Facet 5: Bottom-Right (Deep shaded amber-coral face)
-    final pathBR = Path()
-      ..moveTo(rightPt.dx, rightPt.dy)
-      ..lineTo(midRightPt.dx, midRightPt.dy)
-      ..lineTo(bottomPt.dx, bottomPt.dy)
-      ..close();
-    canvas.drawPath(pathBR, Paint()..color = const Color(0xFFF77F00));
-    canvas.drawPath(pathBR, borderPaint);
-
-    // Facet 6: Center Core Diamond
-    final pathCenterCore = Path()
-      ..moveTo(midLeftPt.dx, midLeftPt.dy)
-      ..lineTo(0, r * 0.40)
-      ..lineTo(midRightPt.dx, midRightPt.dy)
-      ..close();
-    canvas.drawPath(pathCenterCore, Paint()..color = const Color(0xFFFFBA08));
-    canvas.drawPath(pathCenterCore, borderPaint);
-
-    // Specular gleam glint at upper left apex
-    final glintPulse = 0.5 + 0.5 * math.sin(elapsedTime * 6.0);
-    canvas.drawCircle(
-      topPt + Offset(-w * 0.2, r * 0.3),
-      1.8 * glintPulse,
-      Paint()..color = Colors.white,
+    canvas.drawPath(
+      path,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFFFF176), Color(0xFFFFB300)],
+        ).createShader(path.getBounds()),
     );
-
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = const Color(0xFF8C5300)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.8,
+    );
     canvas.restore();
   }
 
@@ -612,6 +567,252 @@ class BounceWorldPainter extends CustomPainter {
     final keystoneRect = Rect.fromCenter(center: center + const Offset(0, -28.0), width: 8.0, height: 8.0);
     canvas.drawOval(keystoneRect, Paint()..color = AppPalette.confetti);
     canvas.drawOval(keystoneRect, pylonBorder..strokeWidth = 1.2);
+  }
+
+  void _drawWorldProps(Canvas canvas, Rect visibleRect, BounceLevelTheme theme) {
+    // Draw Ancient Stone Temple Arches with Tiki Statues + Broken Masonry on wide platforms
+    int archIdx = 0;
+    for (final p in level.platforms) {
+      if (p.isOneWay || p.isSpringboard || p.height < 60) continue;
+      if (p.right < visibleRect.left - 180 || p.left > visibleRect.right + 180) continue;
+
+      if (p.width >= 260) {
+        if (archIdx.isEven) {
+          BounceTempleArt.drawStoneArchWithTikis(
+            canvas,
+            centerX: p.left + math.min(200.0, p.width * 0.45),
+            groundY: p.top,
+            archWidth: 195.0,
+            archHeight: 235.0,
+          );
+          if (p.width >= 420) {
+            BounceTempleArt.drawStoneArchWithTikis(
+              canvas,
+              centerX: p.left + 390.0,
+              groundY: p.top,
+              archWidth: 195.0,
+              archHeight: 235.0,
+            );
+          }
+        } else {
+          BounceTempleArt.drawBrokenMasonryCluster(
+            canvas,
+            Offset(p.left + 24.0, p.top),
+            1.15,
+          );
+        }
+        archIdx++;
+      }
+    }
+
+    // Waterfalls where specified
+    if (level.hasWaterfalls) {
+      for (final p in level.platforms) {
+        if (p.right < visibleRect.left || p.left > visibleRect.right) continue;
+        if (p.width >= 180) {
+          final wx = p.right - 26;
+          final wfRect = Rect.fromLTWH(wx, p.top + 8, 20, level.height - p.top);
+          canvas.drawRect(
+            wfRect,
+            Paint()
+              ..shader = LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  const Color(0xFF64E1FF).withValues(alpha: 0.75),
+                  const Color(0xFF2EB2FF).withValues(alpha: 0.45),
+                ],
+              ).createShader(wfRect),
+          );
+        }
+      }
+    }
+  }
+
+  void _drawMovingAndDynamicPlatforms(Canvas canvas, Rect visibleRect, BounceLevelTheme theme) {
+    final border = Paint()
+      ..color = theme.platformBorder
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.4;
+
+    for (final mp in level.movingPlatforms) {
+      final r = mp.rectAt(elapsedTime);
+      if (r.right < visibleRect.left || r.left > visibleRect.right) continue;
+      final rr = RRect.fromRectAndRadius(Rect.fromLTWH(r.left, r.top, r.width, r.height), const Radius.circular(6));
+      canvas.drawRRect(rr, Paint()..color = const Color(0xFF8C5328));
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(Rect.fromLTWH(r.left, r.top, r.width, 7), const Radius.circular(4)),
+        Paint()..color = theme.platformTrim,
+      );
+      canvas.drawRRect(rr, border);
+    }
+
+    for (final cp in level.collapsingPlatforms) {
+      final r = cp.rect;
+      if (r.right < visibleRect.left || r.left > visibleRect.right) continue;
+      final shake = (cp.triggered && cp.timer < 0.45) ? math.sin(elapsedTime * 45.0) * 3.0 : 0.0;
+      final rr = RRect.fromRectAndRadius(Rect.fromLTWH(r.left + shake, r.top, r.width, r.height), const Radius.circular(4));
+      canvas.drawRRect(rr, Paint()..color = const Color(0xFF9E8C76));
+      canvas.drawRRect(rr, border);
+      if (cp.triggered) {
+        canvas.drawLine(
+          Offset(r.left + r.width * 0.3 + shake, r.top),
+          Offset(r.left + r.width * 0.55 + shake, r.bottom),
+          border,
+        );
+      }
+    }
+
+    for (final fb in level.fallingBlocks) {
+      final r = fb.rect;
+      if (r.right < visibleRect.left || r.left > visibleRect.right) continue;
+      final rr = RRect.fromRectAndRadius(Rect.fromLTWH(r.left, r.top, r.width, r.height), const Radius.circular(4));
+      canvas.drawRRect(rr, Paint()..color = const Color(0xFF8C7A66));
+      canvas.drawRRect(rr, border);
+    }
+  }
+
+  void _drawSeesawsAndSwings(Canvas canvas, Rect visibleRect, BounceLevelTheme theme) {
+    final outline = Paint()
+      ..color = const Color(0xFF281810)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.2;
+
+    for (final sw in level.seesaws) {
+      if (sw.pivot.x + sw.halfLength < visibleRect.left || sw.pivot.x - sw.halfLength > visibleRect.right) continue;
+      // Triangular fulcrum
+      final tri = Path()
+        ..moveTo(sw.pivot.x - 16, sw.pivot.y + 24)
+        ..lineTo(sw.pivot.x, sw.pivot.y)
+        ..lineTo(sw.pivot.x + 16, sw.pivot.y + 24)
+        ..close();
+      canvas.drawPath(tri, Paint()..color = const Color(0xFF6B4226));
+      canvas.drawPath(tri, outline);
+
+      // Tilting wooden plank
+      canvas.save();
+      canvas.translate(sw.pivot.x, sw.pivot.y);
+      canvas.rotate(sw.angle);
+      final plank = RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset.zero, width: sw.halfLength * 2, height: sw.thickness),
+        const Radius.circular(5),
+      );
+      canvas.drawRRect(plank, Paint()..color = const Color(0xFFC47A3C));
+      canvas.drawRRect(plank, outline);
+      canvas.drawCircle(Offset.zero, 4.5, Paint()..color = const Color(0xFF474E5E));
+      canvas.restore();
+    }
+
+    for (final sp in level.swingingPlatforms) {
+      final c = sp.centerAt(elapsedTime);
+      if (c.x + sp.width < visibleRect.left || c.x - sp.width > visibleRect.right) continue;
+      final ropePaint = Paint()..color = const Color(0xFF7D5428)..strokeWidth = 3.0;
+      canvas.drawLine(Offset(sp.anchor.x, sp.anchor.y), Offset(c.x - sp.width * 0.38, c.y), ropePaint);
+      canvas.drawLine(Offset(sp.anchor.x, sp.anchor.y), Offset(c.x + sp.width * 0.38, c.y), ropePaint);
+      canvas.drawCircle(Offset(sp.anchor.x, sp.anchor.y), 6.0, Paint()..color = const Color(0xFF5A6270));
+      final plank = RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset(c.x, c.y), width: sp.width, height: sp.height),
+        const Radius.circular(5),
+      );
+      canvas.drawRRect(plank, Paint()..color = const Color(0xFFC97B3A));
+      canvas.drawRRect(plank, outline);
+    }
+  }
+
+  void _drawSpinnersAndCrates(Canvas canvas, Rect visibleRect) {
+    for (final sp in level.spinners) {
+      if (sp.center.x + sp.armLength < visibleRect.left || sp.center.x - sp.armLength > visibleRect.right) continue;
+      // Tension rope behind the rotating wooden cross (from Reference 2)
+      canvas.drawLine(
+        Offset(sp.center.x - sp.armLength * 2.2, sp.center.y + 32),
+        Offset(sp.center.x + sp.armLength * 2.2, sp.center.y - 32),
+        Paint()..color = const Color(0xFF7D5428)..strokeWidth = 4.5,
+      );
+      BounceTempleArt.drawRotatingCross(
+        canvas,
+        Offset(sp.center.x, sp.center.y),
+        sp.armLength,
+        sp.armThickness,
+        sp.angleAt(elapsedTime),
+      );
+    }
+
+    for (final cr in level.crates) {
+      final r = cr.rect;
+      if (r.right < visibleRect.left || r.left > visibleRect.right) continue;
+      BounceTempleArt.drawWoodenCrate(canvas, Rect.fromLTWH(r.left, r.top, r.width, r.height));
+    }
+  }
+
+  void _drawCrushersAndFallingBlocks(Canvas canvas, Rect visibleRect, BounceLevelTheme theme) {
+    final outline = Paint()
+      ..color = const Color(0xFF281810)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.2;
+
+    for (final cr in level.crushers) {
+      if (cr.x + cr.width < visibleRect.left || cr.x > visibleRect.right) continue;
+      final ty = cr.headTopAt(elapsedTime);
+      // Twin metallic piston rods
+      final rodPaint = Paint()..color = const Color(0xFFD0D7E0);
+      for (final rx in [cr.x + cr.width * 0.28, cr.x + cr.width * 0.62]) {
+        final rod = Rect.fromLTWH(rx, 0, 10, ty + 4);
+        canvas.drawRect(rod, rodPaint);
+        canvas.drawRect(rod, outline);
+      }
+      // Wood & steel crusher head
+      final head = RRect.fromRectAndRadius(
+        Rect.fromLTWH(cr.x, ty, cr.width, cr.headHeight),
+        const Radius.circular(4),
+      );
+      canvas.drawRRect(head, Paint()..color = const Color(0xFF8C4E24));
+      canvas.drawRRect(head, outline);
+      // Steel spikes underneath
+      const count = 6;
+      final sw = (cr.width - 8) / count;
+      for (int i = 0; i < count; i++) {
+        final sx = cr.x + 4 + i * sw;
+        final sp = Path()
+          ..moveTo(sx, ty + cr.headHeight)
+          ..lineTo(sx + sw * 0.5, ty + cr.headHeight + 13)
+          ..lineTo(sx + sw, ty + cr.headHeight)
+          ..close();
+        canvas.drawPath(sp, Paint()..color = const Color(0xFFDCE2E8));
+        canvas.drawPath(sp, outline);
+      }
+    }
+  }
+
+  void _drawEnemies(Canvas canvas, Rect visibleRect) {
+    final outline = Paint()
+      ..color = const Color(0xFF281810)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.0;
+
+    for (final en in level.enemies) {
+      final c = en.centerAt(elapsedTime);
+      if (c.x + en.size < visibleRect.left || c.x - en.size > visibleRect.right) continue;
+      if (en.kind == BounceEnemyKind.angryCrate) {
+        final rect = Rect.fromCenter(center: Offset(c.x, c.y), width: en.size, height: en.size);
+        canvas.drawRect(rect, Paint()..color = const Color(0xFFD17A36));
+        canvas.drawRect(rect, outline);
+        // Angry glowing red eyes + jagged mouth
+        canvas.drawCircle(Offset(c.x - 7, c.y - 4), 4.0, Paint()..color = const Color(0xFFFF2E2E));
+        canvas.drawCircle(Offset(c.x + 7, c.y - 4), 4.0, Paint()..color = const Color(0xFFFF2E2E));
+        canvas.drawRect(Rect.fromCenter(center: Offset(c.x, c.y + 8), width: 18, height: 6), Paint()..color = const Color(0xFF281810));
+      } else if (en.kind == BounceEnemyKind.bee) {
+        // Cartoon flying bee
+        canvas.drawOval(Rect.fromCenter(center: Offset(c.x - 4, c.y - 12), width: 12, height: 10), Paint()..color = Colors.white.withValues(alpha: 0.85));
+        canvas.drawOval(Rect.fromCenter(center: Offset(c.x + 4, c.y - 12), width: 12, height: 10), Paint()..color = Colors.white.withValues(alpha: 0.85));
+        canvas.drawOval(Rect.fromCenter(center: Offset(c.x, c.y), width: en.size, height: en.size * 0.72), Paint()..color = const Color(0xFFFFD52E));
+        canvas.drawOval(Rect.fromCenter(center: Offset(c.x, c.y), width: en.size, height: en.size * 0.72), outline);
+        canvas.drawLine(Offset(c.x - 3, c.y - 9), Offset(c.x - 3, c.y + 9), outline);
+        canvas.drawLine(Offset(c.x + 4, c.y - 9), Offset(c.x + 4, c.y + 9), outline);
+      } else {
+        // Feathered Ancient Tiki mask enemy (from Reference 1)
+        BounceTempleArt.drawTikiEnemy(canvas, Offset(c.x, c.y), en.size);
+      }
+    }
   }
 
   void _drawParticles(Canvas canvas, Rect visibleRect) {

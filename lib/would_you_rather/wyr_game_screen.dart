@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../services/sound_service.dart';
 import '../ui/app_back_button.dart';
 import '../ui/app_button.dart';
 import '../ui/app_card.dart';
@@ -29,19 +30,44 @@ class _WyrGameScreenState extends State<WyrGameScreen> {
   late WyrGame _game = widget.game ?? WyrGame.random(widget.playerCount);
   bool _ready = false; // current voter has taken the phone
 
+  @override
+  void initState() {
+    super.initState();
+    SoundService.instance.preloadGame('party');
+    SoundService.instance.play('party_start');
+  }
+
+  @override
+  void dispose() {
+    SoundService.instance.stopAll();
+    super.dispose();
+  }
+
   void _vote(int choice) {
+    SoundService.instance.playVariant('party_pop', 4);
     setState(() {
       _game.vote(choice);
       _ready = false;
     });
+    if (_game.phase == WyrPhase.reveal) {
+      SoundService.instance.play('party_swoosh');
+    }
   }
 
-  void _next() => setState(_game.next);
+  void _next() {
+    setState(_game.next);
+    if (_game.phase == WyrPhase.finished) {
+      SoundService.instance.play('party_win');
+    }
+  }
 
-  void _playAgain() => setState(() {
-    _game = WyrGame.random(widget.playerCount);
-    _ready = false;
-  });
+  void _playAgain() {
+    SoundService.instance.play('party_start');
+    setState(() {
+      _game = WyrGame.random(widget.playerCount);
+      _ready = false;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

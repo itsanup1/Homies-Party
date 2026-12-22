@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../network/network.dart';
+import '../services/sound_service.dart';
 import '../ui/app_back_button.dart';
 import '../ui/app_palette.dart';
 import '../ui/app_text_styles.dart';
@@ -23,7 +24,21 @@ class _CountdownTextState extends State<CountdownText> {
   void initState() {
     super.initState();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() {});
+      if (!mounted) return;
+      final left = ((widget.deadlineMs - DateTime.now().millisecondsSinceEpoch) /
+              1000)
+          .ceil()
+          .clamp(0, 999);
+      if (left > 0 && left <= 10) {
+        if (left <= 2) {
+          SoundService.instance.play('party_tick_urgent', volume: 0.75);
+        } else if (left <= 5) {
+          SoundService.instance.play('party_tick_fast', volume: 0.65);
+        } else {
+          SoundService.instance.play('party_tick_slow', volume: 0.55);
+        }
+      }
+      setState(() {});
     });
   }
 

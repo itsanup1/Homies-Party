@@ -20,14 +20,14 @@ import 'package:classic_ludo/bounce/ui/bounce_world_painter.dart';
 
 void main() {
   group('Part A: Level Data & Starter Levels', () {
-    test('LevelCatalog contains exactly 5 starter levels', () {
-      expect(LevelCatalog.totalLevels, 5);
+    test('LevelCatalog contains 20 campaign levels', () {
+      expect(LevelCatalog.totalLevels, 20);
       final levels = LevelCatalog.getAllLevels();
-      expect(levels.length, 5);
+      expect(levels.length, 20);
     });
 
-    test('All five level definitions meet structural integrity invariants', () {
-      for (int i = 1; i <= 5; i++) {
+    test('All 20 level definitions meet structural integrity invariants', () {
+      for (int i = 1; i <= 20; i++) {
         final level = LevelCatalog.getLevel(i);
         expect(level.levelNumber, i);
         expect(level.name.isNotEmpty, isTrue);
@@ -199,8 +199,8 @@ void main() {
       // Verify canvas and HUD elements are mounted
       expect(find.byType(CustomPaint), findsWidgets);
       expect(find.textContaining('Lv 1 • Meadow Roll'), findsOneWidget);
-      expect(find.byIcon(Icons.favorite_rounded), findsNWidgets(3));
-      expect(find.byIcon(Icons.star_rounded), findsOneWidget);
+      expect(find.text('x 3'), findsOneWidget);
+      expect(find.textContaining('0/'), findsOneWidget);
       expect(find.byKey(const Key('bounce_hud_pause_button')), findsOneWidget);
 
       // Verify mobile touch controls
@@ -454,7 +454,7 @@ void main() {
 
       expect(find.text('Roll Quest'), findsOneWidget);
       expect(find.text('Campaign Level Select'), findsOneWidget);
-      expect(find.text('3 / 20'), findsOneWidget);
+      expect(find.text('3 / 80'), findsOneWidget);
 
       // Verify level names are listed
       expect(find.text('Meadow Roll'), findsOneWidget);
@@ -577,7 +577,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.bySemanticsLabel('Back to games'), findsOneWidget);
-      expect(find.bySemanticsLabel('Total relics collected: 3 of 20'), findsOneWidget);
+      expect(find.bySemanticsLabel('Total stars collected: 3 of 80'), findsOneWidget);
       expect(
         find.bySemanticsLabel(RegExp(r'Stage 1: Meadow Roll')),
         findsOneWidget,

@@ -7,9 +7,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 class BounceProgressService {
   static const String keyPrefix = 'homies_party_bounce_';
   static const String keyUnlockedLevel = '${keyPrefix}unlocked_level';
-  static const int totalLevels = 5;
+  static const int totalLevels = 20;
 
-  /// Retrieves the highest unlocked level number (1 through 5, default 1).
+  /// Retrieves the highest unlocked level number (1 through 20, default 1).
   static Future<int> getUnlockedLevel() async {
     final prefs = await SharedPreferences.getInstance();
     final unlocked = prefs.getInt(keyUnlockedLevel) ?? 1;

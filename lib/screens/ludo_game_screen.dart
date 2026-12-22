@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../logic/ludo_computer_player.dart';
 import '../logic/ludo_controller.dart';
+import '../services/sound_service.dart';
 import '../models/game_state.dart';
 import '../models/player.dart';
 import '../models/player_color.dart';
@@ -46,6 +47,8 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
   @override
   void initState() {
     super.initState();
+    SoundService.instance.preloadGame('ludo');
+    SoundService.instance.play('ludo_start');
     _playerCount = widget.initialPlayerCount;
     _vsComputer = widget.vsComputer && _playerCount == 2;
     _controller =
@@ -136,6 +139,7 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
     if (widget.controller == null) {
       _controller.dispose();
     }
+    SoundService.instance.stopAll();
     super.dispose();
   }
 

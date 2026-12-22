@@ -75,11 +75,13 @@ flutter:
 
   # Small copies of the card art (the full-size originals stay in assets/images).
   assets:
+    - assets/bounce/art/
     - assets/images/small/
     - assets/games/characters/
     - assets/games/characters/kenney_new-platformer-pack/
     - assets/games/backgrounds/
     - assets/games/backgrounds/kenney_new-platformer-pack/
+    - assets/games/tug_of_war/
     - assets/games/objects/
     - assets/games/objects/kenney_board-game-info/
     - assets/games/objects/kenney_mini-arcade/
@@ -93,6 +95,7 @@ flutter:
     - assets/games/spritesheets/
     - assets/games/spritesheets/kenney_new-platformer-pack/
     - assets/games/audio/
+    - assets/games/audio/sfx/
     - assets/games/audio/kenney_ui-pack/
     - assets/games/audio/kenney_new-platformer-pack/
 
