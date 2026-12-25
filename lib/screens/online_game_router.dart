@@ -4,6 +4,7 @@ import '../network/network.dart';
 import 'online_battleship_screen.dart';
 import 'online_carrom_screen.dart';
 import 'online_connect4_screen.dart';
+import 'online_cornhole_screen.dart';
 import 'online_bluff_screen.dart';
 import 'online_dots_and_boxes_screen.dart';
 import 'online_ludo_screen.dart';
@@ -41,6 +42,7 @@ const onlineGames = [
   OnlineGame('battleship', 'Battleship', 2, 2, emoji: '🚢'),
   OnlineGame('carrom', 'Classic Carrom', 2, 2, emoji: '🎯'),
   OnlineGame('pen_fight', 'Pen Fight', 2, 2, emoji: '🖊️'),
+  OnlineGame('cornhole', 'Cornhole', 2, 2, emoji: '🎯'),
   OnlineGame('dots_and_boxes', 'Dots & Boxes', 2, 2, emoji: '🔲'),
   OnlineGame('wyr', 'Would You Rather', 2, 8, emoji: '🤔'),
   OnlineGame('wordrush', 'Word Rush', 2, 4, emoji: '🔤'),
@@ -69,6 +71,8 @@ Widget? onlineRoundScreen(Room room, String myUserId) {
       return OnlineCarromScreen(room: room, myUserId: myUserId);
     case 'pen_fight':
       return OnlinePenFightScreen(room: room, myUserId: myUserId);
+    case 'cornhole':
+      return OnlineCornholeScreen(room: room, myUserId: myUserId);
     case 'dots_and_boxes':
       return OnlineDotsAndBoxesScreen(room: room, myUserId: myUserId);
     case 'wyr':

@@ -2,6 +2,7 @@ import { BaseState, GameModule } from './types';
 import { battleship } from './battleship';
 import { carrom } from './carrom';
 import { connect4 } from './connect4';
+import { cornhole } from './cornhole';
 import { dotsAndBoxes } from './dotsAndBoxes';
 import { ludo } from './ludo';
 import { penFight } from './penFight';
@@ -34,6 +35,7 @@ export const GAMES: Record<string, GameModule<any>> = {
   wyr,
   carrom,
   pen_fight: penFight,
+  cornhole,
 };
 
 export const GAME_IDS = Object.keys(GAMES);
