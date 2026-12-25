@@ -159,6 +159,37 @@ void main() {
     for (var i = 0; i < 90; i++) {
       await t.pump(const Duration(milliseconds: 30));
     }
+    // Even after local bag flight settles before server ack arrives, status stays
+    // in flight and does NOT snap back or replay twice when ack lands.
+    expect(statusText(t), 'Bag in flight...');
+
+    s.stateCtl.add({
+      'code': 'CRN234',
+      'state': cornholeState(
+        turn: 1,
+        p1Bags: 3,
+        p2Bags: 4,
+        version: 2,
+        statusMessage: 'On the board! (+1)',
+        bags: [
+          {'id': 1, 'owner': 0, 'x': 0.0, 'y': 60.0, 'z': 19.0, 'status': 'onBoard', 'rotation': 0.0},
+        ],
+        lastShot: {
+          'shotSeq': 1,
+          'shooterIndex': 0,
+          'vx': 0.0,
+          'vy': 300.0,
+          'vz': 200.0,
+          'windSpeedX': 2.5,
+          'roundBefore': 1,
+          'bagId': 1,
+          'bagsBefore': const [],
+        },
+      ),
+    });
+    await t.pump();
+    await t.pump();
+    expect(statusText(t), contains("Zed's throw"));
     await t.pumpWidget(const SizedBox());
   });
 

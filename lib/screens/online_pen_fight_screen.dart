@@ -139,6 +139,7 @@ class _OnlinePenFightScreenState extends State<OnlinePenFightScreen>
   int _lastShotSeq = 0;
   bool _replaying = false;
   bool _submittedLocal = false;
+  int? _pendingShotFromVersion;
 
   PenFightController _createInitialController() {
     final s = _session;
@@ -194,7 +195,9 @@ class _OnlinePenFightScreenState extends State<OnlinePenFightScreen>
           : '${s.nameOf(s.winnerId)} wins the match!';
     }
     if (s.isDraw) return "It's a draw!";
-    if (_replaying || _submittedLocal) return 'Shot in motion...';
+    if (_replaying || _submittedLocal || _pendingShotFromVersion != null) {
+      return 'Shot in motion...';
+    }
     final msg = '${s.state['statusMessage'] ?? ''}';
     final turnPrefix = s.myTurn ? 'Your turn' : "${s.nameOf(s.currentUserId)}'s turn";
     return msg.isEmpty ? turnPrefix : '$turnPrefix · $msg';
@@ -212,6 +215,7 @@ class _OnlinePenFightScreenState extends State<OnlinePenFightScreen>
 
     final dir = vel.normalized();
     final power = (speed / pen.type.powerCap).clamp(0.05, 1.0);
+    _pendingShotFromVersion = _session.version;
     _submittedLocal = true;
     _startTicker();
     _session.act({
@@ -238,7 +242,12 @@ class _OnlinePenFightScreenState extends State<OnlinePenFightScreen>
         _stopTicker();
         _replaying = false;
         _submittedLocal = false;
-        _syncFromSession();
+        // Only snap to session state once the server's updated state for our
+        // submitted shot has arrived; otherwise keep the landed frame visible
+        // instead of snapping backward and replaying twice.
+        if (_pendingShotFromVersion == null) {
+          _syncFromSession();
+        }
       }
       setState(() {});
     } else {
@@ -250,6 +259,12 @@ class _OnlinePenFightScreenState extends State<OnlinePenFightScreen>
     if (!mounted) return;
     final s = _session;
     if (s.version == _lastVersion) {
+      if (_pendingShotFromVersion != null && !s.busy && s.error != null) {
+        _pendingShotFromVersion = null;
+        if (!_submittedLocal) {
+          _syncFromSession();
+        }
+      }
       setState(() {});
       return;
     }
@@ -257,11 +272,36 @@ class _OnlinePenFightScreenState extends State<OnlinePenFightScreen>
     _lastVersion = s.version;
     final lastShot = s.state['lastShot'] as Map?;
     final shotSeq = (lastShot?['shotSeq'] as num?)?.toInt() ?? 0;
+    final mine = s.indexOf(s.myUserId);
+    final shotByMe =
+        lastShot != null && (lastShot['shooterIndex'] as num?)?.toInt() == mine;
+    final isOwnAck = _pendingShotFromVersion != null &&
+        s.version > _pendingShotFromVersion! &&
+        shotByMe;
+
+    if (isOwnAck) {
+      _pendingShotFromVersion = null;
+      _lastShotSeq = shotSeq;
+      if (_submittedLocal &&
+          (_controller.phase == PenFightPhase.moving ||
+              _controller.phase == PenFightPhase.falling)) {
+        setState(() {});
+        return;
+      }
+      _stopTicker();
+      _replaying = false;
+      _submittedLocal = false;
+      _syncFromSession();
+      setState(() {});
+      return;
+    }
 
     if (!_replaying &&
         !_submittedLocal &&
         lastShot != null &&
-        shotSeq > _lastShotSeq) {
+        shotSeq > _lastShotSeq &&
+        !shotByMe) {
+      _pendingShotFromVersion = null;
       _lastShotSeq = shotSeq;
       _replayShot(lastShot);
       return;
@@ -278,6 +318,7 @@ class _OnlinePenFightScreenState extends State<OnlinePenFightScreen>
     _stopTicker();
     _replaying = false;
     _submittedLocal = false;
+    _pendingShotFromVersion = null;
     _syncFromSession();
     setState(() {});
   }
@@ -313,12 +354,14 @@ class _OnlinePenFightScreenState extends State<OnlinePenFightScreen>
         !s.busy &&
         !_replaying &&
         !_submittedLocal &&
+        _pendingShotFromVersion == null &&
         _controller.phase == PenFightPhase.aiming;
     final canPickPen = !s.isOver &&
         !s.busy &&
         s.state['lastShot'] == null &&
         !_replaying &&
-        !_submittedLocal;
+        !_submittedLocal &&
+        _pendingShotFromVersion == null;
 
     final p1Card = PenFightPlayerCard(
       key: const Key('online_pen_fight_p1'),

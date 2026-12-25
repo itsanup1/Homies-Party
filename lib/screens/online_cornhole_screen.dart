@@ -116,6 +116,7 @@ class _OnlineCornholeScreenState extends State<OnlineCornholeScreen>
   int _lastShotSeq = 0;
   bool _replaying = false;
   bool _submittedLocal = false;
+  int? _pendingShotFromVersion;
 
   Offset? _dragStart;
   Offset? _dragCurrent;
@@ -226,25 +227,40 @@ class _OnlineCornholeScreenState extends State<OnlineCornholeScreen>
       _stopTicker();
       _replaying = false;
       _submittedLocal = false;
-      _displayState = cornholeStateFromServer(_session.state);
-      final lr = _session.state['lastRoundResult'] as Map?;
-      if (_displayState.activeBags.isEmpty && lr != null && lr['summary'] != null) {
-        _showBanner('${lr['summary']}', AppPalette.confetti);
-      }
-      if (_displayState.isMatchOver) {
-        SoundService.instance.play(
-          _session.winnerId == _session.myUserId ? 'cornhole_win' : 'cornhole_lose',
-        );
+      // Only snap to session state once the server's updated state for our
+      // submitted throw has arrived; otherwise keep the landed bag visible
+      // instead of snapping backward and replaying the same throw twice.
+      if (_pendingShotFromVersion == null) {
+        _syncFromServerState();
       }
     }
 
     setState(() {});
   }
 
+  void _syncFromServerState() {
+    _displayState = cornholeStateFromServer(_session.state);
+    final lr = _session.state['lastRoundResult'] as Map?;
+    if (_displayState.activeBags.isEmpty && lr != null && lr['summary'] != null) {
+      _showBanner('${lr['summary']}', AppPalette.confetti);
+    }
+    if (_displayState.isMatchOver) {
+      SoundService.instance.play(
+        _session.winnerId == _session.myUserId ? 'cornhole_win' : 'cornhole_lose',
+      );
+    }
+  }
+
   void _onSessionChanged() {
     if (!mounted) return;
     final s = _session;
     if (s.version == _lastVersion) {
+      if (_pendingShotFromVersion != null && !s.busy && s.error != null) {
+        _pendingShotFromVersion = null;
+        if (!_submittedLocal) {
+          _syncFromServerState();
+        }
+      }
       setState(() {});
       return;
     }
@@ -252,18 +268,43 @@ class _OnlineCornholeScreenState extends State<OnlineCornholeScreen>
     _lastVersion = s.version;
     final lastShot = s.state['lastShot'] as Map?;
     final shotSeq = (lastShot?['shotSeq'] as num?)?.toInt() ?? 0;
+    final mine = s.indexOf(s.myUserId);
+    final shotByMe =
+        lastShot != null && (lastShot['shooterIndex'] as num?)?.toInt() == mine;
+    final isOwnAck = _pendingShotFromVersion != null &&
+        s.version > _pendingShotFromVersion! &&
+        shotByMe;
+
+    if (isOwnAck) {
+      _pendingShotFromVersion = null;
+      _lastShotSeq = shotSeq;
+      if (_submittedLocal &&
+          !CornholePhysics.areAllBagsSettled(_displayState.activeBags)) {
+        setState(() {});
+        return;
+      }
+      _stopTicker();
+      _replaying = false;
+      _submittedLocal = false;
+      _syncFromServerState();
+      setState(() {});
+      return;
+    }
 
     if (!_replaying &&
         !_submittedLocal &&
         lastShot != null &&
-        shotSeq > _lastShotSeq) {
+        shotSeq > _lastShotSeq &&
+        !shotByMe) {
+      _pendingShotFromVersion = null;
       _lastShotSeq = shotSeq;
       _replayShot(lastShot);
       return;
     }
 
     _lastShotSeq = shotSeq;
-    if (_submittedLocal && !CornholePhysics.areAllBagsSettled(_displayState.activeBags)) {
+    if (_submittedLocal &&
+        !CornholePhysics.areAllBagsSettled(_displayState.activeBags)) {
       setState(() {});
       return;
     }
@@ -271,7 +312,8 @@ class _OnlineCornholeScreenState extends State<OnlineCornholeScreen>
     _stopTicker();
     _replaying = false;
     _submittedLocal = false;
-    _displayState = cornholeStateFromServer(s.state);
+    _pendingShotFromVersion = null;
+    _syncFromServerState();
     setState(() {});
   }
 
@@ -391,6 +433,7 @@ class _OnlineCornholeScreenState extends State<OnlineCornholeScreen>
         ),
       );
 
+    _pendingShotFromVersion = _session.version;
     _submittedLocal = true;
     _displayState = _displayState.copyWith(activeBags: updated);
     _startTicker();
@@ -415,6 +458,7 @@ class _OnlineCornholeScreenState extends State<OnlineCornholeScreen>
       !_session.busy &&
       !_replaying &&
       !_submittedLocal &&
+      _pendingShotFromVersion == null &&
       CornholePhysics.areAllBagsSettled(_displayState.activeBags);
 
   String _status(OnlineGameSession s) {
@@ -424,7 +468,9 @@ class _OnlineCornholeScreenState extends State<OnlineCornholeScreen>
           : '${s.nameOf(s.winnerId)} wins!';
     }
     if (s.isDraw) return "It's a tie!";
-    if (_replaying || _submittedLocal) return 'Bag in flight...';
+    if (_replaying || _submittedLocal || _pendingShotFromVersion != null) {
+      return 'Bag in flight...';
+    }
     final msg = '${s.state['statusMessage'] ?? ''}';
     final turnPrefix = s.myTurn ? 'Your throw' : "${s.nameOf(s.currentUserId)}'s throw";
     return msg.isEmpty ? turnPrefix : '$turnPrefix · $msg';

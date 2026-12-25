@@ -185,6 +185,39 @@ void main() {
     for (var i = 0; i < 80; i++) {
       await t.pump(const Duration(milliseconds: 50));
     }
+    // Even after local animation settles before server ack arrives, status stays
+    // locked waiting for server and must NOT snap back to Your turn or replay twice.
+    expect(statusText(t), contains('Shot in motion...'));
+
+    s.stateCtl.add({
+      'code': 'PNF234',
+      'state': penFightState(
+        turn: 1,
+        p1x: 210.0,
+        p1y: 160.0,
+        version: 2,
+        statusMessage: 'Nice shot! Next turn.',
+        lastShot: {
+          'shotSeq': 1,
+          'shooterIndex': 0,
+          'dx': 0.0,
+          'dy': -1.0,
+          'vx': 0.0,
+          'vy': -400.0,
+          'roundBefore': 1,
+          'tableBefore': 'classic',
+          'pensBefore': [
+            {'type': 'balanced', 'x': 210.0, 'y': 330.0, 'angle': -1.57, 'isOffTable': false},
+            {'type': 'balanced', 'x': 210.0, 'y': 90.0, 'angle': 1.57, 'isOffTable': false},
+          ],
+        },
+      ),
+    });
+    await t.pump();
+    await t.pump();
+    // Immediately after server ack arrives (zero animation frames pumped):
+    // must jump cleanly to Zed's turn without replaying Shot in motion a second time.
+    expect(statusText(t), contains("Zed's turn"));
     await t.pumpWidget(const SizedBox());
   });
 
