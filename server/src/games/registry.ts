@@ -4,6 +4,7 @@ import { carrom } from './carrom';
 import { connect4 } from './connect4';
 import { dotsAndBoxes } from './dotsAndBoxes';
 import { ludo } from './ludo';
+import { penFight } from './penFight';
 import { wordrush } from './wordrush';
 import { bluff } from './bluff';
 import { wyr } from './wyr';
@@ -32,6 +33,7 @@ export const GAMES: Record<string, GameModule<any>> = {
   dots_and_boxes: dotsAndBoxes,
   wyr,
   carrom,
+  pen_fight: penFight,
 };
 
 export const GAME_IDS = Object.keys(GAMES);

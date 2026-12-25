@@ -17,6 +17,7 @@
     "test:games": "tsx scripts/test-games.ts",
     "test:battleship": "tsx scripts/test-battleship.ts",
     "test:carrom": "tsx scripts/test-carrom.ts",
+    "test:penfight": "tsx scripts/test-pen-fight.ts",
     "test:dotsandboxes": "tsx scripts/test-dots-and-boxes.ts",
     "test:wyr": "tsx scripts/test-wyr.ts",
     "test:ludo": "tsx scripts/test-ludo.ts",
